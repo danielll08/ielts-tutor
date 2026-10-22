@@ -9,6 +9,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     difficulty: 'Passage 3 (Hard)',
     recommendedTimeMinutes: 20,
     wordCount: 860,
+    takesCount: 3840,
     paragraphs: [
       {
         label: 'A',
@@ -434,6 +435,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     difficulty: 'Passage 2 (Medium)',
     recommendedTimeMinutes: 20,
     wordCount: 780,
+    takesCount: 2950,
     paragraphs: [
       {
         label: 'A',
@@ -554,6 +556,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     difficulty: 'Passage 1 (Easy)',
     recommendedTimeMinutes: 20,
     wordCount: 710,
+    takesCount: 2180,
     paragraphs: [
       {
         label: 'A',
@@ -640,6 +643,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     difficulty: 'Passage 1 (Easy)',
     recommendedTimeMinutes: 20,
     wordCount: 810,
+    takesCount: 1870,
     paragraphs: [
       {
         label: 'A',
@@ -740,6 +744,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     difficulty: 'Passage 2 (Medium)',
     recommendedTimeMinutes: 20,
     wordCount: 830,
+    takesCount: 1640,
     paragraphs: [
       {
         label: 'A',
@@ -830,6 +835,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     difficulty: 'Passage 3 (Hard)',
     recommendedTimeMinutes: 20,
     wordCount: 880,
+    takesCount: 1420,
     paragraphs: [
       {
         label: 'A',
@@ -920,6 +926,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     difficulty: 'Passage 3 (Hard)',
     recommendedTimeMinutes: 20,
     wordCount: 860,
+    takesCount: 3840,
     paragraphs: [
       {
         label: 'A',

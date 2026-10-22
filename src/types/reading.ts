@@ -70,6 +70,7 @@ export interface ReadingPassage {
   difficulty: 'Passage 1 (Easy)' | 'Passage 2 (Medium)' | 'Passage 3 (Hard)';
   recommendedTimeMinutes: number;
   wordCount: number;
+  takesCount?: number;
   paragraphs: ReadingParagraph[];
   questionGroups: QuestionGroup[];
   vocabularyList?: ReadingVocabItem[];
