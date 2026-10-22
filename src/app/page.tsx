@@ -252,7 +252,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900">
       {/* Navbar: only rendered when not in live exam mode to keep exam distraction-free */}
-      {examMode !== 'exam' && (
+      {examMode !== 'exam' && !isReadingExam && (
         <Navbar
           activeTab={activeTab}
           setActiveTab={(tab) => {
