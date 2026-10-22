@@ -40,6 +40,7 @@ export default function Home() {
 
   // Exam Workflow State: 'catalog' | 'exam' | 'results'
   const [examMode, setExamMode] = useState<'catalog' | 'exam' | 'results'>('catalog');
+  const [isReadingExam, setIsReadingExam] = useState<boolean>(false);
 
   // Timing Mode: Timed (true) vs Untimed (false)
   const [isTimedMode, setIsTimedMode] = useState<boolean>(true);
@@ -598,8 +599,11 @@ export default function Home() {
         {/* VIEW 2: READING MODULE                                  */}
         {/* ======================================================== */}
         {activeTab === 'reading' && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <ReadingModule onOpenDictionary={handleOpenDictionary} />
+          <div className={isReadingExam ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
+            <ReadingModule
+              onOpenDictionary={handleOpenDictionary}
+              onExamModeChange={(inExam) => setIsReadingExam(inExam)}
+            />
           </div>
         )}
 
@@ -622,7 +626,7 @@ export default function Home() {
       </main>
 
       {/* Footer (Only in catalog or results) */}
-      {examMode !== 'exam' && (
+      {examMode !== 'exam' && !isReadingExam && (
         <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 mt-auto">
           <p className="flex items-center justify-center gap-2 font-medium">
             <span>Official Computer-Delivered IELTS Test Environment</span>
