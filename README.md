@@ -1,95 +1,76 @@
-# IELTS Tutor AI - Hệ thống Đưa Đề & Chấm Bài IELTS bằng Claude Sonnet 5.5 (xhigh)
+# IELTS Tutor - Computer-Delivered IELTS Simulation & AI Examiner
 
-Ứng dụng web toàn diện hỗ trợ người học luyện thi IELTS Writing (Task 1 & Task 2) với khả năng sinh đề thông minh và chấm bài chi tiết theo chuẩn **IELTS Band Descriptors** (IDP & British Council) sử dụng mô hình tối tân **Claude Sonnet 5.5** với cơ chế suy luận sâu **Adaptive Thinking (Effort: xhigh)** của Anthropic.
-
----
-
-## 🌟 Tính Năng Nổi Bật
-
-1. **Kho Đề & AI Tự Động Sinh Đề Mới (Claude AI Topic Generator):**
-   - Bộ sưu tập đề thi chuẩn Cambridge IELTS cho Task 1 (Academic & General) và Task 2 (Essay).
-   - Tích hợp tính năng AI sinh đề mới lạ theo các chủ đề thời sự (Công nghệ, Môi trường, Giáo dục, v.v.).
-   - Hướng dẫn dàn ý (Sample Outline) và từ vựng band cao (Suggested Collocations) đi kèm mỗi đề.
-
-2. **Phòng Luyện Viết Chuyên Nghiệp (Exam Simulation):**
-   - Đồng hồ đếm ngược thời gian thi thật (40 phút cho Task 2, 20 phút cho Task 1).
-   - Bộ đếm từ thời gian thực (Real-time Word & Paragraph Counter) cảnh báo nếu viết chưa đủ độ dài quy định (dưới 150/250 từ).
-
-3. **Chấm Điểm Chuẩn Thước Đo Giám Khảo (Official IELTS Rubric Scoring):**
-   - Đánh giá toàn diện theo 4 tiêu chí cốt lõi:
-     - **Task Achievement / Task Response**: Đánh giá mức độ trả lời trọng tâm câu hỏi.
-     - **Coherence and Cohesion**: Đánh giá bố cục đoạn văn, mạch lạc và liên từ nối.
-     - **Lexical Resource**: Đánh giá độ phong phú và tự nhiên của từ vựng học thuật.
-     - **Grammatical Range and Accuracy**: Đánh giá độ đa dạng của cấu trúc câu phức và tỉ lệ câu không mắc lỗi.
-   - Điểm tổng (Overall Band) kèm phân loại trình độ CEFR (B2, C1, C2).
-
-4. **Sửa Lỗi Chi Tiết & Bài Viết Mẫu Nâng Cấp Band 8.5+:**
-   - Phân loại lỗi trực quan: Ngữ pháp, Từ vựng, Liên kết câu, Dấu câu, Phong cách.
-   - So sánh trực quan câu gốc (gạch bỏ màu đỏ) và câu gợi ý sửa (màu xanh).
-   - **Bản viết lại Band 8.5+ (Model Rewrite)**: Viết lại toàn bộ bài luận dựa trên chính luận điểm của học viên bằng văn phong học thuật xuất sắc.
-   - Phân tích chiến lược cải thiện ưu tiên để tăng điểm trong bài thi tiếp theo.
-
-5. **Lưu Trữ Lịch Sử Làm Bài (Submission History):**
-   - Lưu trữ bài viết và bảng điểm trực tiếp trên trình duyệt (LocalStorage).
-   - Xem lại bất cứ lúc nào để theo dõi tiến độ tiến bộ.
+A state-of-the-art IELTS preparation and assessment platform simulating the official Computer-Delivered IELTS (CD-IELTS) testing environment. Powered by Anthropic's **Claude Sonnet 5.5** with **Adaptive Thinking (Effort: xhigh)** for rigorous, examiner-standard evaluation.
 
 ---
 
-## 🚀 Hướng Dẫn Cài Đặt & Chạy Ứng Dụng
+## 🌟 Key Features
 
-### 1. Yêu Cầu Môi Trường
-- Đã cài đặt **Node.js** (v18 trở lên).
+### 1. Authentic Computer-Delivered IELTS (CD-IELTS) Environment
+- **Dedicated Exam Hall**: Full-screen, distraction-free testing chamber matching the official IDP & British Council test screen layout (`#0c2340` header, top candidate/timer bar, bottom Question Navigator).
+- **Flexible Practice Modes**: Choose between **Timed Official Exam** (strict countdown) and **Untimed Practice** mode.
+- **Passage Text Highlighter**: Select any word or sentence in reading passages to highlight in yellow, with quick click-to-remove functionality.
+- **In-line Oxford & Cambridge Dictionary**: Select any English word to view official Oxford and Cambridge definitions without translations.
 
-### 2. Cài Đặt Thư Viện
-Nếu chưa cài, mở Terminal tại thư mục này và chạy:
+### 2. Comprehensive Reading Module
+- **6 Authentic Cambridge Academic Reading Tests**: Covering full 3-passage sections with authentic question types (True/False/Not Given, Multiple Choice, Summary Completion, Sentence Matching).
+- **Instant Band Scoring**: Raw score to official 9.0 IELTS band conversion with comprehensive answer keys and explanations.
+- **Interactive Question Navigation**: Jump to any question, view attempted vs. unattempted counters, and review before submission.
+
+### 3. Writing Module & Official Examiner Evaluation
+- **Task 1 & Task 2 Catalog**: Extensive library of Academic and General Training prompts.
+- **AI Examiner Powered by Claude Sonnet 5.5 (xhigh)**:
+  - **Task Achievement / Task Response**: Depth of argument, key features overview, question coverage.
+  - **Coherence & Cohesion**: Paragraph sequencing, referencing, linking devices.
+  - **Lexical Resource**: Precision, natural collocation, academic vocabulary range.
+  - **Grammatical Range & Accuracy**: Complex sentence distribution, punctuation, error frequency.
+- **Line-by-Line Error Diagnosis**: Side-by-side comparison of original sentences and corrected versions with linguistic rationales.
+- **Band 8.5+ Model Rewrite**: Complete academic rewrite of your essay preserving your core arguments.
+- **Robust JSON Truncation Recovery**: Stack-based recovery ensuring flawless evaluation rendering even during deep chain-of-thought analysis.
+
+### 4. Submission & Progress History
+- Local persistent storage keeping track of past test sessions, band scores, and examiner feedback.
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) v18+ installed.
+- (Optional) Anthropic Claude API Key for AI evaluation.
+
+### Installation
+
 ```bash
+# Clone the repository
+git clone https://github.com/danielll08/ielts-tutor.git
+cd ielts-tutor
+
+# Install dependencies
 npm install
 ```
 
-### 3. Cấu Hình API Key Claude (Anthropic)
-Bạn có thể cấu hình theo 1 trong 2 cách:
-- **Cách 1 (Khuyên dùng khi chạy local):** Tạo file `.env.local` tại thư mục gốc với nội dung:
-  ```env
-  ANTHROPIC_API_KEY=sk-ant-api03-...
-  ```
-- **Cách 2 (Trực tiếp trên giao diện web):** Bấm vào nút **"Cài Đặt API"** ở góc phải thanh menu và dán API key của bạn vào. Khóa này sẽ được lưu an toàn trên LocalStorage của trình duyệt.
+### Environment Configuration
 
-### 4. Khởi Động Website
-Chạy lệnh sau để bật chế độ phát triển:
+Create a `.env.local` file in the root directory:
+```env
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+```
+*(Alternatively, enter your API Key directly in the web UI settings modal; keys are securely stored in your local browser storage).*
+
+### Running the Development Server
+
 ```bash
 npm run dev
 ```
-Sau đó mở trình duyệt và truy cập: [http://localhost:3000](http://localhost:3000)
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🛠️ Cấu Trúc Dự Án
+## 🛠️ Tech Stack
 
-```
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── grade/route.ts          # Endpoint chấm bài IELTS với Claude 3.5 Sonnet
-│   │   │   └── generate-topic/route.ts # Endpoint sinh đề thi mới với Claude 3.5 Haiku
-│   │   ├── globals.css                 # CSS & Tailwind styling
-│   │   ├── layout.tsx                  # Root layout
-│   │   └── page.tsx                    # Giao diện chính của ứng dụng
-│   ├── components/
-│   │   ├── EssayEditor.tsx             # Trình soạn thảo bài viết & đồng hồ đếm ngược
-│   │   ├── GradingResultView.tsx       # Bảng điểm, sửa lỗi và bài mẫu Band 8.5+
-│   │   ├── HistoryView.tsx             # Danh sách lịch sử các bài đã nộp
-│   │   ├── Navbar.tsx                  # Thanh điều hướng và menu
-│   │   ├── SettingsModal.tsx           # Hộp thoại nhập & lưu Anthropic API Key
-│   │   ├── TopicCard.tsx               # Khung hiển thị đề thi, dàn ý và từ vựng
-│   │   └── TopicLibraryModal.tsx       # Kho tra cứu đề thi mẫu theo danh mục
-│   ├── data/
-│   │   └── defaultTopics.ts            # Dữ liệu các đề IELTS Task 1 & 2 tuyển chọn
-│   ├── lib/
-│   │   └── claude.ts                   # Anthropic SDK client & System Prompts chuẩn
-│   └── types/
-│       └── ielts.ts                    # TypeScript interfaces & types
-├── .env.local.example                  # Mẫu tệp cấu hình biến môi trường
-├── package.json
-├── tailwind.config.js
-└── tsconfig.json
-```
+- **Framework**: [Next.js](https://nextjs.org/) 14 (App Router)
+- **Styling**: Tailwind CSS & Lucide Icons
+- **AI Engine**: Anthropic Claude 3.5 Sonnet / Claude Sonnet 5.5 with adaptive thinking
+- **Language**: TypeScript (Strict typing)
