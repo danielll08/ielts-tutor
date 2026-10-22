@@ -12,6 +12,7 @@ interface EssayEditorProps {
   isLoading: boolean;
   hasApiKey: boolean;
   onOpenSettings: () => void;
+  isTimed?: boolean;
 }
 
 export const EssayEditor: React.FC<EssayEditorProps> = ({
@@ -22,30 +23,36 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
   isLoading,
   hasApiKey,
   onOpenSettings,
+  isTimed = true,
 }) => {
   // Timer state
-  const initialSeconds = (topic.time_limit_minutes || 40) * 60;
-  const [timeLeft, setTimeLeft] = useState(initialSeconds);
+  const initialSeconds = isTimed ? (topic.time_limit_minutes || 40) * 60 : 0;
+  const [timerSeconds, setTimerSeconds] = useState(initialSeconds);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Sync timer when topic changes
+  // Sync timer when topic or timing mode changes
   useEffect(() => {
-    setTimeLeft((topic.time_limit_minutes || 40) * 60);
+    setTimerSeconds(isTimed ? (topic.time_limit_minutes || 40) * 60 : 0);
     setIsTimerRunning(false);
     if (timerRef.current) clearInterval(timerRef.current);
-  }, [topic]);
+  }, [topic, isTimed]);
 
   useEffect(() => {
     if (isTimerRunning) {
       timerRef.current = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current!);
-            setIsTimerRunning(false);
-            return 0;
+        setTimerSeconds((prev) => {
+          if (isTimed) {
+            if (prev <= 1) {
+              clearInterval(timerRef.current!);
+              setIsTimerRunning(false);
+              return 0;
+            }
+            return prev - 1;
+          } else {
+            // Untimed: count upwards
+            return prev + 1;
           }
-          return prev - 1;
         });
       }, 1000);
     } else {
@@ -54,7 +61,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isTimerRunning]);
+  }, [isTimerRunning, isTimed]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -64,7 +71,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
 
   const resetTimer = () => {
     setIsTimerRunning(false);
-    setTimeLeft((topic.time_limit_minutes || 40) * 60);
+    setTimerSeconds(isTimed ? (topic.time_limit_minutes || 40) * 60 : 0);
   };
 
   // Stats calculation
@@ -101,17 +108,25 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
       {/* Editor Controls & Timer Bar */}
       <div className="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
-        {/* Timer */}
+        {/* Timer / Stopwatch */}
         <div className="flex items-center gap-2">
           <div
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl font-mono text-sm font-bold border transition-colors ${
-              timeLeft < 300
-                ? 'bg-rose-50 border-rose-200 text-rose-700 animate-pulse'
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-bold border transition-colors ${
+              isTimed && timerSeconds < 300
+                ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
                 : 'bg-white border-slate-200 text-slate-800'
             }`}
           >
-            <Clock className={`w-4 h-4 ${timeLeft < 300 ? 'text-rose-600' : 'text-indigo-600'}`} />
-            <span>{formatTime(timeLeft)}</span>
+            <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-slate-600'}`} />
+            <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-slate-500">
+              {isTimed ? 'Remaining:' : 'Elapsed:'}
+            </span>
+            <span>{formatTime(timerSeconds)}</span>
+            {!isTimed && (
+              <span className="text-[10px] font-sans font-bold uppercase bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">
+                Untimed
+              </span>
+            )}
           </div>
 
           <button
@@ -120,7 +135,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
             className={`p-1.5 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${
               isTimerRunning
                 ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
-                : 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'
+                : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
             }`}
             title={isTimerRunning ? 'Pause Timer' : 'Start Timer'}
           >

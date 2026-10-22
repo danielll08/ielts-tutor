@@ -25,8 +25,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
   const [evaluationResult, setEvaluationResult] = useState<ReadingEvaluationResult | null>(null);
   const [isPassageModalOpen, setIsPassageModalOpen] = useState(false);
 
-  // Timer
-  const [timeLeft, setTimeLeft] = useState(selectedPassage.recommendedTimeMinutes * 60);
+  // Timer & Timing Mode
+  const [isTimed, setIsTimed] = useState(true);
+  const [timerSeconds, setTimerSeconds] = useState(selectedPassage.recommendedTimeMinutes * 60);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -34,24 +35,28 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
   const [highlightedPara, setHighlightedPara] = useState<string | null>(null);
 
   useEffect(() => {
-    setTimeLeft(selectedPassage.recommendedTimeMinutes * 60);
+    setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
     setIsTimerRunning(false);
     setUserAnswers({});
     setEvaluationResult(null);
     setHighlightedPara(null);
     if (timerRef.current) clearInterval(timerRef.current);
-  }, [selectedPassage]);
+  }, [selectedPassage, isTimed]);
 
   useEffect(() => {
     if (isTimerRunning) {
       timerRef.current = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current!);
-            setIsTimerRunning(false);
-            return 0;
+        setTimerSeconds((prev) => {
+          if (isTimed) {
+            if (prev <= 1) {
+              clearInterval(timerRef.current!);
+              setIsTimerRunning(false);
+              return 0;
+            }
+            return prev - 1;
+          } else {
+            return prev + 1;
           }
-          return prev - 1;
         });
       }, 1000);
     } else {
@@ -60,7 +65,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isTimerRunning]);
+  }, [isTimerRunning, isTimed]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -158,14 +163,37 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
         </div>
 
         {/* Action Controls & Timer */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* Mode Switcher: Timed vs Untimed */}
+          <div className="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200 text-xs font-bold">
+            <button
+              onClick={() => setIsTimed(true)}
+              className={`px-2.5 py-1 rounded transition-all ${
+                isTimed ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Timed (20m)
+            </button>
+            <button
+              onClick={() => setIsTimed(false)}
+              className={`px-2.5 py-1 rounded transition-all ${
+                !isTimed ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Untimed
+            </button>
+          </div>
+
           {/* Timer */}
-          <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-sm font-bold text-slate-800">
-            <Clock className="w-4 h-4 text-indigo-600" />
-            <span>{formatTime(timeLeft)}</span>
+          <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs sm:text-sm font-bold text-slate-800">
+            <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-slate-600'}`} />
+            <span className="text-[11px] font-sans font-semibold text-slate-500 uppercase">
+              {isTimed ? 'Remaining:' : 'Elapsed:'}
+            </span>
+            <span>{formatTime(timerSeconds)}</span>
             <button
               onClick={() => setIsTimerRunning(!isTimerRunning)}
-              className="p-1 hover:text-indigo-600 text-slate-500"
+              className="p-1 hover:text-slate-900 text-slate-500"
               title={isTimerRunning ? 'Pause' : 'Start'}
             >
               {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -173,9 +201,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
             <button
               onClick={() => {
                 setIsTimerRunning(false);
-                setTimeLeft(selectedPassage.recommendedTimeMinutes * 60);
+                setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
               }}
-              className="p-1 hover:text-indigo-600 text-slate-400"
+              className="p-1 hover:text-slate-900 text-slate-400"
               title="Reset Timer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -231,7 +259,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
               onClick={() => {
                 setEvaluationResult(null);
                 setUserAnswers({});
-                setTimeLeft(selectedPassage.recommendedTimeMinutes * 60);
+                setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
               }}
               className="px-5 py-2.5 rounded-lg font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition-all active:scale-95"
             >

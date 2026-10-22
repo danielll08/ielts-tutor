@@ -12,24 +12,20 @@ import { ReadingModule } from '@/components/ReadingModule';
 import { Task1Chart } from '@/components/Task1Chart';
 import { DictionaryModal } from '@/components/DictionaryModal';
 import { SelectionLookupTooltip } from '@/components/SelectionLookupTooltip';
+import { ExamModeModal } from '@/components/ExamModeModal';
 import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { IELTSTopic, IELTSGradingResult, SubmissionHistoryItem } from '@/types/ielts';
 import {
   AlertCircle,
   X,
-  Sparkles,
   BookOpen,
   Clock,
   FileText,
   BarChart2,
-  CheckCircle2,
   LogOut,
   ChevronLeft,
-  PenTool,
-  Play,
   RotateCw,
-  HelpCircle,
-  Layers
+  Play
 } from 'lucide-react';
 
 export default function Home() {
@@ -44,6 +40,11 @@ export default function Home() {
 
   // Exam Workflow State: 'catalog' | 'exam' | 'results'
   const [examMode, setExamMode] = useState<'catalog' | 'exam' | 'results'>('catalog');
+
+  // Timing Mode: Timed (true) vs Untimed (false)
+  const [isTimedMode, setIsTimedMode] = useState<boolean>(true);
+  const [pendingTopic, setPendingTopic] = useState<IELTSTopic | null>(null);
+  const [isModeModalOpen, setIsModeModalOpen] = useState<boolean>(false);
 
   // Filter in Catalog
   const [catalogFilter, setCatalogFilter] = useState<'all' | 'task2' | 'task1_academic' | 'task1_general'>('all');
@@ -102,11 +103,17 @@ export default function Home() {
     }
   };
 
-  const handleStartExam = (topic: IELTSTopic) => {
+  const handleStartExamWithMode = (topic: IELTSTopic, isTimed: boolean) => {
     setSelectedTopic(topic);
+    setIsTimedMode(isTimed);
     setEssay('');
     setGradingResult(null);
     setExamMode('exam');
+  };
+
+  const handlePromptSelectMode = (topic: IELTSTopic) => {
+    setPendingTopic(topic);
+    setIsModeModalOpen(true);
   };
 
   const handleExitExam = () => {
@@ -138,9 +145,8 @@ export default function Home() {
 
       const newTopic: IELTSTopic = await res.json();
       setSelectedTopic(newTopic);
-      setEssay('');
-      setGradingResult(null);
-      setExamMode('exam');
+      setPendingTopic(newTopic);
+      setIsModeModalOpen(true);
     } catch (err: any) {
       setErrorBanner(err.message || 'Failed to generate topic.');
     } finally {
@@ -298,14 +304,14 @@ export default function Home() {
                         Official Item Pool
                       </span>
                       <span className="text-xs text-slate-500">
-                        Select a task to launch the authentic exam simulator
+                        Select a task with Timed Exam or Untimed Practice
                       </span>
                     </div>
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                       IELTS Writing Examination
                     </h1>
                     <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                      Practice authentic computer-delivered IELTS Writing tasks. Select an official prompt below or generate a Cambridge-format prompt.
+                      Choose an authentic exam task below. You can take it under <strong>Timed Exam</strong> conditions (countdown timer) or as <strong>Untimed Practice</strong> at your own pace.
                     </p>
                   </div>
 
@@ -341,14 +347,17 @@ export default function Home() {
                   ))}
                 </div>
 
-                {/* Cards Grid */}
+                {/* Cards Grid with Timed & Untimed Options */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredTopics.map((item) => (
                     <div
                       key={item.id}
                       className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-400 hover:shadow-md transition-all shadow-sm group"
                     >
-                      <div>
+                      <div
+                        onClick={() => handlePromptSelectMode(item)}
+                        className="cursor-pointer"
+                      >
                         {/* Meta Tags */}
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
@@ -382,18 +391,33 @@ export default function Home() {
                           {item.title}
                         </h3>
 
-                        <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-5">
+                        <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
                           {item.prompt}
                         </p>
                       </div>
 
-                      <button
-                        onClick={() => handleStartExam(item)}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all active:scale-95"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Start Test</span>
-                      </button>
+                      {/* 2 Options Direct on Each Card */}
+                      <div className="grid grid-cols-2 gap-2 mt-2 pt-3 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => handleStartExamWithMode(item, true)}
+                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all active:scale-95"
+                          title="Simulate official exam with countdown timer"
+                        >
+                          <Clock className="w-3.5 h-3.5 text-sky-400" />
+                          <span>Timed ({item.time_limit_minutes}m)</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleStartExamWithMode(item, false)}
+                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all active:scale-95"
+                          title="Self-paced practice without time limits"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-slate-600" />
+                          <span>Untimed</span>
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -404,7 +428,7 @@ export default function Home() {
             {examMode === 'exam' && (
               <div className="min-h-screen bg-[#f1f5f9] flex flex-col">
                 {/* Official Exam Header - Authentic British Council / IDP CD-IELTS styling */}
-                <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+                <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm flex-wrap gap-3">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={handleExitExam}
@@ -431,7 +455,35 @@ export default function Home() {
                     </div>
                   </div>
 
+                  {/* Mode Switcher + Lexicon Action in Exam Header */}
                   <div className="flex items-center gap-3">
+                    {/* Live Timing Mode Toggle */}
+                    <div className="flex items-center bg-white/10 rounded-lg p-0.5 border border-white/20 text-xs font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => setIsTimedMode(true)}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded transition-all ${
+                          isTimedMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
+                        }`}
+                        title="Countdown timer mode"
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Timed ({selectedTopic.time_limit_minutes}m)</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsTimedMode(false)}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded transition-all ${
+                          !isTimedMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
+                        }`}
+                        title="Untimed practice mode"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>Untimed</span>
+                      </button>
+                    </div>
+
                     <button
                       onClick={() => handleOpenDictionary()}
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/60 hover:bg-sky-800 rounded-md border border-sky-700/60 transition-colors"
@@ -440,10 +492,6 @@ export default function Home() {
                       <BookOpen className="w-3.5 h-3.5 text-sky-300" />
                       <span>Lexicon (OALD / CALD)</span>
                     </button>
-
-                    <span className="text-xs font-medium text-slate-300 hidden md:inline">
-                      Official Rubric Evaluation
-                    </span>
                   </div>
                 </div>
 
@@ -509,6 +557,7 @@ export default function Home() {
                         isLoading={isLoading}
                         hasApiKey={Boolean(apiKey)}
                         onOpenSettings={() => setIsSettingsOpen(true)}
+                        isTimed={isTimedMode}
                       />
                     </div>
                   </div>
@@ -598,14 +647,24 @@ export default function Home() {
         customApiKey={apiKey}
       />
 
+      {/* Exam Mode Confirmation Dialog (Timed vs Untimed) */}
+      <ExamModeModal
+        isOpen={isModeModalOpen}
+        onClose={() => setIsModeModalOpen(false)}
+        topic={pendingTopic}
+        onSelectMode={(isTimed) => {
+          if (pendingTopic) {
+            handleStartExamWithMode(pendingTopic, isTimed);
+          }
+        }}
+      />
+
       {/* Modals */}
       <TopicLibraryModal
         isOpen={isTopicModalOpen}
         onClose={() => setIsTopicModalOpen(false)}
         onSelectTopic={(topic) => {
-          setSelectedTopic(topic);
-          setExamMode('exam');
-          setEssay('');
+          handlePromptSelectMode(topic);
         }}
         currentTopicId={selectedTopic.id}
       />
