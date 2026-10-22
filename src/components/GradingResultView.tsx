@@ -1,0 +1,508 @@
+'use client';
+
+import React, { useState } from 'react';
+import { IELTSGradingResult } from '@/types/ielts';
+import {
+  Award,
+  CheckCircle,
+  AlertTriangle,
+  BookOpen,
+  Sparkles,
+  Copy,
+  Check,
+  ArrowRight,
+  TrendingUp,
+  FileCheck2,
+  Filter,
+  BarChart,
+  Lightbulb,
+  Brain,
+  Highlighter
+} from 'lucide-react';
+import { HighlightedEssayView } from './HighlightedEssayView';
+
+interface GradingResultViewProps {
+  result: IELTSGradingResult;
+  onRetake: () => void;
+  originalEssay: string;
+}
+
+export const GradingResultView: React.FC<GradingResultViewProps> = ({
+  result,
+  onRetake,
+  originalEssay,
+}) => {
+  const [activeTab, setActiveTab] = useState<'highlight' | 'corrections' | 'rewrite' | 'strategy' | 'thinking'>('highlight');
+  const [copiedRewrite, setCopiedRewrite] = useState(false);
+  const [filterErrorType, setFilterErrorType] = useState<string>('all');
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedRewrite(true);
+    setTimeout(() => setCopiedRewrite(false), 2000);
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 7.5) return 'text-emerald-700 bg-emerald-50 border-emerald-200';
+    if (score >= 6.5) return 'text-indigo-700 bg-indigo-50 border-indigo-200';
+    if (score >= 5.5) return 'text-amber-700 bg-amber-50 border-amber-200';
+    return 'text-rose-700 bg-rose-50 border-rose-200';
+  };
+
+  const getScoreBadgeBg = (score: number) => {
+    if (score >= 7.5) return 'from-emerald-500 to-teal-600';
+    if (score >= 6.5) return 'from-indigo-600 to-blue-600';
+    if (score >= 5.5) return 'from-amber-500 to-orange-500';
+    return 'from-rose-500 to-red-600';
+  };
+
+  const getErrorTypeBadge = (type: string) => {
+    switch (type) {
+      case 'grammar':
+        return { label: 'Grammar', bg: 'bg-rose-50 text-rose-700 border-rose-200' };
+      case 'vocabulary':
+        return { label: 'Vocabulary', bg: 'bg-purple-50 text-purple-700 border-purple-200' };
+      case 'cohesion':
+        return { label: 'Cohesion', bg: 'bg-blue-50 text-blue-700 border-blue-200' };
+      case 'punctuation':
+        return { label: 'Punctuation', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
+      default:
+        return { label: 'Academic Tone', bg: 'bg-slate-100 text-slate-700 border-slate-200' };
+    }
+  };
+
+  const filteredCorrections = result.detailed_corrections.filter((c) => {
+    if (filterErrorType === 'all') return true;
+    return c.type === filterErrorType;
+  });
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-300">
+      {/* Top Banner: Overall Band & Executive Summary */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 pb-6 border-b border-slate-100">
+          <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+            {/* Big Band Score Circle */}
+            <div className={`w-28 h-28 rounded-2xl bg-gradient-to-br ${getScoreBadgeBg(result.overall_band)} flex flex-col items-center justify-center text-white shadow-xl shadow-indigo-100 flex-shrink-0`}>
+              <span className="text-xs uppercase tracking-wider font-semibold opacity-90">Overall</span>
+              <span className="text-4xl font-extrabold tracking-tight">{result.overall_band.toFixed(1)}</span>
+              <span className="text-[10px] font-medium opacity-80 mt-0.5">IELTS Band</span>
+            </div>
+
+            <div>
+              <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap mb-1.5">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  {result.estimated_level}
+                </span>
+                <span className="text-xs text-slate-500 font-medium font-mono">
+                  {result.word_count} words ({result.word_count_assessment})
+                </span>
+                {result.model_used && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-800 border border-purple-200 flex items-center gap-1 font-mono">
+                    <Sparkles className="w-3 h-3 text-purple-600" />
+                    {result.model_used.includes('sonnet-5-5') ? 'Sonnet 5.5 xhigh' : result.model_used}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                Official Examination Assessment
+              </h1>
+              <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
+                {result.summary_critique}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onRetake}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors whitespace-nowrap shadow-sm"
+          >
+            Return to Exam Portal
+          </button>
+        </div>
+
+        {/* 4 Criteria Scores Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          {/* Task Achievement / Response */}
+          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
+                  Task Response
+                </span>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.task_achievement_or_response.score)}`}>
+                  {result.criteria_scores.task_achievement_or_response.score.toFixed(1)}
+                </span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                {result.criteria_scores.task_achievement_or_response.feedback}
+              </p>
+            </div>
+            <div className="mt-3 pt-2 border-t border-slate-200/60 text-[11px] text-slate-500 italic">
+              {result.criteria_scores.task_achievement_or_response.band_descriptor_summary}
+            </div>
+          </div>
+
+          {/* Coherence and Cohesion */}
+          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
+                  Coherence & Cohesion
+                </span>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.coherence_and_cohesion.score)}`}>
+                  {result.criteria_scores.coherence_and_cohesion.score.toFixed(1)}
+                </span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                {result.criteria_scores.coherence_and_cohesion.feedback}
+              </p>
+            </div>
+            <div className="mt-3 pt-2 border-t border-slate-200/60 text-[11px] text-slate-500 italic">
+              {result.criteria_scores.coherence_and_cohesion.band_descriptor_summary}
+            </div>
+          </div>
+
+          {/* Lexical Resource */}
+          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
+                  Lexical Resource
+                </span>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.lexical_resource.score)}`}>
+                  {result.criteria_scores.lexical_resource.score.toFixed(1)}
+                </span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                {result.criteria_scores.lexical_resource.feedback}
+              </p>
+            </div>
+            <div className="mt-3 pt-2 border-t border-slate-200/60 text-[11px] text-slate-500 italic">
+              {result.criteria_scores.lexical_resource.band_descriptor_summary}
+            </div>
+          </div>
+
+          {/* Grammatical Range & Accuracy */}
+          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
+                  Grammar & Accuracy
+                </span>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.grammatical_range_and_accuracy.score)}`}>
+                  {result.criteria_scores.grammatical_range_and_accuracy.score.toFixed(1)}
+                </span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                {result.criteria_scores.grammatical_range_and_accuracy.feedback}
+              </p>
+            </div>
+            <div className="mt-3 pt-2 border-t border-slate-200/60 text-[11px] text-slate-500 italic">
+              {result.criteria_scores.grammatical_range_and_accuracy.band_descriptor_summary}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs Navigation */}
+      <div className="flex border-b border-slate-200 bg-white rounded-t-2xl px-6 pt-3 gap-2 sm:gap-6 overflow-x-auto">
+        <button
+          onClick={() => setActiveTab('highlight')}
+          className={`flex items-center gap-2 pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+            activeTab === 'highlight'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Highlighter className="w-4 h-4 text-emerald-600" />
+          <span>Color-Coded Feedback & Score Boosters</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('corrections')}
+          className={`flex items-center gap-2 pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+            activeTab === 'corrections'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <FileCheck2 className="w-4 h-4" />
+          <span>Detailed Corrections ({result.detailed_corrections.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('rewrite')}
+          className={`flex items-center gap-2 pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+            activeTab === 'rewrite'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Band 8.5+ Model Rewrite</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('strategy')}
+          className={`flex items-center gap-2 pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+            activeTab === 'strategy'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Lightbulb className="w-4 h-4" />
+          <span>Action Plan for Higher Band</span>
+        </button>
+
+        {result.examiner_thinking && (
+          <button
+            onClick={() => setActiveTab('thinking')}
+            className={`flex items-center gap-2 pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
+              activeTab === 'thinking'
+                ? 'border-purple-600 text-purple-700'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Brain className="w-4 h-4 text-purple-600" />
+            <span>Examiner Chain of Thought</span>
+          </button>
+        )}
+      </div>
+
+      {/* Tab Content 0: Highlighted Essay View */}
+      {activeTab === 'highlight' && (
+        <div className="bg-white rounded-b-2xl border-x border-b border-slate-200 p-6">
+          <HighlightedEssayView
+            essay={originalEssay}
+            highlights={
+              result.highlighted_elements && result.highlighted_elements.length > 0
+                ? result.highlighted_elements
+                : result.detailed_corrections.map((c, i) => ({
+                    id: `h-fallback-${i}`,
+                    phrase: c.original_text,
+                    type: (c.severity === 'major' ? 'major_error' : 'minor_error') as any,
+                    tag: c.type === 'grammar' ? 'Grammar Accuracy' : c.type === 'vocabulary' ? 'Lexical Choice' : 'Cohesive Device',
+                    comment: c.explanation,
+                    suggested_replacement: c.corrected_text,
+                  }))
+            }
+          />
+        </div>
+      )}
+
+      {/* Tab Content 1: Detailed Corrections */}
+      {activeTab === 'corrections' && (
+        <div className="bg-white rounded-b-2xl border-x border-b border-slate-200 p-6 space-y-4">
+          {/* Filter options */}
+          <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-600 uppercase">
+              <Filter className="w-3.5 h-3.5" />
+              <span>Category Filter:</span>
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {[
+                { id: 'all', label: 'All Categories' },
+                { id: 'grammar', label: 'Grammar' },
+                { id: 'vocabulary', label: 'Vocabulary' },
+                { id: 'cohesion', label: 'Cohesion' },
+                { id: 'punctuation', label: 'Punctuation' },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => setFilterErrorType(f.id)}
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                    filterErrorType === f.id
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filteredCorrections.length === 0 ? (
+            <div className="text-center py-12 text-slate-400">
+              <CheckCircle className="w-10 h-10 mx-auto mb-2 text-emerald-500" />
+              <p className="text-slate-700 font-medium">No errors detected in this specific category!</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredCorrections.map((item, idx) => {
+                const badge = getErrorTypeBadge(item.type);
+                return (
+                  <div
+                    key={item.id || idx}
+                    className="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:shadow-sm transition-all"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <span className={`px-2.5 py-0.5 text-xs font-bold rounded-lg border ${badge.bg}`}>
+                        {badge.label}
+                      </span>
+                      {item.severity && (
+                        <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${
+                          item.severity === 'major'
+                            ? 'bg-rose-100 text-rose-700'
+                            : item.severity === 'moderate'
+                            ? 'bg-amber-100 text-amber-700'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}>
+                          {item.severity === 'major' ? 'Major Error' : item.severity === 'moderate' ? 'Moderate Issue' : 'Minor Polish'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                      {/* Original */}
+                      <div className="p-3 rounded-lg bg-rose-50/70 border border-rose-200 text-xs sm:text-sm">
+                        <span className="block text-[11px] font-bold text-rose-700 uppercase mb-1">
+                          Original Candidate Phrasing:
+                        </span>
+                        <p className="line-through text-rose-900 font-mono">
+                          {item.original_text}
+                        </p>
+                      </div>
+
+                      {/* Corrected */}
+                      <div className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm">
+                        <span className="block text-[11px] font-bold text-emerald-700 uppercase mb-1 flex items-center gap-1">
+                          <Check className="w-3.5 h-3.5" /> Examiner Suggested Revision:
+                        </span>
+                        <p className="text-emerald-950 font-semibold font-mono">
+                          {item.corrected_text}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Explanation */}
+                    <div className="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200 flex items-start gap-2">
+                      <span className="font-bold text-indigo-700 flex-shrink-0">Rationale:</span>
+                      <p className="leading-relaxed">{item.explanation}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab Content 2: Band 8.5+ Rewrite */}
+      {activeTab === 'rewrite' && (
+        <div className="bg-white rounded-b-2xl border-x border-b border-slate-200 p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-purple-600" />
+                Band 8.5+ Model Rewrite
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Preserves your exact ideas and structure while showcasing advanced academic vocabulary and syntactic variety.
+              </p>
+            </div>
+
+            <button
+              onClick={() => copyToClipboard(result.band_8_rewrite)}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors shadow-sm"
+            >
+              {copiedRewrite ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  Copy Model Essay
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* The Essay Text */}
+          <div className="bg-gradient-to-br from-indigo-50/40 via-purple-50/20 to-white p-6 sm:p-8 rounded-2xl border border-indigo-100/80 text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-line font-serif shadow-inner">
+            {result.band_8_rewrite}
+          </div>
+
+          {/* Commentary */}
+          {result.rewrite_commentary && (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
+                <Lightbulb className="w-4 h-4 text-amber-500" />
+                Key Upgrades in the Model Rewrite:
+              </h4>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {result.rewrite_commentary}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab Content 3: Action Strategy */}
+      {activeTab === 'strategy' && (
+        <div className="bg-white rounded-b-2xl border-x border-b border-slate-200 p-6 sm:p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Strengths */}
+            <div className="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-emerald-600" />
+                Demonstrated Strengths
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-emerald-950">
+                {result.key_strengths.map((s, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-emerald-600 font-bold">•</span>
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Priority Improvements */}
+            <div className="bg-indigo-50/50 border border-indigo-200 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-indigo-600" />
+                Priority Actions to Reach Next Band
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-indigo-950">
+                {result.priority_improvements.map((p, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-indigo-600 font-bold">•</span>
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab Content 4: Deep Examiner Reasoning */}
+      {activeTab === 'thinking' && result.examiner_thinking && (
+        <div className="bg-white rounded-b-2xl border-x border-b border-slate-200 p-6 sm:p-8 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Brain className="w-5 h-5 text-purple-600" />
+                Examiner Chain of Thought (Claude Sonnet 5.5 - Effort: xhigh)
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Raw internal deliberations and rubric boundary considerations evaluated before rendering the final band marks.
+              </p>
+            </div>
+            <span className="px-2.5 py-1 text-xs font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200 rounded-lg">
+              Reasoning Effort: xhigh
+            </span>
+          </div>
+
+          <div className="bg-slate-900 text-slate-200 p-5 rounded-xl font-mono text-xs leading-relaxed whitespace-pre-wrap max-h-[600px] overflow-y-auto border border-slate-800 shadow-inner">
+            {result.examiner_thinking}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
