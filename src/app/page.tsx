@@ -335,10 +335,10 @@ export default function Home() {
                     <button
                       key={f.id}
                       onClick={() => setCatalogFilter(f.id as any)}
-                      className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+                      className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
                         catalogFilter === f.id
-                          ? 'bg-slate-900 text-white shadow-sm'
-                          : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                          ? 'bg-slate-900 text-white shadow-sm ring-1 ring-slate-900/10'
+                          : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/90 shadow-sm'
                       }`}
                     >
                       {f.label}
@@ -351,7 +351,7 @@ export default function Home() {
                   {filteredTopics.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-400 hover:shadow-md transition-all shadow-sm group"
+                      className="bg-white border border-slate-200/90 rounded-2xl p-6 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.08),0_4px_6px_-2px_rgba(15,23,42,0.03)] hover:border-slate-350 transition-all duration-200 group"
                     >
                       <div
                         onClick={() => handlePromptSelectMode(item)}
@@ -369,7 +369,7 @@ export default function Home() {
                             {item.type === 'task2' ? 'Task 2 Essay' : item.type === 'task1_academic' ? 'Task 1 Academic' : 'Task 1 General'}
                           </span>
 
-                          <div className="flex items-center gap-2 text-xs text-slate-500 font-mono">
+                          <div className="flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
                             <span className="flex items-center gap-1">
                               <Clock className="w-3.5 h-3.5 text-slate-400" />
                               {item.time_limit_minutes}m
@@ -386,7 +386,7 @@ export default function Home() {
                           </div>
                         )}
 
-                        <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-sky-800 transition-colors">
+                        <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-sky-800 transition-colors line-clamp-2">
                           {item.title}
                         </h3>
 
@@ -400,7 +400,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => handleStartExamWithMode(item, true)}
-                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all active:scale-95"
+                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                           title="Simulate official exam with countdown timer"
                         >
                           <Clock className="w-3.5 h-3.5 text-sky-400" />
@@ -410,7 +410,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => handleStartExamWithMode(item, false)}
-                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all active:scale-95"
+                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                           title="Self-paced practice without time limits"
                         >
                           <BookOpen className="w-3.5 h-3.5 text-slate-600" />
@@ -427,11 +427,11 @@ export default function Home() {
             {examMode === 'exam' && (
               <div className="min-h-screen bg-[#f1f5f9] flex flex-col">
                 {/* Official Exam Header - Authentic British Council / IDP CD-IELTS styling */}
-                <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm flex-wrap gap-3">
+                <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md border-b border-white/10 flex-wrap gap-3">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={handleExitExam}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-md transition-colors"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Quit Exam</span>
@@ -444,11 +444,11 @@ export default function Home() {
                         <span className="text-xs font-bold text-white tracking-wide uppercase">
                           IELTS on Computer
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-sky-300 font-mono">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-sky-300 font-mono tabular-nums">
                           Candidate ID: 041832
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-300 font-medium">
+                      <p className="text-[11px] text-slate-300 font-medium line-clamp-1">
                         {selectedTopic.title}
                       </p>
                     </div>
@@ -461,7 +461,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setIsTimedMode(true)}
-                        className={`flex items-center gap-1 px-2.5 py-1 rounded transition-all ${
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                           isTimedMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
                         }`}
                         title="Countdown timer mode"
@@ -473,7 +473,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setIsTimedMode(false)}
-                        className={`flex items-center gap-1 px-2.5 py-1 rounded transition-all ${
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                           !isTimedMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
                         }`}
                         title="Untimed practice mode"
@@ -485,7 +485,7 @@ export default function Home() {
 
                     <button
                       onClick={() => handleOpenDictionary()}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/60 hover:bg-sky-800 rounded-md border border-sky-700/60 transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/70 hover:bg-sky-800 rounded-lg border border-sky-700/60 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
                       title="Look up words in Oxford & Cambridge Dictionaries"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-sky-300" />

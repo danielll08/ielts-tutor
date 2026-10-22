@@ -79,13 +79,13 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Banner: Overall Band & Executive Summary */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] p-6 sm:p-8">
         <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 pb-6 border-b border-slate-100">
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
             {/* Big Band Score Seal */}
-            <div className="w-24 h-24 rounded-xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center text-white shadow-sm flex-shrink-0">
+            <div className="w-24 h-24 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center text-white shadow-md ring-1 ring-slate-900/10 flex-shrink-0">
               <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">Overall</span>
-              <span className="text-3xl font-black tracking-tight text-white">{result.overall_band.toFixed(1)}</span>
+              <span className="text-3xl font-black tracking-tight text-white font-mono tabular-nums">{result.overall_band.toFixed(1)}</span>
               <span className="text-[10px] font-medium text-slate-400">IELTS Band</span>
             </div>
 
@@ -94,7 +94,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
                 <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200">
                   {result.estimated_level}
                 </span>
-                <span className="text-xs text-slate-500 font-medium font-mono">
+                <span className="text-xs text-slate-500 font-medium font-mono tabular-nums">
                   {result.word_count} words ({result.word_count_assessment})
                 </span>
                 <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 font-mono">
@@ -112,7 +112,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
 
           <button
             onClick={onRetake}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors whitespace-nowrap shadow-sm border border-slate-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shadow-sm border border-slate-200 cursor-pointer"
           >
             Return to Examination
           </button>
@@ -121,13 +121,13 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
         {/* 4 Criteria Scores Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
           {/* Task Achievement / Response */}
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+          <div className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 flex flex-col justify-between shadow-sm">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
                   Task Response
                 </span>
-                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.task_achievement_or_response.score)}`}>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border font-mono tabular-nums ${getScoreColor(result.criteria_scores.task_achievement_or_response.score)}`}>
                   {result.criteria_scores.task_achievement_or_response.score.toFixed(1)}
                 </span>
               </div>
@@ -141,13 +141,13 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
           </div>
 
           {/* Coherence and Cohesion */}
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+          <div className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 flex flex-col justify-between shadow-sm">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
                   Coherence & Cohesion
                 </span>
-                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.coherence_and_cohesion.score)}`}>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border font-mono tabular-nums ${getScoreColor(result.criteria_scores.coherence_and_cohesion.score)}`}>
                   {result.criteria_scores.coherence_and_cohesion.score.toFixed(1)}
                 </span>
               </div>
@@ -161,13 +161,13 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
           </div>
 
           {/* Lexical Resource */}
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+          <div className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 flex flex-col justify-between shadow-sm">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
                   Lexical Resource
                 </span>
-                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.lexical_resource.score)}`}>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border font-mono tabular-nums ${getScoreColor(result.criteria_scores.lexical_resource.score)}`}>
                   {result.criteria_scores.lexical_resource.score.toFixed(1)}
                 </span>
               </div>
@@ -181,13 +181,13 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
           </div>
 
           {/* Grammatical Range & Accuracy */}
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+          <div className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 flex flex-col justify-between shadow-sm">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">
                   Grammar & Accuracy
                 </span>
-                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border ${getScoreColor(result.criteria_scores.grammatical_range_and_accuracy.score)}`}>
+                <span className={`px-2 py-0.5 text-sm font-black rounded-lg border font-mono tabular-nums ${getScoreColor(result.criteria_scores.grammatical_range_and_accuracy.score)}`}>
                   {result.criteria_scores.grammatical_range_and_accuracy.score.toFixed(1)}
                 </span>
               </div>

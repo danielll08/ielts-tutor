@@ -111,14 +111,14 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
         {/* Timer / Stopwatch */}
         <div className="flex items-center gap-2">
           <div
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-bold border transition-colors ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono tabular-nums text-xs sm:text-sm font-bold border transition-colors ${
               isTimed && timerSeconds < 300
                 ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
-                : 'bg-white border-slate-200 text-slate-800'
+                : 'bg-white border-slate-200/90 text-slate-800 shadow-sm'
             }`}
           >
             <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-slate-600'}`} />
-            <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-500">
               {isTimed ? 'Remaining:' : 'Elapsed:'}
             </span>
             <span>{formatTime(timerSeconds)}</span>
@@ -132,7 +132,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
           <button
             type="button"
             onClick={() => setIsTimerRunning(!isTimerRunning)}
-            className={`p-1.5 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${
+            className={`p-1.5 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm ${
               isTimerRunning
                 ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
                 : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
@@ -145,7 +145,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
           <button
             type="button"
             onClick={resetTimer}
-            className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg border border-slate-200/90 bg-white text-slate-500 hover:bg-slate-100 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
             title="Reset Timer"
           >
             <RotateCcw className="w-4 h-4" />
@@ -156,28 +156,28 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
         <div className="flex items-center gap-3">
           <div className="text-right">
             <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-              <span className="font-mono">{wordCount} / {targetWords} words</span>
+              <span className="font-mono tabular-nums">{wordCount} / {targetWords} words</span>
               {isUnderlength ? (
-                <span className="text-[10px] text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-mono">
+                <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-mono tabular-nums">
                   Need {targetWords - wordCount} more
                 </span>
               ) : (
-                <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 flex items-center gap-0.5">
-                  <CheckCircle2 className="w-3 h-3" /> Requirement Met
+                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 flex items-center gap-0.5">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Requirement Met
                 </span>
               )}
             </div>
-            <div className="w-32 h-1.5 bg-slate-200 rounded-full mt-1 overflow-hidden">
+            <div className="w-32 h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
               <div
-                className={`h-full transition-all duration-300 ${
-                  wordCount >= targetWords ? 'bg-emerald-500' : 'bg-indigo-500'
+                className={`h-full transition-all duration-300 ease-out ${
+                  wordCount >= targetWords ? 'bg-emerald-600' : 'bg-sky-600'
                 }`}
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
           </div>
 
-          <div className="text-xs text-slate-500 hidden sm:block border-l border-slate-200 pl-3 font-mono">
+          <div className="text-xs text-slate-500 hidden sm:block border-l border-slate-200 pl-3 font-mono tabular-nums">
             <span>{paragraphCount} paragraphs</span>
           </div>
         </div>
@@ -196,7 +196,7 @@ Exam Writing Tips:
 - Organize your response into distinct, well-paragraphed sections (Introduction, 2–3 Body Paragraphs, Conclusion).
 - Employ diverse, natural cohesive devices without mechanical repetition.
 - Check subject-verb concord and article usage (a/an/the) prior to submission."
-          className="w-full p-4 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50/50 text-slate-800 text-base leading-relaxed placeholder:text-slate-400 font-normal resize-y transition-all disabled:opacity-60 disabled:bg-slate-50"
+          className="w-full p-4 rounded-xl border border-slate-200/90 focus:border-slate-800 focus:ring-4 focus:ring-slate-100 text-slate-900 text-base leading-relaxed placeholder:text-slate-400 font-normal resize-y transition-all disabled:opacity-60 disabled:bg-slate-50 shadow-inner"
         />
 
         {/* Loading Overlay */}
@@ -245,7 +245,7 @@ Exam Writing Tips:
           type="button"
           onClick={onSubmit}
           disabled={isLoading || wordCount === 0}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-lg font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 shadow-sm active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           {isLoading ? (
             <>

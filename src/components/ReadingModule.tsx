@@ -364,10 +364,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             <button
               key={f.id}
               onClick={() => setCatalogFilter(f.id as any)}
-              className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+              className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
                 catalogFilter === f.id
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                  ? 'bg-slate-900 text-white shadow-sm ring-1 ring-slate-900/10'
+                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/90 shadow-sm'
               }`}
             >
               {f.label}
@@ -385,7 +385,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             return (
               <div
                 key={passage.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-400 hover:shadow-md transition-all shadow-sm group"
+                className="bg-white border border-slate-200/90 rounded-2xl p-6 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.08),0_4px_6px_-2px_rgba(15,23,42,0.03)] hover:border-slate-350 transition-all duration-200 group"
               >
                 <div
                   onClick={() => handleStartExam(passage, true)}
@@ -405,7 +405,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       {passage.difficulty}
                     </span>
 
-                    <div className="flex items-center gap-2 text-xs text-slate-500 font-mono">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         {passage.recommendedTimeMinutes}m
@@ -431,7 +431,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     {preview}
                   </p>
 
-                  <div className="text-[11px] font-semibold text-slate-400 font-mono mb-2">
+                  <div className="text-[11px] font-semibold text-slate-400 font-mono tabular-nums mb-2">
                     {totalQ} Questions • {passage.paragraphs.length} Paragraphs (A-{String.fromCharCode(64 + passage.paragraphs.length)})
                   </div>
                 </div>
@@ -441,7 +441,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStartExam(passage, true)}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all active:scale-95"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                     title="Simulate official exam with countdown timer (20m)"
                   >
                     <Clock className="w-3.5 h-3.5 text-sky-400" />
@@ -451,7 +451,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStartExam(passage, false)}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all active:scale-95"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                     title="Self-paced practice without time limits"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-slate-600" />
@@ -534,11 +534,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       )}
 
       {/* Official CD-IELTS Header */}
-      <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm flex-wrap gap-3">
+      <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md border-b border-white/10 flex-wrap gap-3">
         <div className="flex items-center gap-4">
           <button
             onClick={handleExitExam}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-md transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
             title="Return to Reading test catalog"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -552,11 +552,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <span className="text-xs font-bold text-white tracking-wide uppercase">
                 IELTS on Computer
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-sky-300 font-mono">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-sky-300 font-mono tabular-nums">
                 Candidate ID: 041832
               </span>
             </div>
-            <p className="text-[11px] text-slate-300 font-medium">
+            <p className="text-[11px] text-slate-300 font-medium line-clamp-1">
               {selectedPassage.title}
             </p>
           </div>
@@ -569,7 +569,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             <button
               type="button"
               onClick={() => setIsTimed(true)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded transition-all ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                 isTimed ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
               }`}
               title="Countdown timer mode (20 minutes)"
@@ -581,7 +581,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             <button
               type="button"
               onClick={() => setIsTimed(false)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded transition-all ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                 !isTimed ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
               }`}
               title="Untimed practice mode"
@@ -592,7 +592,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </div>
 
           {/* Live Timer Display */}
-          <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg border border-white/20 font-mono text-xs sm:text-sm font-bold text-white">
+          <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg border border-white/20 font-mono tabular-nums text-xs sm:text-sm font-bold text-white">
             <Clock className={`w-3.5 h-3.5 ${isTimed && timerSeconds < 300 ? 'text-rose-400 animate-pulse' : 'text-sky-300'}`} />
             <span className="text-[10px] font-sans font-semibold text-slate-300 uppercase hidden sm:inline">
               {isTimed ? 'Remaining:' : 'Elapsed:'}
@@ -600,7 +600,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             <span>{formatTime(timerSeconds)}</span>
             <button
               onClick={() => setIsTimerRunning(!isTimerRunning)}
-              className="p-0.5 hover:text-sky-300 text-slate-300 transition-colors"
+              className="p-1 hover:text-sky-300 text-slate-300 transition-colors cursor-pointer"
               title={isTimerRunning ? 'Pause timer' : 'Start timer'}
             >
               {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -610,7 +610,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 setIsTimerRunning(false);
                 setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
               }}
-              className="p-0.5 hover:text-sky-300 text-slate-400 transition-colors"
+              className="p-1 hover:text-sky-300 text-slate-400 transition-colors cursor-pointer"
               title="Reset timer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -621,7 +621,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           {onOpenDictionary && (
             <button
               onClick={() => onOpenDictionary()}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/60 hover:bg-sky-800 rounded-md border border-sky-700/60 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/70 hover:bg-sky-800 rounded-lg border border-sky-700/60 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
               title="Look up words in Oxford & Cambridge Dictionaries"
             >
               <BookOpen className="w-3.5 h-3.5 text-sky-300" />
@@ -906,7 +906,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         </div>
 
         {/* Official CD-IELTS Question Navigator Bar */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-slate-700 uppercase tracking-wider mr-2">
               Questions:
@@ -925,11 +925,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       const el = document.getElementById(`q-${q.id}`);
                       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }}
-                    className={`w-8 h-8 rounded-md text-xs font-bold font-mono transition-all flex items-center justify-center ${
+                    className={`w-8 h-8 rounded-lg text-xs font-bold font-mono tabular-nums transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center cursor-pointer ${
                       detailed
                         ? detailed.isCorrect
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'bg-rose-600 text-white shadow-sm'
+                          ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-700/20'
+                          : 'bg-rose-600 text-white shadow-sm ring-1 ring-rose-700/20'
                         : isAnswered
                         ? 'bg-slate-900 text-white shadow-sm'
                         : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
@@ -944,7 +944,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-500 font-mono">
+            <span className="text-xs text-slate-500 font-mono tabular-nums">
               {answeredCount} of {allQuestions.length} answered
             </span>
             {!evaluationResult && (
@@ -952,7 +952,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={answeredCount === 0}
-                className="px-5 py-2 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all disabled:opacity-40 active:scale-95 cursor-pointer"
+                className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all duration-150 ease-out disabled:opacity-40 active:scale-[0.98] cursor-pointer"
               >
                 Submit Test
               </button>

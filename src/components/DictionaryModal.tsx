@@ -171,25 +171,25 @@ ${cambridgeDefs}`;
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="w-full max-w-4xl bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
+        className="w-full max-w-4xl bg-white border border-slate-200/90 rounded-2xl shadow-[0_25px_50px_-12px_rgba(15,23,42,0.25)] flex flex-col max-h-[92vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header - Institutional British Navy */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0c2340] text-white">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#0c2340] text-white border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-sky-300">
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-sky-300 ring-1 ring-white/10">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-white tracking-tight">Academic Lexicon</h2>
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 text-sky-200 border border-white/20">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 text-sky-200 border border-white/20">
                   Oxford & Cambridge Only
                 </span>
               </div>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-300 font-medium">
                 Full-width definitions, CEFR proficiency levels & authentic usage examples
               </p>
             </div>
@@ -199,7 +199,7 @@ ${cambridgeDefs}`;
             {result && (
               <button
                 onClick={copyDefinition}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                 title="Copy definitions"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -208,7 +208,7 @@ ${cambridgeDefs}`;
             )}
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+              className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
               title="Close (Esc)"
             >
               <X className="w-5 h-5" />
