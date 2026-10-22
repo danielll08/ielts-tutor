@@ -18,7 +18,6 @@ import {
   AlertCircle,
   X,
   Sparkles,
-  ArrowRight,
   BookOpen,
   Clock,
   FileText,
@@ -27,7 +26,10 @@ import {
   LogOut,
   ChevronLeft,
   PenTool,
-  Play
+  Play,
+  RotateCw,
+  HelpCircle,
+  Layers
 } from 'lucide-react';
 
 export default function Home() {
@@ -109,7 +111,7 @@ export default function Home() {
 
   const handleExitExam = () => {
     if (essay.trim().length > 0) {
-      const confirmed = window.confirm('Are you sure you want to exit the current exam? Any unsaved progress will be lost.');
+      const confirmed = window.confirm('Are you sure you want to quit the current exam? Any unsaved progress will be lost.');
       if (!confirmed) return;
     }
     setExamMode('catalog');
@@ -125,29 +127,39 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           taskType: catalogFilter === 'all' ? 'task2' : catalogFilter,
-          category: 'Contemporary Global Affairs',
           customApiKey: apiKey || undefined,
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to generate topic with Claude.');
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Failed to generate topic (HTTP ${res.status})`);
       }
 
-      setSelectedTopic(data);
+      const newTopic: IELTSTopic = await res.json();
+      setSelectedTopic(newTopic);
       setEssay('');
       setGradingResult(null);
       setExamMode('exam');
     } catch (err: any) {
-      setErrorBanner(err.message || 'Unable to generate examination prompt. Please verify your API key.');
+      setErrorBanner(err.message || 'Failed to generate topic.');
     } finally {
       setIsGeneratingAI(false);
     }
   };
 
   const handleSubmitEssay = async () => {
-    if (!essay.trim()) return;
+    if (!essay.trim()) {
+      setErrorBanner('Please write your essay before submitting.');
+      return;
+    }
+
+    const wordCount = essay.trim().split(/\s+/).filter(Boolean).length;
+    if (wordCount < 50) {
+      setErrorBanner(`Your essay contains only ${wordCount} words. Please write at least 50 words to receive an evaluation.`);
+      return;
+    }
+
     setIsLoading(true);
     setErrorBanner(null);
 
@@ -160,15 +172,16 @@ export default function Home() {
           taskType: selectedTopic.type,
           essayText: essay,
           customApiKey: apiKey || undefined,
-          chartData: selectedTopic.data_description,
+          chartData: selectedTopic.chart_config ? JSON.stringify(selectedTopic.chart_config) : undefined,
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Grading failed.');
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Grading failed (HTTP ${res.status})`);
       }
 
+      const data: IELTSGradingResult = await res.json();
       setGradingResult(data);
       setExamMode('results');
 
@@ -230,7 +243,7 @@ export default function Home() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-900 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900">
       {/* Navbar: only rendered when not in live exam mode to keep exam distraction-free */}
       {examMode !== 'exam' && (
         <Navbar
@@ -251,17 +264,17 @@ export default function Home() {
         {/* Error Notification */}
         {errorBanner && (
           <div className="max-w-7xl mx-auto px-4 mt-6">
-            <div className="bg-rose-950/80 border border-rose-500/50 rounded-2xl p-4 flex items-start justify-between gap-3 text-rose-200 text-sm animate-in fade-in duration-200 shadow-lg">
+            <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-start justify-between gap-3 text-rose-800 text-sm shadow-sm">
               <div className="flex items-start gap-2.5">
-                <AlertCircle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold">Error: </span>
+                  <span className="font-bold">Attention: </span>
                   <span>{errorBanner}</span>
                 </div>
               </div>
               <button
                 onClick={() => setErrorBanner(null)}
-                className="text-rose-400 hover:text-rose-200 p-1"
+                className="text-rose-500 hover:text-rose-800 p-1"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -276,38 +289,38 @@ export default function Home() {
           <>
             {/* 1A. CATALOG VIEW: Browse & Select Test Prompt */}
             {examMode === 'catalog' && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-                {/* Hero Header */}
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+                {/* Clean Editorial Header */}
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-950 text-indigo-400 border border-indigo-800 flex items-center gap-1.5 font-mono">
-                        <PenTool className="w-3.5 h-3.5" /> Official Test Bank
+                      <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wide">
+                        Official Item Pool
                       </span>
-                      <span className="text-xs text-slate-400">
-                        Select a task to enter the real exam simulation
+                      <span className="text-xs text-slate-500">
+                        Select a task to launch the authentic exam simulator
                       </span>
                     </div>
-                    <h1 className="text-3xl font-black text-white tracking-tight">
-                      IELTS Writing Examination Portal
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                      IELTS Writing Examination
                     </h1>
-                    <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-                      Choose any official IELTS prompt below. Once selected, you will enter a clean, distraction-free computer-delivered exam room.
+                    <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                      Practice authentic computer-delivered IELTS Writing tasks. Select an official prompt below or generate a Cambridge-format prompt.
                     </p>
                   </div>
 
                   <button
                     onClick={handleGenerateAITopic}
                     disabled={isGeneratingAI}
-                    className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 shadow-lg shadow-indigo-950 border border-indigo-500/30 transition-all disabled:opacity-50 whitespace-nowrap active:scale-95"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-xs sm:text-sm text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition-all disabled:opacity-50 whitespace-nowrap active:scale-95"
                   >
-                    <Sparkles className="w-4 h-4" />
-                    <span>{isGeneratingAI ? 'Generating Prompt...' : 'AI Generate Fresh Prompt'}</span>
+                    <RotateCw className={`w-4 h-4 text-sky-700 ${isGeneratingAI ? 'animate-spin' : ''}`} />
+                    <span>{isGeneratingAI ? 'Drafting Topic...' : 'Draft New Topic'}</span>
                   </button>
                 </div>
 
                 {/* Filter Tabs */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-2">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
                   {[
                     { id: 'all', label: 'All Tasks' },
                     { id: 'task2', label: 'Task 2 (Essay)' },
@@ -317,10 +330,10 @@ export default function Home() {
                     <button
                       key={f.id}
                       onClick={() => setCatalogFilter(f.id as any)}
-                      className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap ${
+                      className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
                         catalogFilter === f.id
-                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900 border border-indigo-500'
-                          : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/60'
+                          ? 'bg-slate-900 text-white shadow-sm'
+                          : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                       }`}
                     >
                       {f.label}
@@ -333,24 +346,24 @@ export default function Home() {
                   {filteredTopics.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/60 hover:bg-slate-800 transition-all shadow-md group"
+                      className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-400 hover:shadow-md transition-all shadow-sm group"
                     >
                       <div>
                         {/* Meta Tags */}
                         <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border ${
+                          <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
                             item.type === 'task2'
-                              ? 'bg-purple-950/80 text-purple-300 border-purple-800'
+                              ? 'bg-purple-50 text-purple-800 border-purple-200'
                               : item.type === 'task1_academic'
-                              ? 'bg-blue-950/80 text-blue-300 border-blue-800'
-                              : 'bg-emerald-950/80 text-emerald-300 border-emerald-800'
+                              ? 'bg-sky-50 text-sky-800 border-sky-200'
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           }`}>
                             {item.type === 'task2' ? 'Task 2 Essay' : item.type === 'task1_academic' ? 'Task 1 Academic' : 'Task 1 General'}
                           </span>
 
-                          <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
+                          <div className="flex items-center gap-2 text-xs text-slate-500 font-mono">
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-indigo-400" />
+                              <Clock className="w-3.5 h-3.5 text-slate-400" />
                               {item.time_limit_minutes}m
                             </span>
                             <span>•</span>
@@ -359,27 +372,27 @@ export default function Home() {
                         </div>
 
                         {item.chart_type && (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold bg-blue-900/40 text-blue-300 border border-blue-700/60 mb-2">
-                            <BarChart2 className="w-3 h-3" />
+                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-2.5">
+                            <BarChart2 className="w-3 h-3 text-sky-700" />
                             {item.chart_type}
                           </div>
                         )}
 
-                        <h3 className="font-bold text-white text-base mb-2 group-hover:text-indigo-400 transition-colors">
+                        <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-sky-800 transition-colors">
                           {item.title}
                         </h3>
 
-                        <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed mb-4">
+                        <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-5">
                           {item.prompt}
                         </p>
                       </div>
 
                       <button
                         onClick={() => handleStartExam(item)}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md transition-all group-hover:translate-y-[-1px] active:scale-95"
+                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all active:scale-95"
                       >
-                        <Play className="w-4 h-4 fill-current" />
-                        <span>Take Official Exam</span>
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>Start Test</span>
                       </button>
                     </div>
                   ))}
@@ -389,30 +402,30 @@ export default function Home() {
 
             {/* 1B. REAL EXAM ROOM: ONLY THIS TEST APPEARS ON SCREEN */}
             {examMode === 'exam' && (
-              <div className="min-h-screen bg-slate-950 flex flex-col">
-                {/* Official Exam Header */}
-                <div className="bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+              <div className="min-h-screen bg-[#f1f5f9] flex flex-col">
+                {/* Official Exam Header - Authentic British Council / IDP CD-IELTS styling */}
+                <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={handleExitExam}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg border border-slate-800 transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-md transition-colors"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Quit Exam</span>
                     </button>
 
-                    <div className="h-5 w-px bg-slate-800 hidden sm:block" />
+                    <div className="h-5 w-px bg-white/20 hidden sm:block" />
 
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-white tracking-wide uppercase">
-                          IELTS Computer-Delivered Examination
+                          IELTS on Computer
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-950 text-indigo-400 border border-indigo-800 font-mono">
-                          Candidate 0418
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-sky-300 font-mono">
+                          Candidate ID: 041832
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400 font-medium">
+                      <p className="text-[11px] text-slate-300 font-medium">
                         {selectedTopic.title}
                       </p>
                     </div>
@@ -421,15 +434,15 @@ export default function Home() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => handleOpenDictionary()}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-300 bg-sky-950/80 hover:bg-sky-900 rounded-lg border border-sky-800 transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/60 hover:bg-sky-800 rounded-md border border-sky-700/60 transition-colors"
                       title="Look up words in Oxford & Cambridge Dictionaries"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-sky-400" />
-                      <span>Lexicon (OALD & CALD)</span>
+                      <BookOpen className="w-3.5 h-3.5 text-sky-300" />
+                      <span>Lexicon (OALD / CALD)</span>
                     </button>
 
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider hidden md:inline">
-                      Official Rubric Evaluation: Claude Sonnet 5.5 (xhigh)
+                    <span className="text-xs font-medium text-slate-300 hidden md:inline">
+                      Official Rubric Evaluation
                     </span>
                   </div>
                 </div>
@@ -438,23 +451,23 @@ export default function Home() {
                 <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     {/* Left Panel: Examination Task Prompt & Chart */}
-                    <div className="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
-                      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                        <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-                          <FileText className="w-4 h-4" />
-                          Examination Task Instructions
+                    <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 sm:p-7 shadow-sm space-y-4 max-h-[85vh] overflow-y-auto">
+                      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                          <FileText className="w-4 h-4 text-slate-700" />
+                          Task Instructions
                         </span>
-                        <span className="text-xs font-mono text-slate-400">
+                        <span className="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
                           Minimum {selectedTopic.min_words} words
                         </span>
                       </div>
 
-                      <h2 className="text-lg font-bold text-white tracking-tight">
+                      <h2 className="text-lg font-bold text-slate-900 tracking-tight">
                         {selectedTopic.title}
                       </h2>
 
-                      {/* Prompt wording */}
-                      <div className="bg-slate-950 border-l-4 border-indigo-500 rounded-r-xl p-4 text-slate-200 text-sm leading-relaxed whitespace-pre-line font-medium shadow-inner">
+                      {/* Prompt wording styled like real paper booklet */}
+                      <div className="bg-slate-50 border-l-4 border-slate-800 rounded-r-lg p-4 text-slate-800 text-sm leading-relaxed whitespace-pre-line font-serif">
                         {selectedTopic.prompt}
                       </div>
 
@@ -469,16 +482,16 @@ export default function Home() {
                         </div>
                       )}
 
-                      {/* Outline and Vocab tips if candidate wants guidance */}
+                      {/* Outline and Vocab tips */}
                       {selectedTopic.suggested_vocabulary && selectedTopic.suggested_vocabulary.length > 0 && (
-                        <div className="mt-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs">
-                          <span className="font-bold text-slate-300 block mb-2">
-                            💡 High-Band Collocation Hints:
+                        <div className="mt-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                          <span className="font-bold text-slate-800 block mb-2">
+                            Academic Vocabulary Reference:
                           </span>
                           <div className="space-y-1.5">
                             {selectedTopic.suggested_vocabulary.map((v, i) => (
-                              <div key={i} className="text-slate-400">
-                                <strong className="text-purple-300">{v.term}:</strong> {v.definition}
+                              <div key={i} className="text-slate-600">
+                                <strong className="text-slate-900">{v.term}:</strong> {v.definition}
                               </div>
                             ))}
                           </div>
@@ -506,17 +519,17 @@ export default function Home() {
             {/* 1C. RESULT REPORT VIEW: Deep Feedback & Band Descriptors */}
             {examMode === 'results' && gradingResult && (
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                   <button
                     onClick={() => setExamMode('catalog')}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors border border-slate-700"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 transition-colors border border-slate-200 shadow-sm"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                    <span>Back to Examination Catalog</span>
+                    <span>Return to Test Bank</span>
                   </button>
 
-                  <span className="text-xs font-mono text-slate-400">
-                    Graded by Claude Sonnet 5.5 (effort: xhigh)
+                  <span className="text-xs font-mono font-medium text-slate-500">
+                    Official Rubric Assessment Complete
                   </span>
                 </div>
 
@@ -563,13 +576,13 @@ export default function Home() {
 
       {/* Footer (Only in catalog or results) */}
       {examMode !== 'exam' && (
-        <footer className="border-t border-slate-800 bg-slate-950 py-8 text-center text-xs text-slate-500 mt-auto">
+        <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 mt-auto">
           <p className="flex items-center justify-center gap-2 font-medium">
             <span>Official Computer-Delivered IELTS Test Environment</span>
             <span>•</span>
-            <span>Scored by Claude Sonnet 5.5 with Adaptive Reasoning (xhigh)</span>
+            <span>Cambridge English Band Descriptors</span>
             <span>•</span>
-            <span>Oxford & Cambridge Lexical Reference</span>
+            <span>Oxford & Cambridge Lexicon</span>
           </p>
         </footer>
       )}

@@ -207,22 +207,22 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
 
       {/* Evaluation Result Banner (If submitted) */}
       {evaluationResult && (
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 animate-in zoom-in-95 duration-200">
+        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-sm animate-in zoom-in-95 duration-200">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-5 text-center sm:text-left">
-              <div className="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center flex-shrink-0">
-                <span className="text-[10px] uppercase font-bold tracking-wider opacity-80">Reading</span>
-                <span className="text-3xl font-black text-amber-300">
+              <div className="w-20 h-20 rounded-xl bg-slate-900 border border-slate-800 text-white flex flex-col items-center justify-center flex-shrink-0 shadow-sm">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Reading</span>
+                <span className="text-3xl font-extrabold text-sky-400">
                   {evaluationResult.bandScore.toFixed(1)}
                 </span>
-                <span className="text-[10px] font-medium opacity-80">IELTS Band</span>
+                <span className="text-[10px] font-medium text-slate-400">IELTS Band</span>
               </div>
               <div>
-                <h3 className="text-2xl font-black mb-1">
-                  Result: {evaluationResult.correctAnswers} / {evaluationResult.totalQuestions} Correct ({evaluationResult.percentage}%)
+                <h3 className="text-xl font-bold text-slate-900 mb-1">
+                  Score: {evaluationResult.correctAnswers} / {evaluationResult.totalQuestions} Correct ({evaluationResult.percentage}%)
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-                  Inspect sentence-by-sentence text evidence and pedagogical rationales below.
+                <p className="text-xs sm:text-sm text-slate-600 max-w-xl leading-relaxed">
+                  Sentence-by-sentence text evidence and pedagogical explanations are highlighted below.
                 </p>
               </div>
             </div>
@@ -233,9 +233,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
                 setUserAnswers({});
                 setTimeLeft(selectedPassage.recommendedTimeMinutes * 60);
               }}
-              className="px-5 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-700 shadow-md transition-all active:scale-95"
+              className="px-5 py-2.5 rounded-lg font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition-all active:scale-95"
             >
-              Retake Examination
+              Retake Test
             </button>
           </div>
         </div>
@@ -440,6 +440,61 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Official CD-IELTS Question Navigator Bar */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider mr-2">
+            Questions:
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {allQuestions.map((q) => {
+              const isAnswered = Boolean(userAnswers[q.id]);
+              const detailed = evaluationResult?.detailedAnswers.find(
+                (d) => d.questionNumber === q.questionNumber
+              );
+
+              return (
+                <button
+                  key={q.id}
+                  onClick={() => {
+                    const el = document.getElementById(`q-${q.id}`);
+                    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className={`w-8 h-8 rounded-md text-xs font-bold font-mono transition-all flex items-center justify-center ${
+                    detailed
+                      ? detailed.isCorrect
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-rose-600 text-white shadow-sm'
+                      : isAnswered
+                      ? 'bg-slate-900 text-white shadow-sm'
+                      : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                  }`}
+                  title={`Jump to Question ${q.questionNumber}`}
+                >
+                  {q.questionNumber}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-slate-500 font-mono">
+            {answeredCount} of {allQuestions.length} answered
+          </span>
+          {!evaluationResult && (
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={answeredCount === 0}
+              className="px-4 py-2 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all disabled:opacity-40"
+            >
+              Submit Test
+            </button>
+          )}
         </div>
       </div>
 

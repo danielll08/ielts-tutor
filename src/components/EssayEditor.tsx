@@ -186,19 +186,18 @@ Exam Writing Tips:
 
         {/* Loading Overlay */}
         {isLoading && (
-          <div className="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-b-2xl flex flex-col items-center justify-center p-6 text-center z-20">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-4 animate-bounce">
-              <Sparkles className="w-8 h-8 animate-pulse text-indigo-600" />
+          <div className="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-b-xl flex flex-col items-center justify-center p-6 text-center z-20">
+            <div className="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 mb-4 shadow-sm">
+              <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-1">
-              Senior IELTS Examiner Review in Progress
+              Cambridge Rubric Assessment in Progress
             </h3>
-            <p className="text-sm text-indigo-600 font-semibold mb-3 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
+            <p className="text-sm text-slate-700 font-semibold mb-2">
               {loadingSteps[loadingStep]}
             </p>
             <p className="text-xs text-slate-500 max-w-sm">
-              Claude Sonnet 5.5 is currently conducting deep adaptive reasoning (effort: xhigh) to evaluate rubric boundaries and compose the Band 8.5+ model essay.
+              Evaluating Task Achievement, Coherence & Cohesion, Lexical Resource, and Grammatical Accuracy against official band descriptors.
             </p>
           </div>
         )}
@@ -222,7 +221,7 @@ Exam Writing Tips:
           )}
           {hasApiKey && isUnderlength && wordCount > 0 && (
             <p className="text-xs text-slate-500">
-              * Note: In the official IELTS exam, essays under the minimum word limit receive an automatic penalty on Task Response.
+              * Note: In official IELTS scoring, responses under the minimum word limit receive an automatic penalty on Task Response.
             </p>
           )}
         </div>
@@ -231,17 +230,17 @@ Exam Writing Tips:
           type="button"
           onClick={onSubmit}
           disabled={isLoading || wordCount === 0}
-          className="flex items-center gap-2.5 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 hover:from-indigo-700 hover:to-purple-700 shadow-md shadow-indigo-200 hover:shadow-lg hover:shadow-indigo-300 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-lg font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 shadow-sm active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Evaluating Essay...
+              <span>Evaluating Submission...</span>
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" />
-              Submit for AI Assessment (Sonnet 5.5 xhigh)
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span>Submit Examination Response</span>
             </>
           )}
         </button>

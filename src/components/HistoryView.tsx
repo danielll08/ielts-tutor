@@ -29,7 +29,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         </p>
         <button
           onClick={onGoToPractice}
-          className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm"
+          className="px-5 py-2.5 rounded-lg font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-sm"
         >
           Launch Writing Test
         </button>

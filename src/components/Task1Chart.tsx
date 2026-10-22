@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { ChartConfig } from '@/types/ielts';
-import { BarChart3, LineChart as LineIcon, PieChart as PieIcon, Workflow, Info } from 'lucide-react';
+import { BarChart3, LineChart as LineIcon, PieChart as PieIcon, Workflow } from 'lucide-react';
 
 interface Task1ChartProps {
   config?: ChartConfig;
@@ -18,29 +18,31 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
   }
 
   return (
-    <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-5 border border-slate-800 shadow-xl overflow-hidden">
+    <div className="bg-white text-slate-800 rounded-xl p-6 mb-6 border border-slate-200 shadow-sm overflow-hidden">
       {/* Chart Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          {config.type === 'line' && <LineIcon className="w-5 h-5 text-indigo-400" />}
-          {config.type === 'bar' && <BarChart3 className="w-5 h-5 text-emerald-400" />}
-          {config.type === 'pie' && <PieIcon className="w-5 h-5 text-amber-400" />}
-          {config.type === 'process' && <Workflow className="w-5 h-5 text-purple-400" />}
-          <h3 className="font-bold text-sm sm:text-base text-slate-100 tracking-wide">
-            {title}
-          </h3>
+      <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6 flex-wrap gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
+            {config.type === 'line' && <LineIcon className="w-4 h-4 text-sky-700" />}
+            {config.type === 'bar' && <BarChart3 className="w-4 h-4 text-emerald-700" />}
+            {config.type === 'pie' && <PieIcon className="w-4 h-4 text-amber-700" />}
+            {config.type === 'process' && <Workflow className="w-4 h-4 text-indigo-700" />}
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Figure 1 • {chartType || config.type.toUpperCase()}
+            </span>
+            <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+              {title}
+            </h3>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {config.unit && (
-            <span className="px-2.5 py-0.5 text-[11px] font-mono bg-slate-800 text-slate-300 rounded-lg border border-slate-700">
-              Unit: {config.unit}
-            </span>
-          )}
-          <span className="px-2.5 py-0.5 text-[11px] font-bold uppercase bg-indigo-900/60 text-indigo-300 rounded-lg border border-indigo-700">
-            {chartType || config.type.toUpperCase()}
+        {config.unit && (
+          <span className="px-2.5 py-1 text-xs font-mono font-medium bg-slate-50 text-slate-600 rounded-md border border-slate-200">
+            Unit: {config.unit}
           </span>
-        </div>
+        )}
       </div>
 
       {/* 1. LINE GRAPH RENDERER */}
@@ -61,17 +63,17 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                       y1={y}
                       x2="580"
                       y2={y}
-                      stroke="#334155"
-                      strokeDasharray="4 4"
-                      strokeWidth="1"
+                      stroke="#f1f5f9"
+                      strokeWidth="1.5"
                     />
                     <text
                       x="40"
                       y={y + 4}
-                      fill="#94a3b8"
+                      fill="#64748b"
                       fontSize="11"
                       textAnchor="end"
                       fontFamily="monospace"
+                      fontWeight="500"
                     >
                       {val}%
                     </text>
@@ -79,110 +81,112 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                 );
               })}
 
-              {/* X Axis Categories */}
-              {config.categories.map((cat, idx) => {
-                const step = (580 - 70) / (config.categories!.length - 1);
-                const x = 70 + idx * step;
-                return (
-                  <g key={cat}>
-                    <line x1={x} y1="230" x2={x} y2="236" stroke="#64748b" strokeWidth="1.5" />
-                    <text
-                      x={x}
-                      y="254"
-                      fill="#cbd5e1"
-                      fontSize="11"
-                      fontWeight="bold"
-                      textAnchor="middle"
-                    >
-                      {cat}
-                    </text>
-                  </g>
-                );
-              })}
+              {/* X Axis Base Line */}
+              <line x1="50" y1="230" x2="580" y2="230" stroke="#cbd5e1" strokeWidth="1.5" />
 
-              {/* Axis Labels */}
-              {config.yAxisTitle && (
-                <text
-                  x="-120"
-                  y="18"
-                  transform="rotate(-90)"
-                  fill="#94a3b8"
-                  fontSize="11"
-                  textAnchor="middle"
-                >
-                  {config.yAxisTitle}
-                </text>
-              )}
-
-              {/* Data Series Polylines & Points */}
-              {config.series.map((series) => {
-                const step = (580 - 70) / (config.categories!.length - 1);
-                const points = series.data.map((d, i) => {
-                  const x = 70 + i * step;
+              {/* Series Lines */}
+              {config.series.map((s, seriesIndex) => {
+                const points = s.data.map((d, i) => {
+                  const x = 70 + (i / (config.categories!.length - 1)) * 490;
                   const y = 230 - (d.value / 100) * 190;
                   return `${x},${y}`;
                 }).join(' ');
 
+                // Palette: deep navy, emerald, amber, crimson
+                const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
+                const strokeColor = colors[seriesIndex % colors.length];
+
                 return (
-                  <g key={series.label}>
-                    {/* Shadow line */}
+                  <g key={seriesIndex}>
                     <polyline
-                      points={points}
                       fill="none"
-                      stroke={series.color}
-                      strokeWidth="3.5"
+                      stroke={strokeColor}
+                      strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      points={points}
                     />
 
                     {/* Data Points */}
-                    {series.data.map((d, i) => {
-                      const x = 70 + i * step;
+                    {s.data.map((d, i) => {
+                      const x = 70 + (i / (config.categories!.length - 1)) * 490;
                       const y = 230 - (d.value / 100) * 190;
+                      const isHovered = activeItem === `${s.label}-${d.label}`;
+
                       return (
-                        <g key={i} className="cursor-pointer group">
+                        <g key={i}>
                           <circle
                             cx={x}
                             cy={y}
-                            r="5"
-                            fill="#0f172a"
-                            stroke={series.color}
-                            strokeWidth="3"
-                            className="transition-transform group-hover:scale-150"
+                            r={isHovered ? 6 : 4}
+                            fill="#ffffff"
+                            stroke={strokeColor}
+                            strokeWidth="2.5"
+                            className="transition-all cursor-pointer"
+                            onMouseEnter={() => setActiveItem(`${s.label}-${d.label}`)}
+                            onMouseLeave={() => setActiveItem(null)}
                           />
-                          <circle cx={x} cy={y} r="2.5" fill={series.color} />
-                          {/* Value tag on hover / point */}
-                          <text
-                            x={x}
-                            y={y - 10}
-                            fill="#f8fafc"
-                            fontSize="10"
-                            fontWeight="bold"
-                            textAnchor="middle"
-                            className="opacity-90 font-mono"
-                          >
-                            {d.value}%
-                          </text>
+                          {isHovered && (
+                            <g>
+                              <rect
+                                x={x - 28}
+                                y={y - 30}
+                                width="56"
+                                height="22"
+                                rx="4"
+                                fill="#0f172a"
+                              />
+                              <text
+                                x={x}
+                                y={y - 15}
+                                fill="#ffffff"
+                                fontSize="11"
+                                fontWeight="bold"
+                                textAnchor="middle"
+                              >
+                                {d.value}%
+                              </text>
+                            </g>
+                          )}
                         </g>
                       );
                     })}
                   </g>
                 );
               })}
+
+              {/* X Axis Labels */}
+              {config.categories.map((cat, i) => {
+                const x = 70 + (i / (config.categories!.length - 1)) * 490;
+                return (
+                  <text
+                    key={i}
+                    x={x}
+                    y="255"
+                    fill="#334155"
+                    fontSize="11"
+                    fontWeight="600"
+                    textAnchor="middle"
+                  >
+                    {cat}
+                  </text>
+                );
+              })}
             </svg>
           </div>
 
           {/* Series Legend */}
-          <div className="flex items-center justify-center gap-6 pt-2 border-t border-slate-800">
-            {config.series.map((s) => (
-              <div key={s.label} className="flex items-center gap-2">
-                <span
-                  className="w-3.5 h-3.5 rounded-full ring-2 ring-slate-800"
-                  style={{ backgroundColor: s.color }}
-                />
-                <span className="text-xs font-semibold text-slate-200">{s.label}</span>
-              </div>
-            ))}
+          <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-slate-100 text-xs">
+            {config.series.map((s, idx) => {
+              const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
+              const color = colors[idx % colors.length];
+              return (
+                <div key={idx} className="flex items-center gap-2">
+                  <span className="w-3.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
+                  <span className="font-semibold text-slate-700">{s.label}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -200,67 +204,75 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                 const y = 230 - (val / 100) * 190;
                 return (
                   <g key={val}>
-                    <line x1="50" y1={y} x2="580" y2={y} stroke="#334155" strokeDasharray="3 3" />
-                    <text x="42" y={y + 4} fill="#94a3b8" fontSize="11" textAnchor="end" fontFamily="monospace">
+                    <line x1="50" y1={y} x2="580" y2={y} stroke="#f1f5f9" strokeWidth="1.5" />
+                    <text x="40" y={y + 4} fill="#64748b" fontSize="11" textAnchor="end" fontFamily="monospace">
                       {val}
                     </text>
                   </g>
                 );
               })}
+              <line x1="50" y1="230" x2="580" y2="230" stroke="#cbd5e1" strokeWidth="1.5" />
 
-              {/* Bars per Category */}
+              {/* Bars grouped by category */}
               {config.categories.map((cat, catIdx) => {
-                const groupWidth = (530 / config.categories!.length);
-                const groupX = 60 + catIdx * groupWidth;
-                const barWidth = Math.min(28, (groupWidth - 20) / config.series!.length);
+                const groupWidth = 490 / config.categories!.length;
+                const groupStartX = 65 + catIdx * groupWidth;
+                const numSeries = config.series!.length;
+                const barWidth = Math.min(24, (groupWidth - 20) / numSeries);
 
                 return (
-                  <g key={cat}>
+                  <g key={catIdx}>
+                    {config.series!.map((s, seriesIdx) => {
+                      const val = s.data[catIdx]?.value || 0;
+                      const barHeight = (val / 100) * 190;
+                      const barX = groupStartX + seriesIdx * (barWidth + 4) + 6;
+                      const barY = 230 - barHeight;
+                      const isHovered = activeItem === `${s.label}-${cat}`;
+
+                      const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
+                      const fillColor = colors[seriesIdx % colors.length];
+
+                      return (
+                        <g key={seriesIdx}>
+                          <rect
+                            x={barX}
+                            y={barY}
+                            width={barWidth}
+                            height={barHeight}
+                            rx="3"
+                            fill={fillColor}
+                            opacity={activeItem && !isHovered ? 0.4 : 1}
+                            className="transition-all cursor-pointer hover:brightness-110"
+                            onMouseEnter={() => setActiveItem(`${s.label}-${cat}`)}
+                            onMouseLeave={() => setActiveItem(null)}
+                          />
+                          {isHovered && (
+                            <text
+                              x={barX + barWidth / 2}
+                              y={barY - 6}
+                              fill="#0f172a"
+                              fontSize="11"
+                              fontWeight="bold"
+                              textAnchor="middle"
+                            >
+                              {val}%
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })}
+
                     {/* Category Label */}
                     <text
-                      x={groupX + groupWidth / 2}
-                      y="252"
-                      fill="#cbd5e1"
+                      x={groupStartX + (numSeries * (barWidth + 4)) / 2}
+                      y="255"
+                      fill="#334155"
                       fontSize="11"
-                      fontWeight="bold"
+                      fontWeight="600"
                       textAnchor="middle"
                     >
                       {cat}
                     </text>
-
-                    {/* Bars */}
-                    {config.series!.map((s, seriesIdx) => {
-                      const d = s.data[catIdx];
-                      if (!d) return null;
-                      const barHeight = (d.value / 100) * 190;
-                      const x = groupX + (groupWidth - config.series!.length * (barWidth + 4)) / 2 + seriesIdx * (barWidth + 4);
-                      const y = 230 - barHeight;
-
-                      return (
-                        <g key={s.label}>
-                          <rect
-                            x={x}
-                            y={y}
-                            width={barWidth}
-                            height={barHeight}
-                            fill={s.color}
-                            rx="4"
-                            className="transition-all hover:opacity-80 cursor-pointer"
-                          />
-                          <text
-                            x={x + barWidth / 2}
-                            y={y - 6}
-                            fill="#f8fafc"
-                            fontSize="10"
-                            fontWeight="bold"
-                            textAnchor="middle"
-                            fontFamily="monospace"
-                          >
-                            {d.value}
-                          </text>
-                        </g>
-                      );
-                    })}
                   </g>
                 );
               })}
@@ -268,101 +280,123 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
           </div>
 
           {/* Bar Legend */}
-          <div className="flex items-center justify-center gap-6 pt-2 border-t border-slate-800">
-            {config.series.map((s) => (
-              <div key={s.label} className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: s.color }} />
-                <span className="text-xs font-semibold text-slate-200">{s.label}</span>
-              </div>
-            ))}
+          <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-slate-100 text-xs">
+            {config.series.map((s, idx) => {
+              const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
+              const color = colors[idx % colors.length];
+              return (
+                <div key={idx} className="flex items-center gap-2">
+                  <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: color }} />
+                  <span className="font-semibold text-slate-700">{s.label}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
       {/* 3. PIE CHART RENDERER */}
       {config.type === 'pie' && config.pieData && (
-        <div className="flex flex-col sm:flex-row items-center justify-around gap-6 py-2">
-          {/* Pie Circle Visual */}
-          <div className="relative w-48 h-48 flex-shrink-0">
-            <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center py-2">
+          {/* Pie graphic */}
+          <div className="md:col-span-6 flex justify-center">
+            <svg viewBox="0 0 200 200" className="w-56 h-56 select-none drop-shadow-sm">
               {(() => {
-                let accumulatedPercent = 0;
+                const total = config.pieData.reduce((acc, curr) => acc + curr.value, 0);
+                let currentAngle = 0;
+                const colors = ['#0f3966', '#0284c7', '#047857', '#d97706', '#be123c', '#64748b'];
+
                 return config.pieData.map((slice, i) => {
-                  const startAngle = (accumulatedPercent / 100) * 360;
-                  accumulatedPercent += slice.value;
-                  const endAngle = (accumulatedPercent / 100) * 360;
+                  const sliceAngle = (slice.value / total) * 360;
+                  const startRad = ((currentAngle - 90) * Math.PI) / 180;
+                  const endRad = ((currentAngle + sliceAngle - 90) * Math.PI) / 180;
 
-                  const startRad = (startAngle * Math.PI) / 180;
-                  const endRad = (endAngle * Math.PI) / 180;
+                  const x1 = 100 + 80 * Math.cos(startRad);
+                  const y1 = 100 + 80 * Math.sin(startRad);
+                  const x2 = 100 + 80 * Math.cos(endRad);
+                  const y2 = 100 + 80 * Math.sin(endRad);
 
-                  const x1 = 50 + 40 * Math.cos(startRad);
-                  const y1 = 50 + 40 * Math.sin(startRad);
-                  const x2 = 50 + 40 * Math.cos(endRad);
-                  const y2 = 50 + 40 * Math.sin(endRad);
+                  const largeArc = sliceAngle > 180 ? 1 : 0;
+                  const pathData = `M 100 100 L ${x1} ${y1} A 80 80 0 ${largeArc} 1 ${x2} ${y2} Z`;
 
-                  const largeArc = slice.value > 50 ? 1 : 0;
-                  const pathData = `M 50 50 L ${x1} ${y1} A 40 40 0 ${largeArc} 1 ${x2} ${y2} Z`;
+                  currentAngle += sliceAngle;
+                  const sliceColor = colors[i % colors.length];
+                  const isHovered = activeItem === slice.label;
 
                   return (
                     <path
-                      key={slice.label}
+                      key={i}
                       d={pathData}
-                      fill={slice.color}
-                      stroke="#0f172a"
-                      strokeWidth="1.5"
-                      className="transition-transform hover:opacity-90"
+                      fill={sliceColor}
+                      stroke="#ffffff"
+                      strokeWidth="2"
+                      opacity={activeItem && !isHovered ? 0.5 : 1}
+                      className="transition-all cursor-pointer hover:scale-105 origin-center"
+                      onMouseEnter={() => setActiveItem(slice.label)}
+                      onMouseLeave={() => setActiveItem(null)}
                     />
                   );
                 });
               })()}
-              {/* Inner Hole for modern donut look */}
-              <circle cx="50" cy="50" r="22" fill="#0f172a" />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span className="text-xs font-bold text-slate-300">100%</span>
-            </div>
           </div>
 
-          {/* Breakdown Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-sm">
-            {config.pieData.map((item) => (
-              <div
-                key={item.label}
-                className="bg-slate-800/70 border border-slate-700/60 p-3 rounded-xl flex items-center justify-between gap-2"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                  <span className="text-xs font-medium text-slate-200">{item.label}</span>
-                </div>
-                <span className="text-xs font-bold font-mono text-white">{item.value}%</span>
-              </div>
-            ))}
+          {/* Pie Legend Table */}
+          <div className="md:col-span-6 space-y-2">
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+              Distribution Breakdown
+            </div>
+            <div className="space-y-1.5">
+              {config.pieData.map((slice, i) => {
+                const colors = ['#0f3966', '#0284c7', '#047857', '#d97706', '#be123c', '#64748b'];
+                const color = colors[i % colors.length];
+                const isHovered = activeItem === slice.label;
+
+                return (
+                  <div
+                    key={i}
+                    onMouseEnter={() => setActiveItem(slice.label)}
+                    onMouseLeave={() => setActiveItem(null)}
+                    className={`flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
+                      isHovered ? 'bg-slate-50 border-slate-300 font-bold' : 'border-slate-100 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: color }} />
+                      <span className="text-xs text-slate-700">{slice.label}</span>
+                    </div>
+                    <span className="text-xs font-mono font-bold text-slate-900">{slice.value}%</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
 
-      {/* 4. PROCESS DIAGRAM RENDERER */}
+      {/* 4. PROCESS FLOW DIAGRAM */}
       {config.type === 'process' && config.processSteps && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 py-2">
-          {config.processSteps.map((step, idx) => (
-            <div
-              key={step.stepNumber}
-              className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex flex-col justify-between relative group hover:border-indigo-500 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            {config.processSteps.map((step) => (
+              <div
+                key={step.stepNumber}
+                className="bg-slate-50 rounded-xl p-4 border border-slate-200 hover:border-slate-300 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center mb-2.5 shadow-sm">
                     {step.stepNumber}
-                  </span>
-                  {idx < config.processSteps!.length - 1 && (
-                    <span className="text-xs text-indigo-400 font-bold hidden md:inline">➔</span>
-                  )}
+                  </div>
+                  <h4 className="font-bold text-slate-900 text-xs sm:text-sm mb-1">
+                    {step.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {step.description}
+                  </p>
                 </div>
-                <h4 className="font-bold text-xs sm:text-sm text-slate-100 mb-1">{step.title}</h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{step.description}</p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </div>

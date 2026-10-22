@@ -88,11 +88,11 @@ export const SelectionLookupTooltip: React.FC<SelectionLookupTooltipProps> = ({ 
           setSelectedWord(null);
           setCoords(null);
         }}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-sky-500/50 shadow-xl shadow-sky-950/50 text-xs font-semibold text-white hover:bg-sky-600 hover:border-sky-400 transition-all cursor-pointer whitespace-nowrap"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-750 shadow-lg text-xs font-semibold text-white hover:bg-slate-800 transition-all cursor-pointer whitespace-nowrap"
       >
         <BookOpen className="w-3.5 h-3.5 text-sky-400" />
-        <span>Define: <strong className="text-sky-300 font-medium">"{selectedWord}"</strong></span>
-        <span className="text-[10px] text-slate-400 ml-0.5">Oxford/Cambridge</span>
+        <span>Define: <strong className="text-white font-medium">"{selectedWord}"</strong></span>
+        <span className="text-[10px] text-slate-400 ml-0.5">OALD / CALD</span>
       </button>
     </div>
   );
