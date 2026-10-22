@@ -12,7 +12,12 @@ import {
   Pause,
   RotateCcw,
   Search,
-  Check
+  Check,
+  Highlighter,
+  Trash2,
+  Sparkles,
+  Layers,
+  X
 } from 'lucide-react';
 
 interface ReadingModuleProps {
@@ -25,13 +30,20 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
   const [evaluationResult, setEvaluationResult] = useState<ReadingEvaluationResult | null>(null);
   const [isPassageModalOpen, setIsPassageModalOpen] = useState(false);
 
+  // User text highlights in the passage (stored as phrases)
+  const [userHighlights, setUserHighlights] = useState<string[]>([]);
+  const [floatingAction, setFloatingAction] = useState<{
+    text: string;
+    coords: { top: number; left: number };
+  } | null>(null);
+
   // Timer & Timing Mode
   const [isTimed, setIsTimed] = useState(true);
   const [timerSeconds, setTimerSeconds] = useState(selectedPassage.recommendedTimeMinutes * 60);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Active highlighted paragraph in passage
+  // Active highlighted paragraph in passage for answer evidence
   const [highlightedPara, setHighlightedPara] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,6 +52,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
     setUserAnswers({});
     setEvaluationResult(null);
     setHighlightedPara(null);
+    setUserHighlights([]);
+    setFloatingAction(null);
     if (timerRef.current) clearInterval(timerRef.current);
   }, [selectedPassage, isTimed]);
 
@@ -66,6 +80,77 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [isTimerRunning, isTimed]);
+
+  // Passage selection listener for Highlighting & Definition lookup
+  useEffect(() => {
+    const handleMouseUp = (e: MouseEvent) => {
+      setTimeout(() => {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed) {
+          return;
+        }
+
+        const container = document.getElementById('reading-passage-text');
+        if (!container) return;
+
+        // Verify selection is within the passage container
+        const anchorNode = selection.anchorNode;
+        if (!anchorNode || !container.contains(anchorNode)) {
+          return;
+        }
+
+        const text = selection.toString().trim();
+        if (text.length >= 2 && text.length <= 150) {
+          try {
+            const range = selection.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              const top = rect.top + window.scrollY - 44;
+              const left = rect.left + window.scrollX + rect.width / 2;
+              setFloatingAction({
+                text,
+                coords: { top: top > 10 ? top : rect.bottom + window.scrollY + 8, left },
+              });
+              return;
+            }
+          } catch {
+            // ignore range error
+          }
+        }
+      }, 40);
+    };
+
+    const handleMouseDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('#passage-selection-toolbar')) return;
+      setFloatingAction(null);
+    };
+
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, []);
+
+  const handleAddHighlight = (phrase: string) => {
+    const clean = phrase.trim();
+    if (!clean) return;
+    if (!userHighlights.includes(clean)) {
+      setUserHighlights((prev) => [...prev, clean]);
+    }
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const handleRemoveHighlight = (phrase: string) => {
+    setUserHighlights((prev) => prev.filter((h) => h !== phrase));
+  };
+
+  const handleClearAllHighlights = () => {
+    setUserHighlights([]);
+  };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -98,17 +183,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
   const handleSubmit = () => {
     let correctCount = 0;
     let totalQuestions = 0;
-
     const detailedAnswers: ReadingEvaluationResult['detailedAnswers'] = [];
 
     selectedPassage.questionGroups.forEach((group) => {
       group.questions.forEach((q) => {
-        totalQuestions += 1;
-        const uAns = (userAnswers[q.id] || '').trim().toUpperCase();
-        const cAns = q.correctAnswer.trim().toUpperCase();
-        const isCorrect = uAns === cAns;
-
-        if (isCorrect) correctCount += 1;
+        totalQuestions++;
+        const isCorrect = userAnswers[q.id]?.trim().toUpperCase() === q.correctAnswer.trim().toUpperCase();
+        if (isCorrect) correctCount++;
 
         detailedAnswers.push({
           questionNumber: q.questionNumber,
@@ -140,20 +221,118 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
   const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
   const answeredCount = Object.keys(userAnswers).filter(k => userAnswers[k]).length;
 
+  // Render paragraph with candidate yellow highlights applied
+  const renderParagraphContent = (text: string) => {
+    if (userHighlights.length === 0) {
+      return <span>{text}</span>;
+    }
+
+    const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const sorted = [...userHighlights].sort((a, b) => b.length - a.length);
+    const pattern = new RegExp(`(${sorted.map(escapeRegExp).join('|')})`, 'gi');
+    const parts = text.split(pattern);
+
+    return (
+      <>
+        {parts.map((part, index) => {
+          const isHighlighted = sorted.some((h) => h.toLowerCase() === part.toLowerCase());
+          if (isHighlighted) {
+            return (
+              <mark
+                key={index}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRemoveHighlight(part);
+                }}
+                className="bg-amber-200/90 text-slate-900 px-0.5 py-0.5 rounded cursor-pointer hover:bg-amber-300 transition-colors inline"
+                title="Highlighted text • Click to remove highlight"
+              >
+                {part}
+              </mark>
+            );
+          }
+          return <span key={index}>{part}</span>;
+        })}
+      </>
+    );
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
+      {/* Floating Passage Highlight / Define Toolbar */}
+      {floatingAction && (
+        <div
+          id="passage-selection-toolbar"
+          style={{
+            position: 'absolute',
+            top: `${floatingAction.coords.top}px`,
+            left: `${floatingAction.coords.left}px`,
+            transform: 'translateX(-50%)',
+            zIndex: 9999,
+          }}
+          className="animate-in fade-in zoom-in-95 duration-100 flex items-center gap-1.5 p-1 bg-slate-900 border border-slate-700 shadow-2xl rounded-xl"
+        >
+          {userHighlights.includes(floatingAction.text) ? (
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleRemoveHighlight(floatingAction.text);
+                setFloatingAction(null);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Remove Highlight</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleAddHighlight(floatingAction.text);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            >
+              <Highlighter className="w-3.5 h-3.5" />
+              <span>Highlight</span>
+            </button>
+          )}
+
+          <div className="h-4 w-px bg-slate-700" />
+
+          {onOpenDictionary && (
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onOpenDictionary(floatingAction.text);
+                setFloatingAction(null);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-sky-300 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Define in Lexicon</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Top Header & Passage Switcher */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5" />
+            <span className="px-2.5 py-0.5 text-xs font-bold rounded-md bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1">
+              <BookOpen className="w-3.5 h-3.5 text-sky-700" />
               IELTS Academic Reading
             </span>
-            <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+            <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
               {selectedPassage.topic}
             </span>
-            <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+            <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
               {selectedPassage.difficulty}
             </span>
           </div>
@@ -168,7 +347,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
           <div className="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200 text-xs font-bold">
             <button
               onClick={() => setIsTimed(true)}
-              className={`px-2.5 py-1 rounded transition-all ${
+              className={`px-3 py-1 rounded transition-all ${
                 isTimed ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -176,7 +355,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
             </button>
             <button
               onClick={() => setIsTimed(false)}
-              className={`px-2.5 py-1 rounded transition-all ${
+              className={`px-3 py-1 rounded transition-all ${
                 !isTimed ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -184,7 +363,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
             </button>
           </div>
 
-          {/* Timer */}
+          {/* Timer Display */}
           <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs sm:text-sm font-bold text-slate-800">
             <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-slate-600'}`} />
             <span className="text-[11px] font-sans font-semibold text-slate-500 uppercase">
@@ -210,25 +389,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
             </button>
           </div>
 
-          {onOpenDictionary && (
-            <button
-              onClick={() => onOpenDictionary()}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-xl transition-colors border border-sky-200"
-              title="Look up words in Oxford & Cambridge Dictionaries"
-            >
-              <BookOpen className="w-4 h-4 text-sky-600" />
-              <span>Lexicon</span>
-              <span className="hidden md:inline text-[10px] font-medium bg-sky-200/70 text-sky-800 px-1.5 py-0.2 rounded">
-                OALD / CALD
-              </span>
-            </button>
-          )}
-
           <button
             onClick={() => setIsPassageModalOpen(true)}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors border border-slate-200"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors border border-slate-200 shadow-sm"
           >
-            Select Different Passage
+            <Layers className="w-4 h-4 text-slate-600" />
+            <span>Select Passage ({DEFAULT_READING_PASSAGES.length} Available)</span>
           </button>
         </div>
       </div>
@@ -272,18 +438,36 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
       {/* Main Split-Screen Workspace: Left = Passage, Right = Questions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Reading Passage */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 max-h-[85vh] overflow-y-auto">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 sticky top-0 bg-white/95 backdrop-blur z-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 text-indigo-600" />
-              Reading Passage ({selectedPassage.wordCount} words)
-            </span>
-            <span className="text-xs text-slate-400">
-              Paragraphs labeled A, B, C...
-            </span>
+        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 max-h-[85vh] overflow-y-auto">
+          {/* Passage Toolbar with Highlighting Tool Status */}
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 sticky top-0 bg-white/95 backdrop-blur z-10 flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4 text-slate-700" />
+                Reading Passage ({selectedPassage.wordCount} words)
+              </span>
+              <span className="text-xs text-slate-400">
+                • Select text to highlight or define
+              </span>
+            </div>
+
+            {userHighlights.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAllHighlights}
+                className="flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md border border-rose-200 transition-colors"
+                title="Remove all yellow marker highlights"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Clear Highlights ({userHighlights.length})</span>
+              </button>
+            )}
           </div>
 
-          <div className="space-y-6 text-slate-800 text-sm sm:text-base leading-relaxed font-serif">
+          <div
+            id="reading-passage-text"
+            className="space-y-6 text-slate-800 text-sm sm:text-base leading-relaxed font-serif select-text"
+          >
             {selectedPassage.paragraphs.map((para) => {
               const isTargeted = highlightedPara === `Paragraph ${para.label}`;
               return (
@@ -296,10 +480,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
                       : 'hover:bg-slate-50 border border-transparent'
                   }`}
                 >
-                  <span className="inline-block w-7 h-7 rounded-lg bg-indigo-600 text-white font-sans text-xs font-extrabold text-center leading-7 mr-3 select-none">
+                  <span className="inline-block w-7 h-7 rounded-md bg-slate-900 text-white font-sans text-xs font-extrabold text-center leading-7 mr-3 select-none shadow-sm">
                     {para.label}
                   </span>
-                  <span>{para.text}</span>
+                  {renderParagraphContent(para.text)}
                 </div>
               );
             })}
@@ -307,7 +491,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
         </div>
 
         {/* Right Column: Questions & Explanations */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6 max-h-[85vh] overflow-y-auto">
+        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6 max-h-[85vh] overflow-y-auto">
           {/* Progress & Submit bar */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <span className="text-xs font-bold text-slate-700 font-mono">
@@ -319,13 +503,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
                 type="button"
                 onClick={handleSubmit}
                 disabled={answeredCount === 0}
-                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all disabled:opacity-40"
+                className="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all disabled:opacity-40"
               >
-                Submit for Scoring
+                Submit Test
               </button>
             ) : (
-              <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Test Scored
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Test Scored
               </span>
             )}
           </div>
@@ -334,7 +518,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
           <div className="space-y-6">
             {selectedPassage.questionGroups.map((group, groupIdx) => (
               <div key={groupIdx} className="space-y-4">
-                <div className="bg-indigo-50/70 border-l-4 border-indigo-600 p-3.5 rounded-r-xl text-xs font-semibold text-slate-800 leading-relaxed">
+                <div className="bg-slate-50 border-l-4 border-slate-800 p-3.5 rounded-r-lg text-xs font-semibold text-slate-800 leading-relaxed font-sans">
                   {group.instructions}
                 </div>
 
@@ -347,11 +531,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
                   return (
                     <div
                       key={q.id}
+                      id={`q-${q.id}`}
                       className={`p-4 rounded-xl border transition-all ${
                         detailed
                           ? detailed.isCorrect
-                            ? 'bg-emerald-50/40 border-emerald-300'
-                            : 'bg-rose-50/40 border-rose-300'
+                            ? 'bg-emerald-50/50 border-emerald-300'
+                            : 'bg-rose-50/50 border-rose-300'
                           : 'bg-slate-50/60 border-slate-200 hover:border-slate-300'
                       }`}
                       onMouseEnter={() => {
@@ -360,50 +545,55 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
                       onMouseLeave={() => setHighlightedPara(null)}
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
-                        <span className="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-                          {q.questionNumber}
+                        <span className="text-xs font-bold font-mono text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 shadow-sm">
+                          Question {q.questionNumber}
                         </span>
-                        <p className="text-xs sm:text-sm font-semibold text-slate-800 flex-1">
-                          {q.prompt}
-                        </p>
 
                         {detailed && (
-                          detailed.isCorrect ? (
-                            <span className="text-emerald-600 flex-shrink-0" title="Correct">
-                              <CheckCircle2 className="w-5 h-5" />
-                            </span>
-                          ) : (
-                            <span className="text-rose-600 flex-shrink-0" title="Incorrect">
-                              <XCircle className="w-5 h-5" />
-                            </span>
-                          )
+                          <span className={`text-xs font-bold flex items-center gap-1 ${
+                            detailed.isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                          }`}>
+                            {detailed.isCorrect ? (
+                              <>
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Correct
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="w-3.5 h-3.5" /> Correct: {q.correctAnswer}
+                              </>
+                            )}
+                          </span>
                         )}
                       </div>
 
-                      {/* TRUE / FALSE / NOT GIVEN Buttons */}
+                      <p className="text-xs sm:text-sm font-semibold text-slate-900 mb-3 leading-relaxed">
+                        {q.prompt}
+                      </p>
+
+                      {/* True / False / Not Given Buttons */}
                       {q.type === 'true_false_not_given' && (
-                        <div className="grid grid-cols-3 gap-2 mt-3">
-                          {['TRUE', 'FALSE', 'NOT GIVEN'].map((choice) => {
-                            const isChosen = userAnswer === choice;
-                            const isTheRightAnswer = evaluationResult && q.correctAnswer === choice;
+                        <div className="grid grid-cols-3 gap-2">
+                          {(['TRUE', 'FALSE', 'NOT GIVEN'] as const).map((opt) => {
+                            const isChosen = userAnswer === opt;
+                            const isTheRightAnswer = evaluationResult && q.correctAnswer === opt;
 
                             return (
                               <button
-                                key={choice}
+                                key={opt}
                                 type="button"
+                                onClick={() => handleSelectAnswer(q.id, opt)}
                                 disabled={Boolean(evaluationResult)}
-                                onClick={() => handleSelectAnswer(q.id, choice)}
-                                className={`py-1.5 px-2 text-xs font-bold rounded-lg border transition-all ${
+                                className={`py-2 px-2 rounded-lg text-xs font-bold border transition-all ${
                                   isTheRightAnswer
-                                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                                    ? 'bg-emerald-100 border-emerald-400 text-emerald-950 font-black'
                                     : isChosen
                                     ? evaluationResult && !detailed?.isCorrect
-                                      ? 'bg-rose-600 text-white border-rose-700'
-                                      : 'bg-indigo-600 text-white border-indigo-700'
-                                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                                      ? 'bg-rose-100 border-rose-400 text-rose-950'
+                                      : 'bg-slate-900 border-slate-900 text-white shadow-sm'
+                                    : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
                                 }`}
                               >
-                                {choice}
+                                {opt}
                               </button>
                             );
                           })}
@@ -424,11 +614,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
                                 onClick={() => handleSelectAnswer(q.id, letter)}
                                 className={`p-2.5 rounded-lg border text-xs cursor-pointer transition-all flex items-start gap-2 ${
                                   isTheRightAnswer
-                                    ? 'bg-emerald-100/80 border-emerald-400 font-bold text-emerald-950'
+                                    ? 'bg-emerald-100/90 border-emerald-400 font-bold text-emerald-950'
                                     : isChosen
                                     ? evaluationResult && !detailed?.isCorrect
                                       ? 'bg-rose-100 border-rose-400 text-rose-950'
-                                      : 'bg-indigo-50 border-indigo-500 font-bold text-indigo-950'
+                                      : 'bg-slate-900 border-slate-900 font-bold text-white shadow-sm'
                                     : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
                                 }`}
                               >
@@ -444,19 +634,19 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
                       {detailed && (
                         <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-2 text-xs">
                           {detailed.evidenceParagraph && (
-                            <div className="flex items-center gap-1.5 text-indigo-700 font-bold">
-                              <Search className="w-3.5 h-3.5" />
+                            <div className="flex items-center gap-1.5 text-slate-900 font-bold">
+                              <Search className="w-3.5 h-3.5 text-sky-700" />
                               <span>Evidence: {detailed.evidenceParagraph}</span>
                             </div>
                           )}
 
                           {detailed.evidenceSentence && (
-                            <blockquote className="italic text-slate-600 bg-white/80 p-2.5 rounded-lg border-l-2 border-indigo-500 text-[11px]">
+                            <blockquote className="italic text-slate-700 bg-white p-2.5 rounded-lg border-l-4 border-slate-800 text-[11px] font-serif shadow-sm">
                               "{detailed.evidenceSentence}"
                             </blockquote>
                           )}
 
-                          <div className="p-2.5 rounded-lg bg-white/90 border border-slate-200 text-slate-700 leading-relaxed">
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 leading-relaxed">
                             <span className="font-bold text-slate-900 block mb-0.5">Examiner Explanation:</span>
                             {detailed.explanation}
                           </div>
@@ -518,7 +708,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
               type="button"
               onClick={handleSubmit}
               disabled={answeredCount === 0}
-              className="px-4 py-2 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all disabled:opacity-40"
+              className="px-5 py-2 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all disabled:opacity-40"
             >
               Submit Test
             </button>
@@ -526,50 +716,70 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }
         </div>
       </div>
 
-      {/* Switch Passage Modal */}
+      {/* Switch Passage Modal - Extensive Library */}
       {isPassageModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-200">
-            <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-indigo-600" />
-              Select IELTS Reading Passage
-            </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 sm:p-7 border border-slate-200 max-h-[88vh] flex flex-col">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Cambridge Item Pool
+                </span>
+                <h3 className="text-xl font-extrabold text-slate-900 tracking-tight mt-0.5 flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-sky-700" />
+                  Select Reading Passage ({DEFAULT_READING_PASSAGES.length} Available)
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsPassageModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-            <div className="space-y-3">
-              {DEFAULT_READING_PASSAGES.map((p) => (
+            <div className="space-y-3 overflow-y-auto py-4 flex-1">
+              {DEFAULT_READING_PASSAGES.map((p, idx) => (
                 <div
                   key={p.id}
                   onClick={() => {
                     setSelectedPassage(p);
                     setIsPassageModalOpen(false);
                   }}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                  className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-2 ${
                     p.id === selectedPassage.id
-                      ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-200'
-                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-800'
+                      : 'border-slate-200 hover:border-slate-400 hover:bg-slate-50/80 shadow-sm'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded border border-slate-200">
                       {p.topic}
                     </span>
-                    <span className="text-xs text-slate-500">{p.difficulty}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded border ${
+                      p.difficulty.includes('Easy')
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : p.difficulty.includes('Medium')
+                        ? 'bg-sky-50 text-sky-800 border-sky-200'
+                        : 'bg-purple-50 text-purple-800 border-purple-200'
+                    }`}>
+                      {p.difficulty}
+                    </span>
                   </div>
-                  <h4 className="font-bold text-slate-900 text-sm mb-1">{p.title}</h4>
-                  <p className="text-xs text-slate-500">
-                    {p.paragraphs.length} paragraphs • {p.recommendedTimeMinutes} mins • {p.questionGroups.flatMap(g => g.questions).length} questions
-                  </p>
+                  <h4 className="font-bold text-slate-900 text-base">{p.title}</h4>
+                  <div className="flex items-center gap-3 text-xs text-slate-500 font-mono">
+                    <span>{p.paragraphs.length} paragraphs</span>
+                    <span>•</span>
+                    <span>{p.wordCount} words</span>
+                    <span>•</span>
+                    <span>{p.questionGroups.flatMap(g => g.questions).length} questions</span>
+                  </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 pt-3 border-t border-slate-100 flex justify-end">
-              <button
-                onClick={() => setIsPassageModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
-              >
-                Close
-              </button>
+            <div className="pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+              Click on any passage above to load it into the active exam simulator.
             </div>
           </div>
         </div>

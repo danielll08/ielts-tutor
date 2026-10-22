@@ -259,8 +259,6 @@ export default function Home() {
             if (tab === 'writing') setExamMode('catalog');
           }}
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenTopicModal={() => setIsTopicModalOpen(true)}
-          onOpenDictionary={() => handleOpenDictionary()}
           hasApiKey={Boolean(apiKey)}
         />
       )}
