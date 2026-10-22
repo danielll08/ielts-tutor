@@ -2,6 +2,432 @@ import { ReadingPassage } from '@/types/reading';
 
 export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   {
+    id: 'rd-flower-power',
+    title: 'Flower Power',
+    subtitle: 'IELTS Recent Actual Test 2026 Q1 - Test 5 Passage 3',
+    topic: 'Evolutionary Psychology & Botany',
+    difficulty: 'Passage 3 (Hard)',
+    recommendedTimeMinutes: 20,
+    wordCount: 860,
+    paragraphs: [
+      {
+        label: 'A',
+        text: 'Why do we give people flowers? To offer condolence to those who are grieving. To celebrate. To woo. To ask for forgiveness. We all know intuitvely that there is something psychologically powerful about giving flowers; in fact, few objects provoke such a universal emotional response. In the US alone, the flower industry is now worth about $5bn a year - which suggests that, at the very least, they service a compelling human need.'
+      },
+      {
+        label: 'B',
+        text: 'Recent studies at the Department of Psychology at Rutgers State University of New Jersey investigated claims that flowers are unique among living organisms in their ability to induce profound changes in our emotional state. As the first part of their research, the Rutgers team visited 150 women in their homes. Each was presented with a variety of gifts such as flowers, fruit or sweets. The women were unaware that the study was about the effect of the flowers on their emotions. They were told that it was a study about their daily moods, and that they would receive a gift in return for taking part. Following the presentation of the gift, those receiving flowers were assessed as displaying a much more positive mood than those who got other gifts, and this effect lasted for several days. After receiving flowers, they were also more willing to answer questions concerning their social circle and intimate conversations with friends and family. The results suggest that flowers influence our secondary socio-emotional behaviours, as well as having a strong effect on our immediate emotional expression.'
+      },
+      {
+        label: 'C',
+        text: 'In the second study, the psychologists observed participants being handed single flowers, or alternative gifts, in a constrained and stressful situation - inside an elevator. Contrary to predictions regarding gender differences, both men and women presented with flowers were more likely to smile, to stand closer and to initiate conversation. Several subjects who were given the alternative gift then learnt that flowers were also being handed out, and returned to the elevator and demanded a flower. The scientists used elevators for this study precisely because the most typical behaviour in sparsely occupied elevators is for people to retreat to opposite corners. The subjects who received flowers, however, closed up that space to a considerable extent - indicating that the flowers not only induced a strong positive mood, but brought a significant affiliation among people who had never previously met.'
+      },
+      {
+        label: 'D',
+        text: 'The third study involved regularly sending flowers to a selected sample of men and women. The researchers found not only a profound elevation of mood, but also reliable improvements in other measures of cognitive function, like memory. In this series of experiments, some participants produced such extraordinary emotional displays that the psychologists were totally unprepared for them. Subjects gave spontaneous hugs and kisses to the people who delivered the flowers, and sent invitations to the psychologists to come to their homes for refreshments.'
+      },
+      {
+        label: 'E',
+        text: 'Various evolutionary hypotheses attempt to explain the remarkably powerful psychological effect of flowers. One is that our aesthetic preferences for fertile locations and growing things stem from prehistory, when these clues in our environment could mean the difference between starvation and survival. We may have become hardwired to respond positively to flowers because for early man, finding them in a particular location predicted future food supplies and possibly a better place to rear children. Yet the flaw in this argument is that the showy flowers which humans seem to find most visually attractive are generally found on those plants which yield no edible products.'
+      },
+      {
+        label: 'F',
+        text: 'The Rutgers psychologists’ findings show that the various physical attributes of flowers combine to directly affect our emotions through multi-channel interactions. We have evolved preferences for the particular colours, textures, patterned symmetries and specific floral odours which influence our moods. Indeed, previous research has established that popular perfumes, which often have a floral ‘top-note’, will actually reduce depression. The origins of these inclinations may well be as the evolutionary theories suggest: the patterned symmetries of flowers can be detected easily as a recognisable signal within a wide variety of visual arrays, and a response to certain colour tones is important in finding ripe fruit against a leafy background. But, claim the Rutgers team, these preferences have long been separated from their primary evolutionary use, and become rewarding to us more generally. Thus plants with preferred colours, shapes and odours - despite having no other products - would therefore be protected and dispersed.'
+      },
+      {
+        label: 'G',
+        text: 'The Rutgers study suggests that flowers may have actually evolved to exploit their peculiar impact on humans. The team\'s theory proposes a plant-human co-evolution, or even domestication, based on the intense emotional rewards that flowers provide. The idea that flowering plants, with no known food or other basic survival value to man, have co-evolved with us by exploiting an emotional niche instead, is very much like the scenario presented for the evolution of dogs. Flowers may be the plant equivalent of ‘companion animals’. If this is true, then there is a very real sense in which, when you next give flowers, they are using you just as much as you are using them.'
+      }
+    ],
+    vocabularyList: [
+      {
+        term: 'condolence',
+        partOfSpeech: 'noun',
+        phonetic: '/kənˈdəʊ.ləns/',
+        definition: 'An expression of sympathy and sadness to someone who is grieving the death of a close person.',
+        contextSentence: 'Why do we give people flowers? To offer condolence to those who are grieving.'
+      },
+      {
+        term: 'intuitively',
+        partOfSpeech: 'adverb',
+        phonetic: '/ɪnˈtjuː.ɪ.tɪv.li/',
+        definition: 'In a way that is based on feelings rather than conscious reasoning or facts.',
+        contextSentence: 'We all know intuitively that there is something psychologically powerful about giving flowers.'
+      },
+      {
+        term: 'compelling',
+        partOfSpeech: 'adjective',
+        phonetic: '/kəmˈpel.ɪŋ/',
+        definition: 'Evoking interest, attention, or conviction in an irresistible and undeniable way.',
+        contextSentence: 'The flower industry suggests that they service a compelling human need.'
+      },
+      {
+        term: 'profound',
+        partOfSpeech: 'adjective',
+        phonetic: '/prəˈfaʊnd/',
+        definition: 'Extremely deep, far-reaching, or intense in emotional and psychological impact.',
+        contextSentence: 'Flowers are unique in their ability to induce profound changes in our emotional state.'
+      },
+      {
+        term: 'constrained',
+        partOfSpeech: 'adjective',
+        phonetic: '/kənˈstreɪnd/',
+        definition: 'Restricted, tight, or stressful due to physical limitations or unnatural boundaries.',
+        contextSentence: 'The psychologists observed participants in a constrained and stressful situation - inside an elevator.'
+      },
+      {
+        term: 'affiliation',
+        partOfSpeech: 'noun',
+        phonetic: '/əˌfɪl.iˈeɪ.ʃən/',
+        definition: 'A close connection, mutual feeling of warmth, or social bonding among people.',
+        contextSentence: 'Flowers brought a significant affiliation among people who had never previously met.'
+      },
+      {
+        term: 'hardwired',
+        partOfSpeech: 'adjective',
+        phonetic: '/ˌhɑːdˈwaɪəd/',
+        definition: 'Genetically or biologically predetermined through evolutionary processes.',
+        contextSentence: 'We may have become hardwired to respond positively to flowers.'
+      },
+      {
+        term: 'symmetries',
+        partOfSpeech: 'noun (plural)',
+        phonetic: '/ˈsɪm.ə.triz/',
+        definition: 'Balanced geometric proportions and balanced arrangements in natural visual forms.',
+        contextSentence: 'We have evolved preferences for patterned symmetries and specific floral odours.'
+      },
+      {
+        term: 'co-evolution',
+        partOfSpeech: 'noun',
+        phonetic: '/ˌkəʊ.ev.əˈluː.ʃən/',
+        definition: 'The process whereby two interacting species influence each other\'s evolution over time.',
+        contextSentence: 'The team\'s theory proposes a plant-human co-evolution based on emotional rewards.'
+      },
+      {
+        term: 'companion animals',
+        partOfSpeech: 'noun phrase',
+        phonetic: '/kəmˈpæn.jən ˈæn.ɪ.məlz/',
+        definition: 'Domesticated pets kept primarily for companionship, emotional comfort, and bonding.',
+        contextSentence: 'Flowers may be the plant equivalent of companion animals.'
+      }
+    ],
+    questionGroups: [
+      {
+        instructions: 'The Reading Passage has seven paragraphs, A–G. Choose the correct heading for each paragraph from the list of headings below.',
+        type: 'matching_headings',
+        groupTitle: 'Questions 1–7: Matching Headings',
+        optionsPool: [
+          { key: '0', label: 'A negative reaction to receiving flowers' },
+          { key: '1', label: 'Some surprisingly strong responses to flowers' },
+          { key: '2', label: 'A mutually beneficial relationship?' },
+          { key: '3', label: 'Becoming more open about personal matters' },
+          { key: '4', label: 'Some common social functions of flowers' },
+          { key: '5', label: 'Sensory appeal versus practical purpose of flowers' },
+          { key: '6', label: 'Bridging the gap between strangers in an enclosed space' },
+          { key: '7', label: 'An imperfect theory' }
+        ],
+        questions: [
+          {
+            id: 'fp-q1',
+            questionNumber: 1,
+            type: 'matching_headings',
+            prompt: 'Paragraph A',
+            correctAnswer: 'Some common social functions of flowers',
+            evidenceParagraph: 'Paragraph A',
+            evidenceSentence: 'Why do we give people flowers? To offer condolence to those who are grieving. To celebrate. To woo. To ask for forgiveness.',
+            explanation: 'Paragraph A opens with four ubiquitous social reasons humans give flowers (grief, celebration, courtship, apology) and notes the $5bn market that services this compelling social need.',
+            linearThinking: {
+              analyzePredict: 'Heading must capture the everyday social occasions and cultural roles of giving flowers.',
+              locateSentence: 'Paragraph A: "Why do we give people flowers? To offer condolence... To celebrate. To woo. To ask for forgiveness."',
+              coreIdeaConnection: 'The catalog of occasions illustrates everyday social customs and rituals in human interaction.',
+              paraphrasePairs: [
+                { passageText: 'To offer condolence... celebrate... woo... ask for forgiveness', questionText: 'Common social functions' }
+              ],
+              distractorAnalysis: 'No negative responses are mentioned here, eliminating heading 0.'
+            }
+          },
+          {
+            id: 'fp-q2',
+            questionNumber: 2,
+            type: 'matching_headings',
+            prompt: 'Paragraph B',
+            correctAnswer: 'Becoming more open about personal matters',
+            evidenceParagraph: 'Paragraph B',
+            evidenceSentence: 'After receiving flowers, they were also more willing to answer questions concerning their social circle and intimate conversations with friends and family.',
+            explanation: 'Paragraph B highlights that women who received flowers became more candid and willing to share details of intimate personal conversations.',
+            linearThinking: {
+              analyzePredict: 'Look for the behavioral change where participants disclose private relationships.',
+              locateSentence: 'Paragraph B: "...more willing to answer questions concerning their social circle and intimate conversations with friends and family."',
+              coreIdeaConnection: 'Willingness to answer intimate questions directly equates to becoming open about private/personal matters.',
+              paraphrasePairs: [
+                { passageText: 'more willing to answer questions concerning intimate conversations', questionText: 'Becoming more open about personal matters' }
+              ],
+              distractorAnalysis: 'Although positive mood is noted, the primary new finding in the final sentences is secondary socio-emotional disclosure.'
+            }
+          },
+          {
+            id: 'fp-q3',
+            questionNumber: 3,
+            type: 'matching_headings',
+            prompt: 'Paragraph C',
+            correctAnswer: 'Bridging the gap between strangers in an enclosed space',
+            evidenceParagraph: 'Paragraph C',
+            evidenceSentence: 'The scientists used elevators for this study precisely because the most typical behaviour in sparsely occupied elevators is for people to retreat to opposite corners. The subjects who received flowers, however, closed up that space...',
+            explanation: 'Paragraph C describes testing people inside an elevator (an enclosed space), where receiving a flower caused unacquainted individuals to converse and move closer together.',
+            linearThinking: {
+              analyzePredict: 'Search for social connection formed in a restricted physical environment.',
+              locateSentence: 'Paragraph C: "...inside an elevator... people to retreat to opposite corners. The subjects who received flowers, however, closed up that space... affiliation among people who had never previously met."',
+              coreIdeaConnection: 'Elevator = enclosed space; people who had never previously met = strangers; closing up that space = bridging the gap.',
+              paraphrasePairs: [
+                { passageText: 'inside an elevator', questionText: 'in an enclosed space' },
+                { passageText: 'people who had never previously met', questionText: 'strangers' },
+                { passageText: 'closed up that space', questionText: 'Bridging the gap' }
+              ],
+              distractorAnalysis: 'Gender differences were secondary and disproven in the elevator, not the overarching theme.'
+            }
+          },
+          {
+            id: 'fp-q4',
+            questionNumber: 4,
+            type: 'matching_headings',
+            prompt: 'Paragraph D',
+            correctAnswer: 'Some surprisingly strong responses to flowers',
+            evidenceParagraph: 'Paragraph D',
+            evidenceSentence: 'In this series of experiments, some participants produced such extraordinary emotional displays that the psychologists were totally unprepared for them.',
+            explanation: 'Paragraph D highlights that recipients reacted with unexpected intensity (hugs, kisses, home invitations), catching researchers totally off-guard.',
+            linearThinking: {
+              analyzePredict: 'Look for extreme or unanticipated emotional reactions.',
+              locateSentence: 'Paragraph D: "...participants produced such extraordinary emotional displays that the psychologists were totally unprepared for them."',
+              coreIdeaConnection: 'Extraordinary emotional displays unprepared for = surprisingly strong responses.',
+              paraphrasePairs: [
+                { passageText: 'extraordinary emotional displays', questionText: 'strong responses' },
+                { passageText: 'totally unprepared for them', questionText: 'surprisingly' }
+              ],
+              distractorAnalysis: 'Cognitive function and memory are mentioned in passing, but the emotional hugs and kisses form the dominant climax of Paragraph D.'
+            }
+          },
+          {
+            id: 'fp-q5',
+            questionNumber: 5,
+            type: 'matching_headings',
+            prompt: 'Paragraph E',
+            correctAnswer: 'An imperfect theory',
+            evidenceParagraph: 'Paragraph E',
+            evidenceSentence: 'Yet the flaw in this argument is that the showy flowers which humans seem to find most visually attractive are generally found on those plants which yield no edible products.',
+            explanation: 'Paragraph E presents an evolutionary hypothesis regarding prehistoric food prediction, and immediately concludes by exposing its fatal flaw.',
+            linearThinking: {
+              analyzePredict: 'Identify an explanation accompanied by a major caveat, contradiction, or weakness.',
+              locateSentence: 'Paragraph E: "Various evolutionary hypotheses attempt to explain... Yet the flaw in this argument is..."',
+              coreIdeaConnection: 'A proposed argument containing an admitted "flaw" is precisely an "imperfect theory".',
+              paraphrasePairs: [
+                { passageText: 'the flaw in this argument', questionText: 'An imperfect theory' }
+              ],
+              distractorAnalysis: 'The theory attempts to explain appeal, but because it breaks down upon scrutiny, "imperfect theory" is the precise characterization.'
+            }
+          },
+          {
+            id: 'fp-q6',
+            questionNumber: 6,
+            type: 'matching_headings',
+            prompt: 'Paragraph F',
+            correctAnswer: 'Sensory appeal versus practical purpose of flowers',
+            evidenceParagraph: 'Paragraph F',
+            evidenceSentence: 'But, claim the Rutgers team, these preferences have long been separated from their primary evolutionary use, and become rewarding to us more generally.',
+            explanation: 'Paragraph F contrasts the sensory appeal (colours, odours, symmetry) with the historical evolutionary purpose that has now been decoupled from practical utility.',
+            linearThinking: {
+              analyzePredict: 'Look for visual/scent attraction contrasted against utilitarian or reproductive survival functions.',
+              locateSentence: 'Paragraph F: "...preferences for colours, textures, patterned symmetries and specific floral odours... separated from their primary evolutionary use..."',
+              coreIdeaConnection: 'Physical attributes (colours, scents) = sensory appeal; primary evolutionary use = practical purpose.',
+              paraphrasePairs: [
+                { passageText: 'colours, textures, floral odours', questionText: 'Sensory appeal' },
+                { passageText: 'primary evolutionary use', questionText: 'practical purpose' }
+              ],
+              distractorAnalysis: 'Perfume research is simply one secondary supporting illustration of floral top-notes.'
+            }
+          },
+          {
+            id: 'fp-q7',
+            questionNumber: 7,
+            type: 'matching_headings',
+            prompt: 'Paragraph G',
+            correctAnswer: 'A mutually beneficial relationship?',
+            evidenceParagraph: 'Paragraph G',
+            evidenceSentence: 'The team\'s theory proposes a plant-human co-evolution, or even domestication, based on the intense emotional rewards that flowers provide... when you next give flowers, they are using you just as much as you are using them.',
+            explanation: 'Paragraph G examines plant-human co-evolution where both humans (emotional satisfaction) and flowers (care and propagation) benefit mutually.',
+            linearThinking: {
+              analyzePredict: 'Identify reciprocal advantage between two organisms (symbiosis/co-evolution).',
+              locateSentence: 'Paragraph G: "...co-evolution... they are using you just as much as you are using them."',
+              coreIdeaConnection: 'Mutual usage and co-evolutionary rewards constitute a mutually beneficial relationship.',
+              paraphrasePairs: [
+                { passageText: 'plant-human co-evolution... using you just as much as you are using them', questionText: 'A mutually beneficial relationship?' }
+              ],
+              distractorAnalysis: 'The companion animal comparison is an analogy supporting the mutual benefit thesis.'
+            }
+          }
+        ]
+      },
+      {
+        instructions: 'Look at the following statements (Questions 8–11) and the list of studies below. Match each statement with the correct study, A, B or C. You may use any letter more than once.',
+        type: 'matching_features',
+        groupTitle: 'Questions 8–11: Matching Features (Studies)',
+        optionsPool: [
+          { key: 'the first study', label: 'the first study (home visits to 150 women)' },
+          { key: 'the second study', label: 'the second study (elevator interactions)' },
+          { key: 'the third study', label: 'the third study (regular delivery to men & women)' }
+        ],
+        questions: [
+          {
+            id: 'fp-q8',
+            questionNumber: 8,
+            type: 'matching_features',
+            prompt: 'The study focused on participants’ short-term reaction to receiving flowers.',
+            correctAnswer: 'the second study',
+            evidenceParagraph: 'Paragraph C',
+            evidenceSentence: 'In the second study, the psychologists observed participants being handed single flowers, or alternative gifts, in a constrained and stressful situation - inside an elevator. Contrary to predictions regarding gender differences, both men and women presented with flowers were more likely to smile, to stand closer and to initiate conversation.',
+            explanation: 'The second study investigated immediate, real-time interpersonal reactions inside an elevator as participants were handed flowers.',
+            linearThinking: {
+              analyzePredict: 'Target a study monitoring instantaneous physical and social reactions upon receiving a gift.',
+              locateSentence: 'Paragraph C: "...observed participants being handed single flowers... were more likely to smile, to stand closer and to initiate conversation."',
+              coreIdeaConnection: 'Observing behavior in an elevator during gift exchange isolates immediate short-term reaction.',
+              paraphrasePairs: [
+                { passageText: 'observed participants being handed... more likely to smile', questionText: 'focused on participants’ short-term reaction' }
+              ],
+              distractorAnalysis: 'The first study noted effects lasting several days, disqualifying it as exclusively short-term.'
+            }
+          },
+          {
+            id: 'fp-q9',
+            questionNumber: 9,
+            type: 'matching_features',
+            prompt: 'Participants were deliberately misled as to the aim of the study.',
+            correctAnswer: 'the first study',
+            evidenceParagraph: 'Paragraph B',
+            evidenceSentence: 'The women were unaware that the study was about the effect of the flowers on their emotions. They were told that it was a study about their daily moods, and that they would receive a gift in return for taking part.',
+            explanation: 'In the first study, participants were told the experiment concerned daily moods, concealing the true focus on flowers.',
+            linearThinking: {
+              analyzePredict: 'Find where researchers used deception or omitted the actual objective.',
+              locateSentence: 'Paragraph B: "The women were unaware that the study was about the effect of the flowers on their emotions. They were told that it was a study about their daily moods..."',
+              coreIdeaConnection: 'Told one purpose while studying another is the definition of being deliberately misled.',
+              paraphrasePairs: [
+                { passageText: 'women were unaware... told that it was a study about daily moods', questionText: 'deliberately misled as to the aim' }
+              ],
+              distractorAnalysis: 'No deception protocol is mentioned in studies 2 or 3.'
+            }
+          },
+          {
+            id: 'fp-q10',
+            questionNumber: 10,
+            type: 'matching_features',
+            prompt: 'Receiving flowers had a notable effect on participants’ mental capacities.',
+            correctAnswer: 'the third study',
+            evidenceParagraph: 'Paragraph D',
+            evidenceSentence: 'The researchers found not only a profound elevation of mood, but also reliable improvements in other measures of cognitive function, like memory.',
+            explanation: 'The third study reported significant boosts in cognitive measures such as memory retention.',
+            linearThinking: {
+              analyzePredict: 'Identify neurological or cognitive performance enhancement (brain function, memory).',
+              locateSentence: 'Paragraph D: "...reliable improvements in other measures of cognitive function, like memory."',
+              coreIdeaConnection: 'Cognitive function, like memory = mental capacities; reliable improvements = notable effect.',
+              paraphrasePairs: [
+                { passageText: 'improvements in other measures of cognitive function, like memory', questionText: 'notable effect on participants’ mental capacities' }
+              ],
+              distractorAnalysis: 'Mood changes occurred in all studies, but cognitive function/mental capacity was measured and enhanced only in the third study.'
+            }
+          },
+          {
+            id: 'fp-q11',
+            questionNumber: 11,
+            type: 'matching_features',
+            prompt: 'Male and female responses were more uniform than expected.',
+            correctAnswer: 'the second study',
+            evidenceParagraph: 'Paragraph C',
+            evidenceSentence: 'Contrary to predictions regarding gender differences, both men and women presented with flowers were more likely to smile, to stand closer and to initiate conversation.',
+            explanation: 'In the elevator study, gender disparities failed to materialize; men and women displayed similarly friendly reactions contrary to initial expectations.',
+            linearThinking: {
+              analyzePredict: 'Look for unexpected similarity between men and women.',
+              locateSentence: 'Paragraph C: "Contrary to predictions regarding gender differences, both men and women presented with flowers were more likely to smile..."',
+              coreIdeaConnection: 'Contrary to predicted differences = more uniform than expected; both men and women = male and female responses.',
+              paraphrasePairs: [
+                { passageText: 'both men and women were more likely to smile', questionText: 'Male and female responses' },
+                { passageText: 'Contrary to predictions regarding gender differences', questionText: 'more uniform than expected' }
+              ],
+              distractorAnalysis: 'The third study tested men and women but noted no comparison contradicting gender predictions.'
+            }
+          }
+        ]
+      },
+      {
+        instructions: 'Complete the summary below. Choose ONE WORD ONLY from the passage for each answer.',
+        type: 'fill_in_blank',
+        groupTitle: 'Questions 12–14: Summary Completion',
+        summaryHeading: 'A possible explanation for the appeal of flowers',
+        summaryTemplate: 'It has been suggested that our intense response to flowers originates in prehistoric times. The presence of flowers might indicate a potential source of [BLANK_12] in a particular location, and primitive humans would search for such signs when looking for a suitable site to raise their [BLANK_13]. The interpretation of these signs was essential for the survival of our ancestors. However, the problem with this idea is that the plants producing the most attractive flowers do not usually have fruit which is [BLANK_14].',
+        questions: [
+          {
+            id: 'fp-q12',
+            questionNumber: 12,
+            type: 'fill_in_blank',
+            prompt: 'The presence of flowers might indicate a potential source of [12] in a particular location...',
+            correctAnswer: 'food',
+            acceptableAnswers: ['food', 'food supplies'],
+            evidenceParagraph: 'Paragraph E',
+            evidenceSentence: 'We may have become hardwired to respond positively to flowers because for early man, finding them in a particular location predicted future food supplies and possibly a better place to rear children.',
+            explanation: 'Paragraph E explains that finding flowers in an area predicted future food supplies for early humans.',
+            linearThinking: {
+              analyzePredict: 'Grammar: Noun following "potential source of". Meaning: Sustenance or provisions signaled by blooming plants.',
+              locateSentence: 'Paragraph E: "...finding them in a particular location predicted future food supplies..."',
+              coreIdeaConnection: '"predicted future food supplies" directly parallels "indicate a potential source of food".',
+              paraphrasePairs: [
+                { passageText: 'predicted', questionText: 'might indicate' },
+                { passageText: 'future food supplies', questionText: 'potential source of food' }
+              ],
+              distractorAnalysis: 'Words like "survival" or "starvation" do not fit the blank as a resource supplied at a location.'
+            }
+          },
+          {
+            id: 'fp-q13',
+            questionNumber: 13,
+            type: 'fill_in_blank',
+            prompt: '...and primitive humans would search for such signs when looking for a suitable site to raise their [13].',
+            correctAnswer: 'children',
+            acceptableAnswers: ['children'],
+            evidenceParagraph: 'Paragraph E',
+            evidenceSentence: '...and possibly a better place to rear children.',
+            explanation: 'The passage explicitly mentions a better place to "rear children", which paraphrases "raise their children".',
+            linearThinking: {
+              analyzePredict: 'Grammar: Plural noun following "raise their". Meaning: Offspring or family members.',
+              locateSentence: 'Paragraph E: "...and possibly a better place to rear children."',
+              coreIdeaConnection: '"rear children" is a direct synonym for "raise their children".',
+              paraphrasePairs: [
+                { passageText: 'rear', questionText: 'raise' }
+              ],
+              distractorAnalysis: 'Offspring is not in the text; only the exact word "children" must be copied.'
+            }
+          },
+          {
+            id: 'fp-q14',
+            questionNumber: 14,
+            type: 'fill_in_blank',
+            prompt: '...plants producing the most attractive flowers do not usually have fruit which is [14].',
+            correctAnswer: 'edible',
+            acceptableAnswers: ['edible'],
+            evidenceParagraph: 'Paragraph E',
+            evidenceSentence: 'Yet the flaw in this argument is that the showy flowers which humans seem to find most visually attractive are generally found on those plants which yield no edible products.',
+            explanation: 'Paragraph E concludes that visually attractive flowers are found on plants with no edible products.',
+            linearThinking: {
+              analyzePredict: 'Grammar: Adjective describing fruit after "fruit which is". Meaning: Safe or suitable for eating.',
+              locateSentence: 'Paragraph E: "...plants which yield no edible products."',
+              coreIdeaConnection: '"yield no edible products" implies that the fruit is not "edible".',
+              paraphrasePairs: [
+                { passageText: 'yield no edible products', questionText: 'fruit which is edible' }
+              ],
+              distractorAnalysis: '"Products" is a noun, whereas the sentence structure requires the adjective "edible".'
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'rd-sleep-memory',
     title: 'The Architecture of Sleep and Memory Consolidation',
     topic: 'Cognitive Neuroscience',
