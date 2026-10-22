@@ -10,6 +10,8 @@ import { SettingsModal } from '@/components/SettingsModal';
 import { HistoryView } from '@/components/HistoryView';
 import { ReadingModule } from '@/components/ReadingModule';
 import { Task1Chart } from '@/components/Task1Chart';
+import { DictionaryModal } from '@/components/DictionaryModal';
+import { SelectionLookupTooltip } from '@/components/SelectionLookupTooltip';
 import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { IELTSTopic, IELTSGradingResult, SubmissionHistoryItem } from '@/types/ielts';
 import {
@@ -47,11 +49,32 @@ export default function Home() {
   // Modals
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isTopicModalOpen, setIsTopicModalOpen] = useState<boolean>(false);
+  const [isDictionaryOpen, setIsDictionaryOpen] = useState<boolean>(false);
+  const [dictionaryWord, setDictionaryWord] = useState<string>('');
 
   // API Key & Local Storage
   const [apiKey, setApiKey] = useState<string>('');
   const [history, setHistory] = useState<SubmissionHistoryItem[]>([]);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+  const handleOpenDictionary = (word?: string) => {
+    if (word && typeof word === 'string') {
+      setDictionaryWord(word);
+    }
+    setIsDictionaryOpen(true);
+  };
+
+  // Keyboard shortcut: Ctrl+K or Alt+D to toggle dictionary
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.altKey && e.key.toLowerCase() === 'd')) {
+        e.preventDefault();
+        setIsDictionaryOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Load persisted state on mount
   useEffect(() => {
@@ -218,6 +241,7 @@ export default function Home() {
           }}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenTopicModal={() => setIsTopicModalOpen(true)}
+          onOpenDictionary={() => handleOpenDictionary()}
           hasApiKey={Boolean(apiKey)}
         />
       )}
@@ -395,6 +419,15 @@ export default function Home() {
                   </div>
 
                   <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => handleOpenDictionary()}
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-300 bg-sky-950/80 hover:bg-sky-900 rounded-lg border border-sky-800 transition-colors"
+                      title="Look up words in Oxford & Cambridge Dictionaries"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-sky-400" />
+                      <span>Lexicon (OALD & CALD)</span>
+                    </button>
+
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider hidden md:inline">
                       Official Rubric Evaluation: Claude Sonnet 5.5 (xhigh)
                     </span>
@@ -506,7 +539,7 @@ export default function Home() {
         {/* ======================================================== */}
         {activeTab === 'reading' && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <ReadingModule />
+            <ReadingModule onOpenDictionary={handleOpenDictionary} />
           </div>
         )}
 
@@ -535,9 +568,22 @@ export default function Home() {
             <span>Official Computer-Delivered IELTS Test Environment</span>
             <span>•</span>
             <span>Scored by Claude Sonnet 5.5 with Adaptive Reasoning (xhigh)</span>
+            <span>•</span>
+            <span>Oxford & Cambridge Lexical Reference</span>
           </p>
         </footer>
       )}
+
+      {/* Global Floating Selection Lookup Tooltip */}
+      <SelectionLookupTooltip onLookup={handleOpenDictionary} />
+
+      {/* Oxford & Cambridge Lexicon Modal */}
+      <DictionaryModal
+        isOpen={isDictionaryOpen}
+        onClose={() => setIsDictionaryOpen(false)}
+        initialWord={dictionaryWord}
+        customApiKey={apiKey}
+      />
 
       {/* Modals */}
       <TopicLibraryModal

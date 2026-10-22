@@ -15,7 +15,11 @@ import {
   Check
 } from 'lucide-react';
 
-export const ReadingModule: React.FC = () => {
+interface ReadingModuleProps {
+  onOpenDictionary?: (word?: string) => void;
+}
+
+export const ReadingModule: React.FC<ReadingModuleProps> = ({ onOpenDictionary }) => {
   const [selectedPassage, setSelectedPassage] = useState<ReadingPassage>(DEFAULT_READING_PASSAGES[0]);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [evaluationResult, setEvaluationResult] = useState<ReadingEvaluationResult | null>(null);
@@ -177,6 +181,20 @@ export const ReadingModule: React.FC = () => {
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          {onOpenDictionary && (
+            <button
+              onClick={() => onOpenDictionary()}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-xl transition-colors border border-sky-200"
+              title="Look up words in Oxford & Cambridge Dictionaries"
+            >
+              <BookOpen className="w-4 h-4 text-sky-600" />
+              <span>Lexicon</span>
+              <span className="hidden md:inline text-[10px] font-medium bg-sky-200/70 text-sky-800 px-1.5 py-0.2 rounded">
+                OALD / CALD
+              </span>
+            </button>
+          )}
 
           <button
             onClick={() => setIsPassageModalOpen(true)}

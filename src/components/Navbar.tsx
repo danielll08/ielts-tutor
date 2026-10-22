@@ -8,6 +8,7 @@ interface NavbarProps {
   setActiveTab: (tab: 'writing' | 'reading' | 'history') => void;
   onOpenSettings: () => void;
   onOpenTopicModal: () => void;
+  onOpenDictionary: () => void;
   hasApiKey: boolean;
 }
 
@@ -16,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   onOpenSettings,
   onOpenTopicModal,
+  onOpenDictionary,
   hasApiKey,
 }) => {
   return (
@@ -78,6 +80,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Task Library</span>
               </button>
             )}
+
+            <button
+              onClick={onOpenDictionary}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl text-sky-700 bg-sky-50 hover:bg-sky-100 transition-colors border border-sky-200"
+              title="Look up words in Oxford & Cambridge Dictionaries"
+            >
+              <BookOpen className="w-4 h-4 text-sky-600" />
+              <span className="font-bold">Dictionary</span>
+              <span className="hidden lg:inline text-[10px] font-medium bg-sky-200/70 text-sky-800 px-1.5 py-0.2 rounded">
+                OALD & CALD
+              </span>
+            </button>
 
             <button
               onClick={() => setActiveTab('history')}
