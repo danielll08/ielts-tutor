@@ -61,25 +61,25 @@ interface UserHighlight {
 
 const HIGHLIGHT_CLASSES: Record<HighlightColor, { bg: string; hover: string; swatch: string; name: string }> = {
   yellow: {
-    bg: 'bg-amber-200/95 text-slate-900',
+    bg: 'bg-amber-200/90 text-slate-900',
     hover: 'hover:bg-amber-300',
     swatch: 'bg-amber-300',
     name: 'Yellow'
   },
   green: {
-    bg: 'bg-emerald-200/95 text-slate-900',
+    bg: 'bg-emerald-200/90 text-slate-900',
     hover: 'hover:bg-emerald-300',
     swatch: 'bg-emerald-300',
     name: 'Green'
   },
   blue: {
-    bg: 'bg-sky-200/95 text-slate-900',
+    bg: 'bg-sky-200/90 text-slate-900',
     hover: 'hover:bg-sky-300',
     swatch: 'bg-sky-300',
     name: 'Blue'
   },
   pink: {
-    bg: 'bg-pink-200/95 text-slate-900',
+    bg: 'bg-pink-200/90 text-slate-900',
     hover: 'hover:bg-pink-300',
     swatch: 'bg-pink-300',
     name: 'Pink'
@@ -119,8 +119,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const [isDraggingSplitter, setIsDraggingSplitter] = useState(false);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // 5. Typography Size
+  // 5. Typography Scale & Font Style
   const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg'>('base');
+  const [fontFamily, setFontFamily] = useState<'sans' | 'serif'>('sans');
 
   // 6. Fullscreen Mode
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -561,7 +562,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             return (
               <mark
                 key={`search-${index}`}
-                className="bg-cyan-300 text-slate-950 font-bold px-1 py-0.5 rounded shadow-xs"
+                className="bg-sky-200 text-sky-950 font-semibold px-1 py-0.5 rounded shadow-xs"
               >
                 {part}
               </mark>
@@ -607,13 +608,17 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     }
   };
 
-  // Font size classes
-  const fontClass =
-    fontSize === 'sm'
-      ? 'text-xs sm:text-sm leading-relaxed'
-      : fontSize === 'lg'
-      ? 'text-base sm:text-lg leading-loose'
-      : 'text-sm sm:text-base leading-relaxed';
+  // Typography scale classes
+  const fontClass = useMemo(() => {
+    const family = fontFamily === 'sans' ? 'font-sans' : 'font-serif';
+    const size =
+      fontSize === 'sm'
+        ? 'text-[14px] leading-[1.8]'
+        : fontSize === 'lg'
+        ? 'text-[18px] leading-[1.9]'
+        : 'text-[16px] leading-[1.82]';
+    return `${family} ${size}`;
+  }, [fontFamily, fontSize]);
 
   // =========================================================================
   // VIEW 1: CATALOG VIEW - BROWSE & SELECT READING PASSAGE (DOL Inspired)
@@ -625,8 +630,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wide flex items-center gap-1.5">
-                <Bookmark className="w-3.5 h-3.5 text-sky-700" />
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#edf2fd] text-[#2b52d4] border border-[#2b52d4]/20 uppercase tracking-wide flex items-center gap-1.5">
+                <Bookmark className="w-3.5 h-3.5 text-[#2b52d4]" />
                 <span>Cambridge & Actual Test Item Pool</span>
               </span>
               <span className="text-xs text-slate-500 hidden sm:inline">
@@ -660,7 +665,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 value={catalogSearch}
                 onChange={(e) => setCatalogSearch(e.target.value)}
                 placeholder="Search tests by title, topic, or keyword (e.g. Flower Power, Memory, Robot)..."
-                className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:bg-white transition-all"
+                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2b52d4]/30 focus:border-[#2b52d4] focus:bg-white transition-all"
               />
               {catalogSearch && (
                 <button
@@ -676,13 +681,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             {/* Sort Dropdown */}
             <div className="flex items-center gap-2 flex-shrink-0">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <ArrowUpDown className="w-3.5 h-3.5" />
+                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
                 <span>Sort:</span>
               </span>
               <select
                 value={catalogSort}
                 onChange={(e) => setCatalogSort(e.target.value as any)}
-                className="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
+                className="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2b52d4]/30 focus:border-[#2b52d4] cursor-pointer"
               >
                 <option value="popular">Most Popular (Takes)</option>
                 <option value="recommended">Recommended</option>
@@ -704,7 +709,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 onClick={() => setCatalogFilter(f.id as any)}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
                   catalogFilter === f.id
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-[#2b52d4] text-white shadow-xs'
                     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
                 }`}
               >
@@ -719,7 +724,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               onClick={() => setCatalogTopic('all')}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                 catalogTopic === 'all'
-                  ? 'bg-sky-100 text-sky-900 font-bold border border-sky-300'
+                  ? 'bg-[#edf2fd] text-[#2b52d4] font-bold border border-[#2b52d4]/30'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
@@ -731,7 +736,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 onClick={() => setCatalogTopic(topic)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   catalogTopic === topic
-                    ? 'bg-sky-100 text-sky-900 font-bold border border-sky-300'
+                    ? 'bg-[#edf2fd] text-[#2b52d4] font-bold border border-[#2b52d4]/30'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -753,11 +758,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <div
                 key={passage.id}
                 className={`bg-white border rounded-2xl p-6 flex flex-col justify-between shadow-xs hover:shadow-lg transition-all duration-200 group relative ${
-                  isFeatured ? 'border-sky-300 ring-2 ring-sky-100' : 'border-slate-200 hover:border-slate-350'
+                  isFeatured ? 'border-[#2b52d4]/40 ring-2 ring-[#2b52d4]/10' : 'border-slate-200 hover:border-slate-350'
                 }`}
               >
                 {isFeatured && (
-                  <div className="absolute -top-3 left-6 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-sky-600 text-white shadow-xs flex items-center gap-1">
+                  <div className="absolute -top-3 left-6 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#2b52d4] text-white shadow-xs flex items-center gap-1">
                     <Sparkles className="w-3 h-3 text-sky-200" />
                     <span>Featured DOL Test</span>
                   </div>
@@ -775,7 +780,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           : passage.difficulty.includes('Passage 2')
                           ? 'bg-sky-50 text-sky-800 border-sky-200'
-                          : 'bg-purple-50 text-purple-800 border-purple-200'
+                          : 'bg-indigo-50 text-indigo-800 border-indigo-200'
                       }`}
                     >
                       {passage.difficulty}
@@ -798,30 +803,30 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                   {/* Topic Tag */}
                   <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-2">
-                    <BookOpen className="w-3 h-3 text-sky-700" />
+                    <BookOpen className="w-3 h-3 text-[#2b52d4]" />
                     {passage.topic}
                   </div>
 
                   {passage.subtitle && (
-                    <div className="text-[11px] font-semibold text-sky-700 mb-1">
+                    <div className="text-[11px] font-semibold text-[#2b52d4] mb-1">
                       {passage.subtitle}
                     </div>
                   )}
 
                   {/* Title */}
-                  <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-sky-800 transition-colors line-clamp-2">
+                  <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-[#2b52d4] transition-colors line-clamp-2">
                     {passage.title}
                   </h3>
 
                   {/* Paragraph A Excerpt */}
-                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4 font-serif">
+                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4 font-sans">
                     {preview}
                   </p>
 
                   <div className="text-[11px] font-semibold text-slate-400 font-mono tabular-nums mb-2 flex items-center justify-between">
                     <span>{totalQ} Questions • {passage.paragraphs.length} Paragraphs (A-{String.fromCharCode(64 + passage.paragraphs.length)})</span>
                     {passage.vocabularyList && (
-                      <span className="text-sky-600 font-sans text-[11px] font-bold">
+                      <span className="text-[#2b52d4] font-sans text-[11px] font-bold">
                         {passage.vocabularyList.length} Vocab Terms
                       </span>
                     )}
@@ -833,10 +838,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStartExam(passage, true)}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#2b52d4] hover:bg-[#1e40af] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                     title="Simulate official exam with countdown timer (20m)"
                   >
-                    <Clock className="w-3.5 h-3.5 text-sky-400" />
+                    <Clock className="w-3.5 h-3.5 text-sky-200" />
                     <span>Timed ({passage.recommendedTimeMinutes}m)</span>
                   </button>
 
@@ -877,7 +882,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           className="animate-in fade-in zoom-in-95 duration-100 flex items-center gap-1.5 p-1.5 bg-slate-900/95 backdrop-blur border border-slate-700 shadow-2xl rounded-xl"
         >
           {/* Multi-color swatches */}
-          <div className="flex items-center gap-1 px-1">
+          <div className="flex items-center gap-1.5 px-1">
             {(['yellow', 'green', 'blue', 'pink'] as HighlightColor[]).map((c) => (
               <button
                 key={c}
@@ -887,7 +892,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   e.stopPropagation();
                   handleAddHighlight(floatingAction.text, c);
                 }}
-                className={`w-6 h-6 rounded-full ${HIGHLIGHT_CLASSES[c].swatch} hover:scale-110 active:scale-95 transition-all shadow-xs border border-white/20`}
+                className={`w-5 h-5 rounded-full ${HIGHLIGHT_CLASSES[c].swatch} hover:scale-110 active:scale-95 transition-all shadow-xs border border-white/30`}
                 title={`Highlight in ${HIGHLIGHT_CLASSES[c].name}`}
               />
             ))}
@@ -929,8 +934,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         </div>
       )}
 
-      {/* Official CD-IELTS Top Header (#0c2340 Navy Blue) */}
-      <header className="h-14 flex-shrink-0 bg-[#0c2340] text-white px-4 sm:px-6 flex items-center justify-between border-b border-white/10 z-30 shadow-md">
+      {/* Official CD-IELTS Top Header (#1e293b Slate Navy) */}
+      <header className="h-14 flex-shrink-0 bg-[#1e293b] text-white px-4 sm:px-6 flex items-center justify-between border-b border-slate-700/80 z-30 shadow-sm">
         <div className="flex items-center gap-3 sm:gap-4">
           <button
             onClick={handleExitExam}
@@ -938,7 +943,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             title="Return to Reading test catalog"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Quit Exam</span>
+            <span className="hidden sm:inline">Quit Exam</span>
           </button>
 
           <div className="h-5 w-px bg-white/20 hidden sm:block" />
@@ -981,6 +986,30 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 {p.label}
               </button>
             ))}
+          </div>
+
+          {/* Font Family Toggle (Sans vs Serif) */}
+          <div className="hidden lg:flex items-center bg-white/10 rounded-lg p-0.5 border border-white/15 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setFontFamily('sans')}
+              className={`px-2 py-1 rounded text-[11px] font-sans transition-all cursor-pointer ${
+                fontFamily === 'sans' ? 'bg-white text-slate-900 font-bold' : 'text-slate-300 hover:text-white'
+              }`}
+              title="Modern sans-serif typography (Inter)"
+            >
+              Inter
+            </button>
+            <button
+              type="button"
+              onClick={() => setFontFamily('serif')}
+              className={`px-2 py-1 rounded text-[11px] font-serif transition-all cursor-pointer ${
+                fontFamily === 'serif' ? 'bg-white text-slate-900 font-bold' : 'text-slate-300 hover:text-white'
+              }`}
+              title="Editorial serif typography"
+            >
+              Serif
+            </button>
           </div>
 
           {/* Typography Size Switcher (A- / A / A+) */}
@@ -1067,10 +1096,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           {onOpenDictionary && (
             <button
               onClick={() => onOpenDictionary()}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/70 hover:bg-sky-800 rounded-lg border border-sky-700/60 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs"
+              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-sky-200 bg-[#2b52d4]/80 hover:bg-[#2b52d4] rounded-lg border border-sky-400/40 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs"
               title="Look up words in Oxford & Cambridge Dictionaries"
             >
-              <BookOpen className="w-3.5 h-3.5 text-sky-300" />
+              <BookOpen className="w-3.5 h-3.5 text-sky-200" />
               <span className="hidden sm:inline">Lexicon</span>
             </button>
           )}
@@ -1100,8 +1129,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           {/* Passage Fixed Sub-Header */}
           <div className="h-12 border-b border-slate-200 bg-white px-5 sm:px-8 flex items-center justify-between flex-shrink-0 z-10">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-sky-600" />
-              <h2 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#2b52d4]" />
+              <h2 className="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider">
                 Reading Passage
               </h2>
               <span className="text-xs text-slate-400 font-mono">({selectedPassage.wordCount} words)</span>
@@ -1117,12 +1146,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                   isPassageSearchOpen
-                    ? 'bg-sky-100 text-sky-900 border-sky-300'
+                    ? 'bg-[#edf2fd] text-[#2b52d4] border-[#2b52d4]/40 font-bold'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                 }`}
                 title="Search keywords inside this passage"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-3.5 h-3.5 text-[#2b52d4]" />
                 <span>Find in Text</span>
               </button>
 
@@ -1130,7 +1159,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 <button
                   type="button"
                   onClick={handleClearAllHighlights}
-                  className="flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md border border-rose-200 transition-colors"
+                  className="flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md border border-rose-200 transition-colors cursor-pointer"
                   title="Remove all marker highlights"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -1142,21 +1171,21 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
           {/* Collapsible Search Input Box */}
           {isPassageSearchOpen && (
-            <div className="bg-sky-50 border-b border-sky-200 px-6 py-2.5 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-150 flex-shrink-0">
+            <div className="bg-[#edf2fd] border-b border-sky-200 px-6 py-2.5 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-150 flex-shrink-0">
               <div className="flex items-center gap-2 flex-1">
-                <Search className="w-4 h-4 text-sky-700" />
+                <Search className="w-4 h-4 text-[#2b52d4]" />
                 <input
                   type="text"
                   autoFocus
                   value={passageSearchQuery}
                   onChange={(e) => setPassageSearchQuery(e.target.value)}
                   placeholder="Type words to highlight in passage (e.g. food, elevator, memory)..."
-                  className="flex-1 bg-white border border-sky-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-sky-500 font-sans"
+                  className="flex-1 bg-white border border-sky-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#2b52d4] font-sans"
                 />
               </div>
               <div className="flex items-center gap-2 font-mono tabular-nums text-slate-600">
                 {passageSearchQuery.trim() && (
-                  <span className="px-2 py-0.5 bg-white rounded border border-sky-200 text-[11px] font-bold text-sky-800">
+                  <span className="px-2 py-0.5 bg-white rounded border border-sky-200 text-[11px] font-bold text-[#2b52d4]">
                     {passageSearchMatches} match{passageSearchMatches === 1 ? '' : 'es'}
                   </span>
                 )}
@@ -1166,7 +1195,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     setIsPassageSearchOpen(false);
                     setPassageSearchQuery('');
                   }}
-                  className="p-1 hover:bg-sky-200/60 rounded text-slate-400 hover:text-slate-700"
+                  className="p-1 hover:bg-sky-200/60 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1177,7 +1206,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           {/* Scrollable Passage Body */}
           <div
             id="reading-passage-text"
-            className={`flex-1 overflow-y-auto px-6 sm:px-10 py-6 space-y-6 text-slate-800 ${fontClass} font-serif select-text`}
+            className={`flex-1 overflow-y-auto px-6 sm:px-10 py-6 space-y-6 text-[#1e293b] ${fontClass} select-text`}
           >
             {selectedPassage.paragraphs.map((para) => {
               const isTargeted = highlightedPara === `Paragraph ${para.label}`;
@@ -1191,12 +1220,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   className={`p-4 rounded-xl transition-all relative group ${
                     isTargeted
                       ? 'bg-amber-50/90 border-2 border-amber-400 shadow-md ring-2 ring-amber-200'
-                      : 'hover:bg-slate-50/60 border border-transparent'
+                      : 'hover:bg-slate-50/70 border border-transparent'
                   }`}
                 >
                   <div className="flex items-start gap-3.5">
                     <div className="flex flex-col items-center gap-1 flex-shrink-0">
-                      <span className="w-7 h-7 rounded-lg bg-[#0c2340] text-white font-mono font-bold text-xs flex items-center justify-center mt-0.5 shadow-xs">
+                      <span className="w-7 h-7 rounded-lg bg-[#edf2fd] text-[#2b52d4] border border-[#2b52d4]/20 font-mono font-bold text-xs flex items-center justify-center mt-0.5 shadow-xs">
                         {para.label}
                       </span>
 
@@ -1214,7 +1243,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     </div>
 
                     <div className="flex-1 space-y-2">
-                      <p className="text-slate-800 leading-relaxed font-serif">
+                      <p className="text-[#1e293b] leading-relaxed">
                         {renderParagraphContent(para.text)}
                       </p>
 
@@ -1259,7 +1288,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         {/* Resizer Divider Bar (Desktop only) */}
         <div
           onMouseDown={() => setIsDraggingSplitter(true)}
-          className="hidden lg:flex w-2 items-center justify-center cursor-col-resize hover:bg-sky-500/20 active:bg-sky-500/40 transition-colors z-20 flex-shrink-0 bg-slate-100 border-r border-l border-slate-200"
+          className="hidden lg:flex w-2 items-center justify-center cursor-col-resize hover:bg-[#2b52d4]/20 active:bg-[#2b52d4]/40 transition-colors z-20 flex-shrink-0 bg-slate-100 border-r border-l border-slate-200"
           title="Drag to resize passage and questions"
         >
           <div className="w-0.5 h-8 bg-slate-400 rounded-full" />
@@ -1268,13 +1297,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         {/* Right Pane: Questions Pane */}
         <div
           style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? `${100 - splitRatio}%` : '100%' }}
-          className="h-full flex flex-col bg-slate-50/50 overflow-hidden"
+          className="h-full flex flex-col bg-[#f8fafc] overflow-hidden"
         >
           {/* Questions Fixed Sub-Header */}
           <div className="h-12 border-b border-slate-200 bg-white px-5 sm:px-8 flex items-center justify-between flex-shrink-0 z-10">
             <div className="flex items-center gap-2">
-              <h2 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <FileText className="w-4 h-4 text-sky-700" />
+              <h2 className="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#2b52d4]" />
                 <span>Questions Pane</span>
               </h2>
               {flaggedCount > 0 && (
@@ -1285,7 +1314,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               )}
             </div>
 
-            <span className="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+            <span className="text-xs font-mono font-bold text-[#2b52d4] bg-[#edf2fd] px-2.5 py-1 rounded-full border border-[#2b52d4]/20">
               {answeredCount} / {allQuestions.length} answered
             </span>
           </div>
@@ -1297,7 +1326,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm animate-in zoom-in-95 duration-200 space-y-4">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
                   <div className="flex items-center gap-4 text-center sm:text-left">
-                    <div className="w-16 h-16 rounded-2xl bg-[#0c2340] text-white flex flex-col items-center justify-center flex-shrink-0 shadow-sm">
+                    <div className="w-16 h-16 rounded-2xl bg-[#1e293b] text-white flex flex-col items-center justify-center flex-shrink-0 shadow-sm border border-slate-700">
                       <span className="text-[9px] uppercase font-bold tracking-wider text-slate-400">Band</span>
                       <span className="text-2xl font-extrabold text-sky-400">
                         {evaluationResult.bandScore.toFixed(1)}
@@ -1322,13 +1351,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
                         setIsTimerRunning(true);
                       }}
-                      className="px-4 py-2 rounded-xl font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition-all active:scale-95 cursor-pointer"
+                      className="px-4 py-2 rounded-xl font-bold text-xs bg-[#2b52d4] text-white hover:bg-[#1e40af] shadow-xs transition-all active:scale-95 cursor-pointer"
                     >
                       Retake Test
                     </button>
                     <button
                       onClick={handleExitExam}
-                      className="px-3 py-2 rounded-xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-2 rounded-xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-xs transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5 text-slate-500" />
                       <span>Test Bank</span>
@@ -1347,13 +1376,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               return (
                 <div key={groupIdx} className="space-y-4">
                   {/* Group Instruction Header */}
-                  <div className="bg-white border-l-4 border-[#0c2340] p-4 rounded-r-xl shadow-xs space-y-1">
+                  <div className="bg-white border-l-4 border-[#2b52d4] p-4 rounded-r-xl shadow-xs space-y-1">
                     {group.groupTitle && (
                       <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
                         {group.groupTitle}
                       </h4>
                     )}
-                    <p className="text-xs text-slate-700 leading-relaxed font-serif">
+                    <p className="text-xs text-slate-700 leading-relaxed font-sans">
                       {group.instructions}
                     </p>
                   </div>
@@ -1390,7 +1419,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 <span className={`w-6 h-6 rounded-lg font-mono font-bold text-[11px] flex items-center justify-center flex-shrink-0 ${
                                   isAssigned
                                     ? 'bg-slate-200 text-slate-500'
-                                    : 'bg-slate-900 text-white shadow-xs'
+                                    : 'bg-[#edf2fd] text-[#2b52d4] border border-[#2b52d4]/30'
                                 }`}>
                                   {opt.key}
                                 </span>
@@ -1417,7 +1446,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         </h5>
                       )}
 
-                      <div className="text-xs sm:text-sm text-slate-800 leading-loose font-serif">
+                      <div className="text-xs sm:text-sm text-slate-800 leading-loose font-sans">
                         {group.summaryTemplate.split(/(\[BLANK_\d+\])/g).map((chunk, cIdx) => {
                           const blankMatch = chunk.match(/\[BLANK_(\d+)\]/);
                           if (!blankMatch) {
@@ -1436,7 +1465,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                           return (
                             <span key={cIdx} className="inline-flex items-center gap-1.5 mx-1.5 align-middle">
-                              <span className="w-5 h-5 rounded-md bg-[#0c2340] text-white font-mono font-bold text-[10px] flex items-center justify-center flex-shrink-0">
+                              <span className="w-5 h-5 rounded-md bg-[#2b52d4] text-white font-mono font-bold text-[10px] flex items-center justify-center flex-shrink-0">
                                 {q.questionNumber}
                               </span>
                               <input
@@ -1451,7 +1480,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     ? detailed.isCorrect
                                       ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold'
                                       : 'bg-rose-50 border-rose-500 text-rose-950 line-through'
-                                    : 'bg-white border-slate-300 focus:border-slate-800 focus:ring-1 focus:ring-slate-800 text-slate-900 shadow-xs'
+                                    : 'bg-white border-slate-300 focus:border-[#2b52d4] focus:ring-1 focus:ring-[#2b52d4] text-slate-900 shadow-xs'
                                 }`}
                               />
                               {/* Flag button for blank */}
@@ -1459,7 +1488,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleToggleFlag(q.id)}
-                                  className={`p-1 rounded hover:bg-slate-200 transition-colors ${
+                                  className={`p-1 rounded hover:bg-slate-200 transition-colors cursor-pointer ${
                                     isFlagged ? 'text-amber-500' : 'text-slate-300 hover:text-slate-500'
                                   }`}
                                   title={isFlagged ? 'Unflag question' : 'Flag question for review later'}
@@ -1503,14 +1532,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => handleLocateInPassage(detailed.evidenceParagraph)}
-                                      className="flex items-center gap-1 text-sky-800 hover:text-sky-950 font-bold underline cursor-pointer"
+                                      className="flex items-center gap-1 text-[#2b52d4] hover:text-[#1e40af] font-bold underline cursor-pointer"
                                     >
                                       <Search className="w-3 h-3" />
                                       <span>Locate ({detailed.evidenceParagraph})</span>
                                     </button>
                                   )}
                                 </div>
-                                <p className="text-slate-700 leading-relaxed font-serif">
+                                <p className="text-slate-700 leading-relaxed font-sans">
                                   {detailed.explanation}
                                 </p>
                               </div>
@@ -1537,13 +1566,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           id={`q-${q.id}`}
                           onClick={() => setActiveQuestionId(q.id)}
                           className={`p-5 rounded-2xl border transition-all ${
-                            isActive ? 'ring-2 ring-sky-500/40 shadow-sm' : ''
+                            isActive ? 'ring-2 ring-[#2b52d4]/30 shadow-sm' : ''
                           } ${
                             detailed
                               ? detailed.isCorrect
                                 ? 'bg-emerald-50/70 border-emerald-300'
                                 : 'bg-rose-50/70 border-rose-300'
-                              : 'bg-white border-slate-200 hover:border-slate-300 shadow-xs'
+                              : 'bg-white border-slate-200 hover:border-slate-350 shadow-xs'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3 mb-3">
@@ -1597,13 +1626,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   disabled={Boolean(evaluationResult)}
                                   value={userAnswer || ''}
                                   onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
-                                  className={`w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer ${
+                                  className={`w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[#2b52d4]/30 focus:border-[#2b52d4] cursor-pointer ${
                                     detailed
                                       ? detailed.isCorrect
                                         ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold'
                                         : 'bg-rose-50 border-rose-500 text-rose-950'
                                       : userAnswer
-                                      ? 'bg-sky-50/70 border-sky-300 text-sky-950 font-semibold'
+                                      ? 'bg-[#edf2fd] border-[#2b52d4]/40 text-[#2b52d4] font-semibold'
                                       : 'bg-slate-50 border-slate-300 text-slate-700 hover:border-slate-400'
                                   }`}
                                 >
@@ -1643,7 +1672,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
-                                          : 'bg-slate-900 border-slate-900 text-white shadow-xs'
+                                          : 'bg-[#2b52d4] border-[#2b52d4] text-white shadow-xs'
                                         : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'
                                     }`}
                                   >
@@ -1673,7 +1702,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
-                                          : 'bg-slate-900 border-slate-900 text-white shadow-xs'
+                                          : 'bg-[#2b52d4] border-[#2b52d4] text-white shadow-xs'
                                         : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'
                                     }`}
                                   >
@@ -1702,7 +1731,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-100 border-rose-400 text-rose-950'
-                                          : 'bg-slate-900 border-slate-900 font-bold text-white shadow-xs'
+                                          : 'bg-[#2b52d4] border-[#2b52d4] font-bold text-white shadow-xs'
                                         : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
                                     }`}
                                   >
@@ -1722,26 +1751,26 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleLocateInPassage(detailed.evidenceParagraph)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-sky-900 bg-sky-100 hover:bg-sky-200 border border-sky-300 transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-[#2b52d4] bg-[#edf2fd] hover:bg-sky-100 border border-[#2b52d4]/30 transition-colors cursor-pointer"
                                   title="Jump directly to this paragraph in the passage"
                                 >
-                                  <Search className="w-3.5 h-3.5 text-sky-700" />
+                                  <Search className="w-3.5 h-3.5 text-[#2b52d4]" />
                                   <span>Locate in Passage ({detailed.evidenceParagraph})</span>
                                 </button>
                               )}
 
                               {/* Exact Quoted Sentence */}
                               {detailed.evidenceSentence && (
-                                <blockquote className="italic text-slate-700 bg-white p-3 rounded-xl border-l-4 border-[#0c2340] text-[11px] font-serif shadow-xs">
+                                <blockquote className="italic text-slate-700 bg-white p-3 rounded-xl border-l-4 border-[#2b52d4] text-[11px] font-sans shadow-xs">
                                   "{detailed.evidenceSentence}"
                                 </blockquote>
                               )}
 
                               {/* Linear Thinking Step Breakdown Card (Inspired by DOL) */}
                               {detailed.linearThinking && (
-                                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-slate-700 font-sans">
-                                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                                    <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+                                <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2 text-slate-700 font-sans shadow-xs">
+                                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2b52d4] flex items-center gap-1.5">
+                                    <Sparkles className="w-3.5 h-3.5 text-[#2b52d4]" />
                                     <span>Linear Thinking Connection</span>
                                   </div>
 
@@ -1761,21 +1790,21 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                                   {detailed.linearThinking.paraphrasePairs &&
                                     detailed.linearThinking.paraphrasePairs.length > 0 && (
-                                      <div className="mt-2 pt-2 border-t border-slate-200 space-y-1">
+                                      <div className="mt-2 pt-2 border-t border-slate-100 space-y-1">
                                         <div className="text-[10px] font-bold uppercase text-slate-500">
                                           Paraphrasing Table:
                                         </div>
                                         {detailed.linearThinking.paraphrasePairs.map((pair, pIdx) => (
                                           <div
                                             key={pIdx}
-                                            className="grid grid-cols-2 gap-2 text-[11px] bg-white p-2 rounded-lg border border-slate-200"
+                                            className="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-2 rounded-lg border border-slate-200"
                                           >
                                             <div>
                                               <span className="text-slate-400 font-bold">Passage: </span>
-                                              <span className="font-serif italic">{pair.passageText}</span>
+                                              <span className="italic">{pair.passageText}</span>
                                             </div>
                                             <div>
-                                              <span className="text-sky-600 font-bold">Question: </span>
+                                              <span className="text-[#2b52d4] font-bold">Question: </span>
                                               <span className="font-medium">{pair.questionText}</span>
                                             </div>
                                           </div>
@@ -1793,7 +1822,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               )}
 
                               {/* Examiner Explanation Summary */}
-                              <div className="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
+                              <div className="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed font-sans">
                                 <span className="font-bold text-slate-900 block mb-0.5">Examiner Rationale:</span>
                                 {detailed.explanation}
                               </div>
@@ -1873,14 +1902,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }}
                   className={`w-8 h-8 rounded-lg text-xs font-bold font-mono tabular-nums transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center relative flex-shrink-0 cursor-pointer ${
-                    isActive ? 'ring-2 ring-sky-500' : ''
+                    isActive ? 'ring-2 ring-[#2b52d4]' : ''
                   } ${
                     detailed
                       ? detailed.isCorrect
                         ? 'bg-emerald-600 text-white shadow-xs ring-1 ring-emerald-700/20'
                         : 'bg-rose-600 text-white shadow-xs ring-1 ring-rose-700/20'
                       : isAnswered
-                      ? 'bg-[#0c2340] text-white shadow-xs'
+                      ? 'bg-[#2b52d4] text-white shadow-xs'
                       : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
                   }`}
                   title={`Question ${q.questionNumber}${isFlagged ? ' (Flagged for review)' : ''}`}
@@ -1928,7 +1957,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               type="button"
               onClick={() => setIsSubmitModalOpen(true)}
               disabled={answeredCount === 0}
-              className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0c2340] hover:bg-slate-800 shadow-xs transition-all duration-150 ease-out disabled:opacity-40 active:scale-[0.98] cursor-pointer"
+              className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#2b52d4] hover:bg-[#1e40af] shadow-xs transition-all duration-150 ease-out disabled:opacity-40 active:scale-[0.98] cursor-pointer"
             >
               Submit Test
             </button>
@@ -1979,7 +2008,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </div>
 
             {unansweredCount > 0 && (
-              <p className="text-xs text-slate-600 leading-relaxed font-serif">
+              <p className="text-xs text-slate-600 leading-relaxed font-sans">
                 You still have <strong>{unansweredCount} unanswered questions</strong>. Once submitted, you cannot edit your answers.
               </p>
             )}
@@ -1995,7 +2024,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmSubmit}
-                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#0c2340] hover:bg-slate-800 transition-all shadow-xs cursor-pointer active:scale-95"
+                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#2b52d4] hover:bg-[#1e40af] transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 Confirm & Submit
               </button>
@@ -2019,7 +2048,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <button
                 type="button"
                 onClick={() => setIsVocabDrawerOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2040,13 +2069,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       {item.phonetic}
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold text-sky-700 uppercase tracking-wide">
+                  <div className="text-[11px] font-bold text-[#2b52d4] uppercase tracking-wide">
                     {item.partOfSpeech}
                   </div>
                   <p className="text-xs text-slate-700 leading-relaxed font-sans">
                     {item.definition}
                   </p>
-                  <blockquote className="italic text-[11px] text-slate-600 bg-slate-50 p-2 rounded border-l-2 border-slate-300 font-serif">
+                  <blockquote className="italic text-[11px] text-slate-600 bg-slate-50 p-2 rounded border-l-2 border-slate-300 font-sans">
                     "{item.contextSentence}"
                   </blockquote>
                 </div>
