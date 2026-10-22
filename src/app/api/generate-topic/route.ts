@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnthropicClient, TOPIC_GENERATOR_SYSTEM_PROMPT, TOPIC_GEN_MODELS } from '@/lib/claude';
 import { IELTSTopic, TaskType } from '@/types/ielts';
+import { parseAndRepairJSON } from '@/lib/jsonParser';
 
 export async function POST(req: NextRequest) {
   try {
@@ -64,26 +65,7 @@ Ensure the question is thought-provoking, contemporary, and strictly formatted a
       throw new Error('Claude did not return text content.');
     }
 
-    let textResponse = textContent.text.trim();
-    if (textResponse.startsWith('```json')) {
-      textResponse = textResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-    } else if (textResponse.startsWith('```')) {
-      textResponse = textResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-    }
-
-    let topic: IELTSTopic;
-    try {
-      topic = JSON.parse(textResponse);
-    } catch {
-      const firstBrace = textResponse.indexOf('{');
-      const lastBrace = textResponse.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-        topic = JSON.parse(textResponse.substring(firstBrace, lastBrace + 1));
-      } else {
-        throw new Error('Failed to parse examination question JSON from Claude.');
-      }
-    }
-
+    const topic = parseAndRepairJSON<IELTSTopic>(textContent.text);
     topic.id = `gen-${Date.now()}`;
     return NextResponse.json(topic);
   } catch (error: any) {

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnthropicClient, IELTS_EXAMINER_SYSTEM_PROMPT, GRADING_MODELS } from '@/lib/claude';
 import { IELTSGradingResult } from '@/types/ielts';
+import { parseAndRepairJSON } from '@/lib/jsonParser';
 
-export const maxDuration = 60; // Allow sufficient time for deep reasoning
+export const maxDuration = 120; // Allow sufficient time for deep reasoning
 
 export async function POST(req: NextRequest) {
   try {
@@ -68,7 +69,7 @@ Please evaluate this submission strictly based on official IELTS standards and p
 
         const payload: any = {
           model: modelName,
-          max_tokens: isAdaptiveModel ? 16000 : 4000,
+          max_tokens: isAdaptiveModel ? 32000 : 8192,
           system: IELTS_EXAMINER_SYSTEM_PROMPT,
           messages: [
             {
@@ -89,6 +90,9 @@ Please evaluate this submission strictly based on official IELTS standards and p
         response = await anthropic.messages.create(payload);
         if (response) {
           usedModel = modelName;
+          if (response.stop_reason === 'max_tokens') {
+            console.warn(`[IELTS Examiner] Warning: Response for ${modelName} hit max_tokens limit.`);
+          }
           break;
         }
       } catch (err: any) {
@@ -113,28 +117,8 @@ Please evaluate this submission strictly based on official IELTS standards and p
     const thinkingContent = response.content.find((b: any) => b.type === 'thinking');
     const examinerThinking = thinkingContent?.thinking || '';
 
-    let textResponse = textContent.text.trim();
-
-    // Remove markdown codeblock syntax if present
-    if (textResponse.startsWith('```json')) {
-      textResponse = textResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-    } else if (textResponse.startsWith('```')) {
-      textResponse = textResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-    }
-
-    let gradingResult: IELTSGradingResult;
-    try {
-      gradingResult = JSON.parse(textResponse);
-    } catch {
-      // Fallback: search for first { and last }
-      const firstBrace = textResponse.indexOf('{');
-      const lastBrace = textResponse.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-        gradingResult = JSON.parse(textResponse.substring(firstBrace, lastBrace + 1));
-      } else {
-        throw new Error('Failed to parse JSON assessment from Claude API. Response snippet:\n' + textResponse.substring(0, 300));
-      }
-    }
+    // Robust JSON parsing with auto-repair
+    const gradingResult: IELTSGradingResult = parseAndRepairJSON<IELTSGradingResult>(textContent.text);
 
     // Ensure word count is recorded accurately
     gradingResult.word_count = words.length;

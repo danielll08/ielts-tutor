@@ -119,8 +119,10 @@ You MUST respond with ONLY a valid, parseable JSON object matching this exact st
   "rewrite_commentary": "Brief analysis explaining the key upgrades made in the Band 8+ rewrite (e.g., how topic sentences were sharpened, which collocations were introduced)."
 }
 
-NOTE:
-- Output only the raw JSON. Do NOT wrap it in markdown backticks or preface it with conversational text.
+CRITICAL JSON ENCODING & CONCISENESS RULES:
+- Output strictly pure, parseable JSON. Do NOT wrap it in markdown backticks or preface it with conversational text.
+- To prevent JSON syntax errors, escape every internal double quote within strings as \" (e.g. \"word\"). Never use unescaped raw quotes inside strings.
+- Provide between 6 to 10 of the most impactful items for "highlighted_elements" and 6 to 10 for "detailed_corrections". Prioritize quality and impact over volume.
 - Be realistic and adhere to authentic scoring standards. Do not artificially inflate band scores.
 `;
 

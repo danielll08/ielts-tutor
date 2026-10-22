@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnthropicClient, DICTIONARY_SYSTEM_PROMPT, TOPIC_GEN_MODELS } from '@/lib/claude';
 import { DictionaryLookupResult } from '@/types/dictionary';
+import { parseAndRepairJSON } from '@/lib/jsonParser';
 
 // In-memory cache for fast repeat lookups
 const dictionaryCache = new Map<string, DictionaryLookupResult>();
@@ -78,25 +79,7 @@ Remember: 100% English only. Absolutely NO Vietnamese. Return valid JSON adherin
       throw new Error('Claude did not return text content for dictionary lookup.');
     }
 
-    let textResponse = textContent.text.trim();
-    if (textResponse.startsWith('```json')) {
-      textResponse = textResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-    } else if (textResponse.startsWith('```')) {
-      textResponse = textResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-    }
-
-    let result: DictionaryLookupResult;
-    try {
-      result = JSON.parse(textResponse);
-    } catch {
-      const firstBrace = textResponse.indexOf('{');
-      const lastBrace = textResponse.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-        result = JSON.parse(textResponse.substring(firstBrace, lastBrace + 1));
-      } else {
-        throw new Error('Failed to parse dictionary JSON output.');
-      }
-    }
+    const result: DictionaryLookupResult = parseAndRepairJSON<DictionaryLookupResult>(textContent.text);
 
     // Ensure official URLs are populated
     const encoded = encodeURIComponent(cleanWord);
