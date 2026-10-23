@@ -523,7 +523,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         const cleanUserAnswer = rawUserAnswer.trim();
 
         let isCorrect = false;
-        if (q.acceptableAnswers && q.acceptableAnswers.length > 0) {
+        if (q.type === 'multiple_choice_multi') {
+          const userLetters = cleanUserAnswer.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).sort().join(', ');
+          const correctLetters = q.correctAnswer.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).sort().join(', ');
+          isCorrect = Boolean(userLetters) && userLetters === correctLetters;
+        } else if (q.acceptableAnswers && q.acceptableAnswers.length > 0) {
           isCorrect = q.acceptableAnswers.some(
             (ans) => ans.trim().toLowerCase() === cleanUserAnswer.toLowerCase()
           );
@@ -2119,10 +2123,123 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-100 border-rose-400 text-rose-950'
-                                          : 'bg-[#2b52d4] border-[#2b52d4] font-bold text-white shadow-xs'
+                                          : 'bg-[#2563eb] border-[#2563eb] font-bold text-white shadow-xs'
                                         : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
                                     }`}
                                   >
+                                    <span className="font-mono font-bold">{letter}.</span>
+                                    <span>{opt.substring(2).trim()}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* MATCHING INFORMATION (WHICH PARAGRAPH CONTAINS THE STATEMENT) */}
+                          {q.type === 'matching_information' && (
+                            <div className="mt-3">
+                              <div className="text-[11px] font-semibold text-slate-500 mb-2">
+                                Select Paragraph:
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {selectedPassage.paragraphs.map((p) => {
+                                  const letter = p.label;
+                                  const isChosen = userAnswer?.toUpperCase() === letter;
+                                  const isTheRightAnswer = evaluationResult && q.correctAnswer.toUpperCase() === letter;
+
+                                  return (
+                                    <button
+                                      key={letter}
+                                      type="button"
+                                      disabled={Boolean(evaluationResult)}
+                                      onClick={() => handleSelectAnswer(q.id, letter)}
+                                      className={`w-9 h-9 rounded-xl text-xs font-bold font-mono transition-all border flex items-center justify-center cursor-pointer ${
+                                        isTheRightAnswer
+                                          ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                                          : isChosen
+                                          ? evaluationResult && !detailed?.isCorrect
+                                            ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
+                                            : 'bg-[#2563eb] border-[#2563eb] text-white shadow-xs'
+                                          : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'
+                                      }`}
+                                      title={`Paragraph ${letter}`}
+                                    >
+                                      {letter}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* MULTIPLE CHOICE MULTI-SELECT (e.g. Choose TWO letters) */}
+                          {q.type === 'multiple_choice_multi' && q.options && (
+                            <div className="space-y-2 mt-3">
+                              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
+                                <span>Choose TWO options (Click to toggle):</span>
+                                {(() => {
+                                  const chosenLetters = (userAnswer || '')
+                                    .split(',')
+                                    .map((s) => s.trim())
+                                    .filter(Boolean);
+                                  return (
+                                    <span className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${
+                                      chosenLetters.length === 2
+                                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                        : 'bg-slate-100 text-slate-600'
+                                    }`}>
+                                      Selected: {chosenLetters.length}/2
+                                    </span>
+                                  );
+                                })()}
+                              </div>
+                              {q.options.map((opt) => {
+                                const letter = opt.substring(0, 1).toUpperCase();
+                                const chosenLetters = (userAnswer || '')
+                                  .split(',')
+                                  .map((s) => s.trim().toUpperCase())
+                                  .filter(Boolean);
+                                const isChosen = chosenLetters.includes(letter);
+
+                                const correctLetters = (q.correctAnswer || '')
+                                  .split(',')
+                                  .map((s) => s.trim().toUpperCase());
+                                const isTheRightAnswer = evaluationResult && correctLetters.includes(letter);
+
+                                return (
+                                  <div
+                                    key={opt}
+                                    onClick={() => {
+                                      if (evaluationResult) return;
+                                      let updated: string[];
+                                      if (isChosen) {
+                                        updated = chosenLetters.filter((l) => l !== letter);
+                                      } else {
+                                        if (chosenLetters.length >= 2) {
+                                          updated = [...chosenLetters.slice(1), letter];
+                                        } else {
+                                          updated = [...chosenLetters, letter];
+                                        }
+                                      }
+                                      handleSelectAnswer(q.id, updated.sort().join(', '));
+                                    }}
+                                    className={`p-3 rounded-xl border text-xs cursor-pointer transition-all flex items-start gap-2.5 ${
+                                      isTheRightAnswer
+                                        ? 'bg-emerald-100/90 border-emerald-400 font-bold text-emerald-950'
+                                        : isChosen
+                                        ? evaluationResult && !detailed?.isCorrect
+                                          ? 'bg-rose-100 border-rose-400 text-rose-950'
+                                          : 'bg-[#2563eb] border-[#2563eb] font-bold text-white shadow-xs'
+                                        : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
+                                    }`}
+                                  >
+                                    <div className={`w-4 h-4 rounded mt-0.5 border flex items-center justify-center flex-shrink-0 text-[10px] font-mono ${
+                                      isChosen
+                                        ? 'bg-white text-[#2563eb] border-white font-bold'
+                                        : 'border-slate-400 bg-white'
+                                    }`}>
+                                      {isChosen && '✓'}
+                                    </div>
                                     <span className="font-mono font-bold">{letter}.</span>
                                     <span>{opt.substring(2).trim()}</span>
                                   </div>

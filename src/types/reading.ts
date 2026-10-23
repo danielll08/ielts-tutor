@@ -2,7 +2,9 @@ export type QuestionType =
   | 'true_false_not_given'
   | 'yes_no_not_given'
   | 'multiple_choice'
+  | 'multiple_choice_multi'
   | 'matching_headings'
+  | 'matching_information'
   | 'matching_features'
   | 'fill_in_blank';
 

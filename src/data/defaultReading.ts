@@ -438,6 +438,328 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     ]
   },
   {
+    id: 'rd-preserving-antarctic-history',
+    title: 'Preserving Antarctic History',
+    subtitle: 'IELTS Real Test 2026 - Q1 - Reading Test 5 Passage 2',
+    topic: 'History & Cold-Climate Heritage Conservation',
+    difficulty: 'Passage 2 (Medium)',
+    recommendedTimeMinutes: 20,
+    wordCount: 920,
+    takesCount: 3420,
+    imageUrl: '/images/reading/preserving-antarctic-history.jpg',
+    isFeatured: true,
+    paragraphs: [
+      {
+        label: 'A',
+        text: 'At Cape Evans, on the barren, frost-shattered shores of Ross Island, stands an unassuming timber building that bore witness to one of the most heroic and tragic odysseys in polar exploration. Erected in January 1911 by Captain Robert Falcon Scott during the British Antarctic Expedition (the Terra Nova Expedition), this prefabricated wooden hut served as the shore base for thirty-three men during the long, pitch-black polar winter. In his personal journals, Scott frequently marvelled at how comfortable and snug the dwelling was, celebrating the sense of sanctuary and scientific camaraderie it afforded against the relentless, hurricane-force blizzards howling across McMurdo Sound.'
+      },
+      {
+        label: 'B',
+        text: 'Today, more than a century later, the New Zealand Antarctic Heritage Trust (NZAHT) has successfully brought to fruition a ten-year conservation initiative dedicated to halting the catastrophic decay of this historic site, along with Scott 1902 Discovery Hut at Hut Point and Sir Ernest Shackleton 1908 Nimrod base at Cape Royds. Inside Scott Cape Evans hut, time appears arrested in ice. Shelves are still crammed with tins of British provisions, woolen socks hang above bunks, and on the scientific workbench of marine biologist Edward Nelson sit fragile glass test tubes, chemical reagents, and iron Bunsen burners. In their haste to depart for the pole or to board rescue vessels before pack ice sealed the sound, the men abandoned thousands of possessions.'
+      },
+      {
+        label: 'C',
+        text: 'According to Nigel Watson, Executive Director of the Trust, the motivation to launch the Ross Sea Heritage Restoration Project arose from an acute sense of emergency: the global community was in imminent danger of losing these priceless historical monuments forever. Decades of severe freeze-thaw cycles, meltwater seepage from surrounding ice shelves, and corrosive chemical salts carried inland by sea winds had caused severe structural rot. Timber foundations were disintegrating, fungal decay was consuming floor joists, and precious archival documents were congealing into solid blocks of contaminated ice.'
+      },
+      {
+        label: 'D',
+        text: 'Preserving heritage structures in the world most inhospitable desert demanded unprecedented ingenuity. Rather than transporting the buildings to laboratories in Christchurch or London, the Trust deployed multinational teams of heritage carpenters, paper conservators, metallurgists, and textile specialists directly into Antarctica for months on end. Living in polar tents amidst sub-zero temperatures and sudden katabatic gales, these specialists meticulously catalogued, dismantled, repaired, and reassembled each component of the historic dwellings with surgical precision.'
+      },
+      {
+        label: 'E',
+        text: 'The conservation methodology developed for the interior artifacts was equally painstaking. More than 18,000 distinct items were carefully thawed, dried, and chemically stabilized. Heavily rusted iron provision tins were treated with corrosion inhibitors to arrest oxidation. Fragile paper diaries, hand-drawn navigational charts, and books were gently washed in specialized deacidification baths to neutralize degrading acids within wood-pulp paper fibers, restoring tensile strength and making the sheets significantly more durable than when originally salvaged.'
+      },
+      {
+        label: 'F',
+        text: 'The monumental Ross Island conservation project captivated the imagination of global news media and the scientific community. Worldwide headlines erupted in 2010 when conservators uncovered several crates of century-old Mackinlays Rare Highland Malt whisky and brandy encased in solid ice beneath Shackleton Cape Royds hut. Carefully excavated and thawed under controlled conditions by researchers in Scotland, the historic liquor yielded valuable insights into early twentieth-century distillation techniques and generated immense public goodwill for polar heritage preservation.'
+      },
+      {
+        label: 'G',
+        text: 'Crucially, the overarching preservation philosophy mandated that the artifacts should not end up behind sterile glass cabinets in distant museums. Once stabilized, cleaned, and inventoried, every tin, boot, scientific flask, and bunk plank was returned to its authentic, historical location inside the Ross Island huts. Visitors who enter the buildings experience the haunting sensation that the early explorers have merely stepped outside for a moment to take meteorological measurements and will return shortly.'
+      },
+      {
+        label: 'H',
+        text: 'Building upon the hard-won expertise acquired at Ross Island, the Antarctic Heritage Trust has recently broadened its scope to encompass other endangered sites across the white continent, including Carsten Borchgrevink 1899 hut at Cape Adare — the very first building ever constructed on the Antarctic mainland. However, conservation at Cape Adare introduces extraordinary ecological complications: the hut is encircled by the largest Adelie penguin rookery in the world, home to more than a quarter-million birds, requiring specialists to adhere to stringent bio-security measures to prevent disturbing the fragile breeding colony.'
+      },
+      {
+        label: 'I',
+        text: 'Owing to the extreme vulnerability of both the historic timbers and the surrounding ecosystem, physical visits to Ross Island are strictly regulated. The sites lie within an Antarctic Specially Protected Area (ASPA), and anyone wishing to set foot inside the huts must secure a formal government permit. To democratize access for people across the globe who will never journey to the polar ice, the Trust partnered with Google Street View to capture comprehensive, 360-degree high-definition digital panoramas of the interiors. Through Google Earth and the Trust online portal, students and enthusiasts anywhere on Earth can now explore Scott and Shackleton bases from the comfort of their computers.'
+      }
+    ],
+    questionGroups: [
+      {
+        type: 'matching_information',
+        instructions: 'The Reading Passage has nine paragraphs, A–I. Which paragraph contains the following information? Choose the correct letter, A–I.',
+        groupTitle: 'Questions 14–19: Matching Information',
+        questions: [
+          {
+            id: 'pah-q14',
+            questionNumber: 14,
+            type: 'matching_information',
+            prompt: 'a reason the early explorers left some objects behind',
+            correctAnswer: 'B',
+            evidenceParagraph: 'Paragraph B',
+            evidenceSentence: 'In their haste to depart for the pole or to board rescue vessels before pack ice sealed the sound, the men abandoned thousands of possessions.',
+            explanation: 'Paragraph B explains that the explorers left thousands of belongings behind due to their haste to depart for the South Pole or board rescue ships before ice closed in (Paragraph B).',
+            linearThinking: {
+              analyzePredict: 'Locate information explaining why early expedition members did not take all their equipment and belongings when leaving.',
+              locateSentence: 'Paragraph B: "In their haste to depart for the pole or to board rescue vessels before pack ice sealed the sound, the men abandoned thousands of possessions."',
+              coreIdeaConnection: 'The reason was urgency/haste to beat encroaching winter sea ice, leading them to abandon objects.',
+              paraphrasePairs: [
+                { passageText: 'abandoned thousands of possessions', questionText: 'left some objects behind' },
+                { passageText: 'in their haste to depart', questionText: 'a reason' }
+              ]
+            }
+          },
+          {
+            id: 'pah-q15',
+            questionNumber: 15,
+            type: 'matching_information',
+            prompt: 'an explanation of how to see the huts without travelling to Antarctica',
+            correctAnswer: 'I',
+            evidenceParagraph: 'Paragraph I',
+            evidenceSentence: 'To democratize access for people across the globe who will never journey to the polar ice, the Trust partnered with Google Street View to capture comprehensive, 360-degree high-definition digital panoramas of the interiors.',
+            explanation: 'Paragraph I describes how the Trust partnered with Google Street View to allow virtual online tours through Google Earth and their website (Paragraph I).',
+            linearThinking: {
+              analyzePredict: 'Find mention of viewing or exploring the huts remotely without visiting the Antarctic continent in person.',
+              locateSentence: 'Paragraph I: "Through Google Earth and the Trust online portal, students and enthusiasts anywhere on Earth can now explore Scott and Shackleton bases from the comfort of their computers."',
+              coreIdeaConnection: 'Virtual 360-degree digital panoramas on Google Street View enable exploration without physical travel.',
+              paraphrasePairs: [
+                { passageText: 'explore from the comfort of their computers', questionText: 'see the huts without travelling to Antarctica' },
+                { passageText: 'partnered with Google Street View', questionText: 'an explanation of how' }
+              ]
+            }
+          },
+          {
+            id: 'pah-q16',
+            questionNumber: 16,
+            type: 'matching_information',
+            prompt: 'reference to the fact that Robert Falcon Scott enjoyed the time he spent living in the hut',
+            correctAnswer: 'A',
+            evidenceParagraph: 'Paragraph A',
+            evidenceSentence: 'In his personal journals, Scott frequently marvelled at how comfortable and snug the dwelling was, celebrating the sense of sanctuary and scientific camaraderie it afforded...',
+            explanation: 'Paragraph A explicitly references Scott writing in his personal journals about how comfortable, snug, and enjoyable the hut was during the winter (Paragraph A).',
+            linearThinking: {
+              analyzePredict: 'Search for personal feelings or journal entries by Robert Falcon Scott regarding life inside the base.',
+              locateSentence: 'Paragraph A: "...Scott frequently marvelled at how comfortable and snug the dwelling was, celebrating the sense of sanctuary and scientific camaraderie..."',
+              coreIdeaConnection: 'Scott found the dwelling snug and celebrated the camaraderie, demonstrating positive enjoyment.',
+              paraphrasePairs: [
+                { passageText: 'marvelled at how comfortable and snug the dwelling was', questionText: 'enjoyed the time he spent living in the hut' }
+              ]
+            }
+          },
+          {
+            id: 'pah-q17',
+            questionNumber: 17,
+            type: 'matching_information',
+            prompt: 'reference to how the Ross Island project has received attention from the media',
+            correctAnswer: 'F',
+            evidenceParagraph: 'Paragraph F',
+            evidenceSentence: 'The monumental Ross Island conservation project captivated the imagination of global news media and the scientific community. Worldwide headlines erupted in 2010 when conservators uncovered several crates of century-old Mackinlays Rare Highland Malt whisky...',
+            explanation: 'Paragraph F highlights how the project captivated global news media and generated worldwide headlines following the discovery of vintage whisky (Paragraph F).',
+            linearThinking: {
+              analyzePredict: 'Identify mentions of journalism, news coverage, press reports, or media interest.',
+              locateSentence: 'Paragraph F: "The monumental Ross Island conservation project captivated the imagination of global news media... Worldwide headlines erupted in 2010..."',
+              coreIdeaConnection: 'Global news media coverage and worldwide headlines directly match "attention from the media".',
+              paraphrasePairs: [
+                { passageText: 'captivated the imagination of global news media... Worldwide headlines', questionText: 'received attention from the media' }
+              ]
+            }
+          },
+          {
+            id: 'pah-q18',
+            questionNumber: 18,
+            type: 'matching_information',
+            prompt: 'the reason the trust decided to begin conservation work at Ross Island',
+            correctAnswer: 'C',
+            evidenceParagraph: 'Paragraph C',
+            evidenceSentence: 'According to Nigel Watson, Executive Director of the Trust, the motivation to launch the Ross Sea Heritage Restoration Project arose from an acute sense of emergency: the global community was in imminent danger of losing these priceless historical monuments forever.',
+            explanation: 'Paragraph C states that the Trust began the project because of the imminent danger of permanently losing the historical buildings to environmental decay (Paragraph C).',
+            linearThinking: {
+              analyzePredict: 'Find why the Trust initiated or launched the conservation initiative.',
+              locateSentence: 'Paragraph C: "...the motivation to launch the Ross Sea Heritage Restoration Project arose from an acute sense of emergency: the global community was in imminent danger of losing these priceless historical monuments forever."',
+              coreIdeaConnection: 'The motivation was the critical danger of losing the huts forever due to moisture, rot, and freeze-thaw cycles.',
+              paraphrasePairs: [
+                { passageText: 'motivation to launch the Ross Sea Heritage Restoration Project', questionText: 'reason the trust decided to begin conservation work' },
+                { passageText: 'in imminent danger of losing these monuments', questionText: 'acute sense of emergency' }
+              ]
+            }
+          },
+          {
+            id: 'pah-q19',
+            questionNumber: 19,
+            type: 'matching_information',
+            prompt: 'a description of the process for preserving paper / artifacts',
+            correctAnswer: 'E',
+            evidenceParagraph: 'Paragraph E',
+            evidenceSentence: 'Fragile paper diaries, hand-drawn navigational charts, and books were gently washed in specialized deacidification baths to neutralize degrading acids within wood-pulp paper fibers, restoring tensile strength...',
+            explanation: 'Paragraph E describes the specific conservation methodology for preserving paper artifacts through specialized washing and deacidification baths (Paragraph E).',
+            linearThinking: {
+              analyzePredict: 'Look for technical conservation steps and chemical processes applied to paper or documents.',
+              locateSentence: 'Paragraph E: "Fragile paper diaries, hand-drawn navigational charts, and books were gently washed in specialized deacidification baths to neutralize degrading acids within wood-pulp paper fibers..."',
+              coreIdeaConnection: 'Detailed description of thawing, washing in deacidification baths, and stabilizing artifacts.',
+              paraphrasePairs: [
+                { passageText: 'washed in specialized deacidification baths to neutralize degrading acids', questionText: 'a description of the process for preserving paper' }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        type: 'multiple_choice_multi',
+        instructions: 'Questions 20–23: Choose TWO letters, A–E for each question set.',
+        groupTitle: 'Questions 20–23: Multiple Choice (Select Two Answers)',
+        questions: [
+          {
+            id: 'pah-q20',
+            questionNumber: 20,
+            type: 'multiple_choice_multi',
+            prompt: 'Questions 20–21: Which TWO research activities were carried out by Scott expedition team at Cape Evans? Choose TWO letters, A–E.',
+            options: [
+              'A. Collecting and studying marine organisms in glass test tubes',
+              'B. Building an astronomical observatory on Mount Erebus',
+              'C. Conducting chemical analyses using Bunsen burners',
+              'D. Manufacturing specialized distillation machinery',
+              'E. Tracking migration routes of Emperor penguins'
+            ],
+            correctAnswer: 'A, C',
+            evidenceParagraph: 'Paragraph B',
+            evidenceSentence: '...on the scientific workbench of marine biologist Edward Nelson sit fragile glass test tubes, chemical reagents, and iron Bunsen burners.',
+            explanation: 'Paragraph B highlights marine biologist Edward Nelson workbench with glass test tubes for marine specimens (Option A) and Bunsen burners for chemical experiments (Option C).',
+            linearThinking: {
+              analyzePredict: 'Examine paragraph B description of scientific equipment left inside the laboratory area.',
+              locateSentence: 'Paragraph B: "...on the scientific workbench of marine biologist Edward Nelson sit fragile glass test tubes, chemical reagents, and iron Bunsen burners."',
+              coreIdeaConnection: 'Marine biology specimen collection (A) and Bunsen burner chemical testing (C) are directly stated.'
+            }
+          },
+          {
+            id: 'pah-q22',
+            questionNumber: 22,
+            type: 'multiple_choice_multi',
+            prompt: 'Questions 22–23: Which TWO statements are TRUE regarding the conservation workers on Ross Island? Choose TWO letters, A–E.',
+            options: [
+              'A. They lived in polar tents in sub-zero temperatures during their mission',
+              'B. They dismantled the huts and transported all timber back to New Zealand',
+              'C. They restored both the structural buildings and the interior artifacts',
+              'D. They replaced all original wooden foundations with reinforced steel beams',
+              'E. They permanently relocated the recovered whisky to a museum in London'
+            ],
+            correctAnswer: 'A, C',
+            evidenceParagraph: 'Paragraph D',
+            evidenceSentence: 'Living in polar tents amidst sub-zero temperatures and sudden katabatic gales, these specialists meticulously catalogued, dismantled, repaired, and reassembled each component...',
+            explanation: 'Paragraph D notes workers lived in polar tents in sub-zero cold (Option A), while Paragraphs B, D, and E detail how they restored both the timber buildings and over 18,000 interior artifacts (Option C).',
+            linearThinking: {
+              analyzePredict: 'Assess workers living conditions and scope of work from paragraphs D and E.',
+              locateSentence: 'Paragraph D: "Living in polar tents amidst sub-zero temperatures..." and Paragraph E: "More than 18,000 distinct items were carefully thawed, dried, and chemically stabilized."',
+              coreIdeaConnection: 'Options A and C are directly substantiated in the text; other options contradict the passage.'
+            }
+          }
+        ]
+      },
+      {
+        type: 'fill_in_blank',
+        instructions: 'Questions 24–26: Complete the summary below. Choose ONE WORD ONLY from the passage for each answer.',
+        groupTitle: 'Questions 24–26: Summary Completion',
+        summaryHeading: 'Conservation at Cape Adare and Visitor Access',
+        summaryTemplate: 'The Antarctic Heritage Trust has extended its conservation scope to Cape Adare, which contains the first building constructed on the Antarctic [BLANK_24]. Conservation efforts there face logistical challenges because the site is located within an immense breeding colony of [BLANK_25]. In addition, because the huts are in a Specially Protected Area, any tourist or scientist who wishes to enter must first obtain an official government [BLANK_26].',
+        questions: [
+          {
+            id: 'pah-q24',
+            questionNumber: 24,
+            type: 'fill_in_blank',
+            prompt: 'Cape Adare contains the first building constructed on the Antarctic ________.',
+            correctAnswer: 'mainland',
+            acceptableAnswers: ['mainland'],
+            evidenceParagraph: 'Paragraph H',
+            evidenceSentence: '...Carsten Borchgrevink 1899 hut at Cape Adare — the very first building ever constructed on the Antarctic mainland.',
+            explanation: 'Paragraph H notes Borchgrevink 1899 hut was the very first building constructed on the Antarctic mainland (mainland).',
+            linearThinking: {
+              analyzePredict: 'Grammar requires a noun after "Antarctic". Target: geographic landmass term.',
+              locateSentence: 'Paragraph H: "...the very first building ever constructed on the Antarctic mainland."',
+              coreIdeaConnection: '"mainland" completes the sentence accurately with one word from the text.'
+            }
+          },
+          {
+            id: 'pah-q25',
+            questionNumber: 25,
+            type: 'fill_in_blank',
+            prompt: 'The site at Cape Adare is located within an immense breeding colony of ________.',
+            correctAnswer: 'penguins',
+            acceptableAnswers: ['penguins', 'penguin'],
+            evidenceParagraph: 'Paragraph H',
+            evidenceSentence: '...the hut is encircled by the largest Adelie penguin rookery in the world, home to more than a quarter-million birds...',
+            explanation: 'Paragraph H explains the site is surrounded by a massive Adelie penguin rookery (penguins).',
+            linearThinking: {
+              analyzePredict: 'Grammar requires a plural noun of animal species forming the colony.',
+              locateSentence: 'Paragraph H: "...the hut is encircled by the largest Adelie penguin rookery in the world..."',
+              coreIdeaConnection: 'Rookery means a breeding colony of penguins (penguins).'
+            }
+          },
+          {
+            id: 'pah-q26',
+            questionNumber: 26,
+            type: 'fill_in_blank',
+            prompt: 'Anyone wishing to enter the huts must first obtain an official government ________.',
+            correctAnswer: 'permit',
+            acceptableAnswers: ['permit'],
+            evidenceParagraph: 'Paragraph I',
+            evidenceSentence: '...and anyone wishing to set foot inside the huts must secure a formal government permit.',
+            explanation: 'Paragraph I confirms that visitors must secure a formal government permit (permit).',
+            linearThinking: {
+              analyzePredict: 'Grammar requires a singular noun for legal authorization or document.',
+              locateSentence: 'Paragraph I: "...anyone wishing to set foot inside the huts must secure a formal government permit."',
+              coreIdeaConnection: '"permit" is the exact word used.'
+            }
+          }
+        ]
+      }
+    ],
+    vocabularyList: [
+      {
+        term: 'sanctuary',
+        partOfSpeech: 'noun',
+        phonetic: '/ˈsæŋktʃuəri/',
+        definition: 'A place of refuge, safety, or shelter from harsh or dangerous external conditions.',
+        contextSentence: 'The timber hut provided a vital sanctuary against the howling polar blizzards.'
+      },
+      {
+        term: 'camaraderie',
+        partOfSpeech: 'noun',
+        phonetic: '/ˌkæməˈrɑːdəri/',
+        definition: 'Mutual trust and friendship among people who spend a lot of time together.',
+        contextSentence: 'Scott praised the warm camaraderie shared among his crew during the dark winter.'
+      },
+      {
+        term: 'catastrophic',
+        partOfSpeech: 'adjective',
+        phonetic: '/ˌkætəˈstrɒfɪk/',
+        definition: 'Involving or causing sudden, extensive destruction or disastrous damage.',
+        contextSentence: 'The ten-year project successfully prevented the catastrophic loss of the historic base.'
+      },
+      {
+        term: 'deacidification',
+        partOfSpeech: 'noun',
+        phonetic: '/diːˌæsɪdɪfɪˈkeɪʃən/',
+        definition: 'A chemical conservation treatment that neutralizes harmful acids within paper fibers.',
+        contextSentence: 'Deacidification restored strength to the fragile handwritten expedition journals.'
+      },
+      {
+        term: 'katabatic',
+        partOfSpeech: 'adjective',
+        phonetic: '/ˌkætəˈbætɪk/',
+        definition: 'Relating to dense, gravity-driven cold winds that blow downward from high ice plateaus.',
+        contextSentence: 'Restoration crews lived in tents while battling fierce katabatic gales.'
+      },
+      {
+        term: 'rookery',
+        partOfSpeech: 'noun',
+        phonetic: '/ˈrʊkəri/',
+        definition: 'A breeding ground or dense nesting colony of seabirds, notably penguins.',
+        contextSentence: 'The Cape Adare hut is nestled within the world largest Adelie penguin rookery.'
+      }
+    ]
+  },
+  {
     id: 'rd-decision-making',
     title: 'Heuristics and the Dual-Process Theory of Cognition',
     topic: 'Behavioral Economics & Cognitive Psychology',
