@@ -114,3 +114,25 @@ export interface ReadingSubmissionHistoryItem {
   bandScore: number;
   evaluationResult: ReadingEvaluationResult;
 }
+
+export interface SavedVocabWord {
+  id: string;
+  term: string;
+  partOfSpeech?: string;
+  phonetic?: string;
+  definition?: string;
+  contextSentence?: string;
+  passageTitle?: string;
+  passageId?: string;
+  savedAt: string;
+}
+
+export interface QuestionTypeDiagnostic {
+  type: QuestionType;
+  typeName: string;
+  total: number;
+  correct: number;
+  percentage: number;
+  questionNumbers: number[];
+}
+

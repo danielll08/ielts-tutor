@@ -7,7 +7,10 @@ import {
   ReadingEvaluationResult,
   QuestionGroup,
   ReadingVocabItem,
-  ReadingSubmissionHistoryItem
+  ReadingSubmissionHistoryItem,
+  SavedVocabWord,
+  QuestionTypeDiagnostic,
+  QuestionType
 } from '@/types/reading';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
 import { playPronunciation } from '@/lib/speech';
@@ -30,6 +33,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronDown,
+  ChevronUp,
   FileText,
   Type,
   Columns,
@@ -53,7 +57,14 @@ import {
   Save,
   Award,
   Coffee,
-  Bold
+  Bold,
+  Star,
+  BarChart3,
+  CheckCheck,
+  RefreshCw,
+  Copy,
+  Zap,
+  Tag
 } from 'lucide-react';
 
 interface ReadingModuleProps {
@@ -170,9 +181,42 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   // 14. Post-Exam Review Filter (All vs Incorrect vs Correct vs Flagged)
   const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'correct' | 'flagged'>('all');
+  const [reviewTypeFilter, setReviewTypeFilter] = useState<string>('all');
 
   // 15. Audio Pronunciation Playing state
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
+
+  // 16. DOL Instant Feedback Mode (for self-paced untimed practice)
+  const [instantCheckEnabled, setInstantCheckEnabled] = useState(true);
+  const [checkedQuestions, setCheckedQuestions] = useState<Record<string, boolean>>({});
+
+  // 17. DOL LinearThinking Connection Highlight (#ECF2BF)
+  const [activeConnection, setActiveConnection] = useState<{
+    questionNumber: number;
+    evidenceParagraph: string;
+    evidenceSentence?: string;
+  } | null>(null);
+
+  // 18. Passage Search Stepper State (Active match index)
+  const [activeSearchMatchIndex, setActiveSearchMatchIndex] = useState(0);
+
+  // 19. DOL Vocabulary Notebook (LocalStorage persistence)
+  const [savedVocabList, setSavedVocabList] = useState<SavedVocabWord[]>([]);
+  const [vocabTab, setVocabTab] = useState<'passage' | 'notebook'>('passage');
+  const [notebookSearch, setNotebookSearch] = useState('');
+  const [copiedNotebookToast, setCopiedNotebookToast] = useState(false);
+
+  // Load saved vocabulary on initial mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('ielts_saved_vocabulary');
+      if (stored) {
+        setSavedVocabList(JSON.parse(stored));
+      }
+    } catch (e) {
+      console.error('Failed to load saved vocabulary from localStorage:', e);
+    }
+  }, []);
 
   // Timer & Timing Mode
   const [isTimed, setIsTimed] = useState(true);
@@ -230,6 +274,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       setIsTimerRunning(true);
       setUserAnswers({});
       setFlaggedQuestions({});
+      setCheckedQuestions({});
+      setActiveConnection(null);
+      setActiveSearchMatchIndex(0);
+      setReviewTypeFilter('all');
       setEvaluationResult(null);
       setHighlightedPara(null);
       setUserHighlights([]);
@@ -361,6 +409,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setIsTimed(timed);
     setUserAnswers({});
     setFlaggedQuestions({});
+    setCheckedQuestions({});
+    setActiveConnection(null);
+    setActiveSearchMatchIndex(0);
+    setReviewTypeFilter('all');
     setEvaluationResult(null);
     setHighlightedPara(null);
     setUserHighlights([]);
@@ -387,6 +439,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const handleRetakeExam = () => {
     setUserAnswers({});
     setFlaggedQuestions({});
+    setCheckedQuestions({});
+    setActiveConnection(null);
+    setActiveSearchMatchIndex(0);
+    setReviewTypeFilter('all');
     setEvaluationResult(null);
     setHighlightedPara(null);
     setReviewFilter('all');
@@ -495,6 +551,134 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setActiveQuestionId(questionId);
   };
 
+  // Reusable answer correctness evaluator (DOL & Cambridge IELTS standard)
+  const checkIsQuestionCorrect = (q: ReadingQuestion, rawAnswer?: string): boolean => {
+    const cleanUserAnswer = (rawAnswer || '').trim();
+    if (!cleanUserAnswer) return false;
+
+    if (q.type === 'multiple_choice_multi') {
+      const userLetters = cleanUserAnswer
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean)
+        .sort()
+        .join(', ');
+      const correctLetters = q.correctAnswer
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean)
+        .sort()
+        .join(', ');
+      return Boolean(userLetters) && userLetters === correctLetters;
+    }
+    if (q.acceptableAnswers && q.acceptableAnswers.length > 0) {
+      return q.acceptableAnswers.some(
+        (ans) => ans.trim().toLowerCase() === cleanUserAnswer.toLowerCase()
+      );
+    }
+    return cleanUserAnswer.toUpperCase() === q.correctAnswer.trim().toUpperCase();
+  };
+
+  // DOL Instant Check Handlers
+  const handleCheckInstantAnswer = (questionId: string) => {
+    setCheckedQuestions((prev) => ({
+      ...prev,
+      [questionId]: true,
+    }));
+  };
+
+  const handleResetQuestion = (questionId: string) => {
+    setCheckedQuestions((prev) => {
+      const copy = { ...prev };
+      delete copy[questionId];
+      return copy;
+    });
+  };
+
+  // DOL Vocabulary Notebook Handlers (LocalStorage)
+  const handleToggleSaveVocab = (item: {
+    term: string;
+    partOfSpeech?: string;
+    phonetic?: string;
+    definition?: string;
+    contextSentence?: string;
+  }) => {
+    const cleanTerm = item.term.trim();
+    if (!cleanTerm) return;
+
+    setSavedVocabList((prev) => {
+      const existingIndex = prev.findIndex(
+        (w) => w.term.toLowerCase() === cleanTerm.toLowerCase()
+      );
+      let updated: SavedVocabWord[];
+      if (existingIndex >= 0) {
+        // Toggle remove if already in notebook
+        updated = prev.filter((_, idx) => idx !== existingIndex);
+      } else {
+        const newItem: SavedVocabWord = {
+          id: `vocab-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+          term: cleanTerm,
+          partOfSpeech: item.partOfSpeech || 'term',
+          phonetic: item.phonetic || '',
+          definition: item.definition || `Academic vocabulary term from "${selectedPassage.title}"`,
+          contextSentence: item.contextSentence || `"${cleanTerm}" used in context.`,
+          passageTitle: selectedPassage.title,
+          passageId: selectedPassage.id,
+          savedAt: new Date().toISOString(),
+        };
+        updated = [newItem, ...prev];
+      }
+      try {
+        localStorage.setItem('ielts_saved_vocabulary', JSON.stringify(updated));
+      } catch (e) {
+        console.error('Failed to save vocabulary to localStorage:', e);
+      }
+      return updated;
+    });
+  };
+
+  const handleRemoveSavedVocab = (id: string) => {
+    setSavedVocabList((prev) => {
+      const updated = prev.filter((w) => w.id !== id);
+      try {
+        localStorage.setItem('ielts_saved_vocabulary', JSON.stringify(updated));
+      } catch (e) {
+        console.error('Failed to remove vocabulary from localStorage:', e);
+      }
+      return updated;
+    });
+  };
+
+  const handleCopyNotebook = () => {
+    if (savedVocabList.length === 0) return;
+    const text = savedVocabList
+      .map(
+        (w, i) =>
+          `${i + 1}. ${w.term} [${w.phonetic || ''}] (${w.partOfSpeech || ''})\n` +
+          `   Definition: ${w.definition || ''}\n` +
+          (w.contextSentence ? `   Context: "${w.contextSentence}"\n` : '') +
+          (w.passageTitle ? `   Source: ${w.passageTitle}\n` : '')
+      )
+      .join('\n');
+    navigator.clipboard.writeText(text);
+    setCopiedNotebookToast(true);
+    setTimeout(() => setCopiedNotebookToast(false), 2200);
+  };
+
+  const handleClearAllNotebook = () => {
+    if (savedVocabList.length === 0) return;
+    const confirmClear = window.confirm(
+      'Are you sure you want to clear all words from your personal Vocabulary Notebook? This cannot be undone.'
+    );
+    if (!confirmClear) return;
+    setSavedVocabList([]);
+    try {
+      localStorage.removeItem('ielts_saved_vocabulary');
+    } catch (e) {
+      console.error('Failed to clear vocabulary from localStorage:', e);
+    }
+  };
+
   const calculateBand = (correct: number, total: number): number => {
     const ratio = correct / total;
     if (ratio >= 0.95) return 9.0;
@@ -521,19 +705,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       group.questions.forEach((q) => {
         const rawUserAnswer = userAnswers[q.id] || '';
         const cleanUserAnswer = rawUserAnswer.trim();
-
-        let isCorrect = false;
-        if (q.type === 'multiple_choice_multi') {
-          const userLetters = cleanUserAnswer.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).sort().join(', ');
-          const correctLetters = q.correctAnswer.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).sort().join(', ');
-          isCorrect = Boolean(userLetters) && userLetters === correctLetters;
-        } else if (q.acceptableAnswers && q.acceptableAnswers.length > 0) {
-          isCorrect = q.acceptableAnswers.some(
-            (ans) => ans.trim().toLowerCase() === cleanUserAnswer.toLowerCase()
-          );
-        } else {
-          isCorrect = cleanUserAnswer.toUpperCase() === q.correctAnswer.trim().toUpperCase();
-        }
+        const isCorrect = checkIsQuestionCorrect(q, rawUserAnswer);
 
         if (isCorrect) correctCount++;
 
@@ -665,102 +837,220 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     return result;
   }, [catalogFilter, catalogTopic, catalogSearch, catalogSort]);
 
-  // Passage search match count
-  const passageSearchMatches = useMemo(() => {
-    if (!passageSearchQuery.trim()) return 0;
+  // Passage search match count and indexed match list (with Stepper navigation)
+  const searchMatches = useMemo(() => {
+    if (!passageSearchQuery.trim()) return [];
     const query = passageSearchQuery.trim().toLowerCase();
-    let count = 0;
+    const list: { id: string; paraLabel: string; matchIndex: number }[] = [];
+    let counter = 0;
     selectedPassage.paragraphs.forEach((p) => {
-      const matches = p.text.toLowerCase().split(query).length - 1;
-      count += matches;
-    });
-    return count;
-  }, [passageSearchQuery, selectedPassage]);
-
-  // Render paragraph with candidate multi-color highlights, bold keywords, and search query highlights
-  const renderParagraphContent = (text: string) => {
-    const hasSearch = Boolean(passageSearchQuery.trim());
-    const hasHighlights = userHighlights.length > 0;
-
-    if (!hasSearch && !hasHighlights) {
-      return <span>{text}</span>;
-    }
-
-    const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const tokens: string[] = [];
-    if (hasSearch) tokens.push(escapeRegExp(passageSearchQuery.trim()));
-    userHighlights.forEach((h) => {
-      if (h.text && h.text.trim()) {
-        tokens.push(escapeRegExp(h.text.trim()));
+      const parts = p.text.toLowerCase().split(query);
+      for (let i = 0; i < parts.length - 1; i++) {
+        list.push({
+          id: `search-match-${counter}`,
+          paraLabel: p.label,
+          matchIndex: counter,
+        });
+        counter++;
       }
     });
+    return list;
+  }, [passageSearchQuery, selectedPassage]);
 
-    if (tokens.length === 0) {
-      return <span>{text}</span>;
-    }
+  const paraStartMatchIndices = useMemo(() => {
+    if (!passageSearchQuery.trim()) return {};
+    const query = passageSearchQuery.trim().toLowerCase();
+    const map: Record<string, number> = {};
+    let runningCount = 0;
+    selectedPassage.paragraphs.forEach((p) => {
+      map[p.label] = runningCount;
+      const count = p.text.toLowerCase().split(query).length - 1;
+      runningCount += count;
+    });
+    return map;
+  }, [passageSearchQuery, selectedPassage]);
 
-    // Sort longest to shortest (deduplicated)
-    const sorted = Array.from(new Set(tokens)).sort((a, b) => b.length - a.length);
-    const pattern = new RegExp(`(${sorted.join('|')})`, 'gi');
-    const parts = text.split(pattern);
-
-    return (
-      <>
-        {parts.map((part, index) => {
-          // Check if search query match
-          if (hasSearch && part.toLowerCase() === passageSearchQuery.trim().toLowerCase()) {
-            return (
-              <mark
-                key={`search-${index}`}
-                className="bg-sky-200 text-sky-950 font-semibold px-1 py-0.5 rounded shadow-xs"
-              >
-                {part}
-              </mark>
-            );
-          }
-
-          // Check if user highlight or bold match
-          const highlightMatch = userHighlights.find(
-            (h) => h.text.toLowerCase() === part.toLowerCase()
-          );
-          if (highlightMatch) {
-            const isBold = Boolean(highlightMatch.isBold);
-            const hasColor = highlightMatch.color && highlightMatch.color !== 'none';
-            const colorConfig = hasColor ? (HIGHLIGHT_CLASSES[highlightMatch.color as HighlightColor] || HIGHLIGHT_CLASSES.yellow) : null;
-
-            let markClasses = '';
-            if (colorConfig && isBold) {
-              markClasses = `${colorConfig.bg} ${colorConfig.hover} font-black text-slate-950 px-1 py-0.5 rounded shadow-xs ring-1 ring-black/10`;
-            } else if (colorConfig) {
-              markClasses = `${colorConfig.bg} ${colorConfig.hover} px-1 py-0.5 rounded shadow-xs`;
-            } else if (isBold) {
-              markClasses = 'font-black text-slate-950 bg-amber-100/75 border-b-2 border-amber-500/80 px-1 py-0.5 rounded-xs shadow-2xs hover:bg-amber-200/90 transition-colors';
-            }
-
-            return (
-              <mark
-                key={`hl-${index}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleRemoveHighlight(part);
-                }}
-                className={`${markClasses} cursor-pointer transition-colors inline`}
-                title={`${isBold ? 'Bold Keyword' : 'Highlighted Text'} • Click to remove`}
-              >
-                {part}
-              </mark>
-            );
-          }
-          return <span key={index}>{part}</span>;
-        })}
-      </>
-    );
+  const handleNextSearchMatch = () => {
+    if (searchMatches.length === 0) return;
+    const nextIdx = (activeSearchMatchIndex + 1) % searchMatches.length;
+    setActiveSearchMatchIndex(nextIdx);
+    setTimeout(() => {
+      const target = document.getElementById(`search-match-${nextIdx}`);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
   };
 
-  // Helper to jump to passage location and flash
-  const handleLocateInPassage = (evidenceParagraph?: string) => {
+  const handlePrevSearchMatch = () => {
+    if (searchMatches.length === 0) return;
+    const prevIdx = (activeSearchMatchIndex - 1 + searchMatches.length) % searchMatches.length;
+    setActiveSearchMatchIndex(prevIdx);
+    setTimeout(() => {
+      const target = document.getElementById(`search-match-${prevIdx}`);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
+  };
+
+  // Render paragraph with candidate multi-color highlights, bold keywords, DOL connection highlights, and search stepper
+  const renderParagraphContent = (text: string, paraLabel: string) => {
+    const isConnectionPara = Boolean(
+      activeConnection &&
+        (activeConnection.evidenceParagraph.toLowerCase().includes(paraLabel.toLowerCase()) ||
+          paraLabel.toLowerCase() ===
+            activeConnection.evidenceParagraph.replace(/Paragraph\s*/i, '').trim().toLowerCase())
+    );
+
+    const cleanSentence = activeConnection?.evidenceSentence
+      ? activeConnection.evidenceSentence.replace(/^["“]|["”]$/g, '').trim()
+      : '';
+    const hasConnectionSentence = Boolean(
+      isConnectionPara &&
+        cleanSentence &&
+        cleanSentence.length >= 6 &&
+        text.toLowerCase().includes(cleanSentence.toLowerCase())
+    );
+
+    const startMatchIdx = paraStartMatchIndices[paraLabel] || 0;
+    let localMatchOffset = 0;
+
+    const renderSubText = (segment: string) => {
+      const hasSearch = Boolean(passageSearchQuery.trim());
+      const hasHighlights = userHighlights.length > 0;
+
+      if (!hasSearch && !hasHighlights) {
+        return <span>{segment}</span>;
+      }
+
+      const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const tokens: string[] = [];
+      if (hasSearch) tokens.push(escapeRegExp(passageSearchQuery.trim()));
+      userHighlights.forEach((h) => {
+        if (h.text && h.text.trim()) {
+          tokens.push(escapeRegExp(h.text.trim()));
+        }
+      });
+
+      if (tokens.length === 0) {
+        return <span>{segment}</span>;
+      }
+
+      const sorted = Array.from(new Set(tokens)).sort((a, b) => b.length - a.length);
+      const pattern = new RegExp(`(${sorted.join('|')})`, 'gi');
+      const parts = segment.split(pattern);
+
+      return (
+        <>
+          {parts.map((part, pIdx) => {
+            // Search Match
+            if (hasSearch && part.toLowerCase() === passageSearchQuery.trim().toLowerCase()) {
+              const currentMatchGlobalIdx = startMatchIdx + localMatchOffset;
+              localMatchOffset++;
+              const isCurrent = currentMatchGlobalIdx === activeSearchMatchIndex;
+
+              return (
+                <mark
+                  key={`search-${pIdx}-${currentMatchGlobalIdx}`}
+                  id={`search-match-${currentMatchGlobalIdx}`}
+                  className={`${
+                    isCurrent
+                      ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-500 font-bold scale-105 inline-block shadow-md'
+                      : 'bg-sky-200 text-sky-950 font-semibold'
+                  } px-1.5 py-0.5 rounded transition-all duration-150`}
+                >
+                  {part}
+                </mark>
+              );
+            }
+
+            // User Highlight / Bold Match
+            const hlMatch = userHighlights.find(
+              (h) => h.text.toLowerCase() === part.toLowerCase()
+            );
+            if (hlMatch) {
+              const isBold = Boolean(hlMatch.isBold);
+              const hasColor = hlMatch.color && hlMatch.color !== 'none';
+              const colorConfig = hasColor
+                ? HIGHLIGHT_CLASSES[hlMatch.color as HighlightColor] || HIGHLIGHT_CLASSES.yellow
+                : null;
+
+              let markClasses = '';
+              if (colorConfig && isBold) {
+                markClasses = `${colorConfig.bg} ${colorConfig.hover} font-black text-slate-950 px-1 py-0.5 rounded shadow-xs ring-1 ring-black/10`;
+              } else if (colorConfig) {
+                markClasses = `${colorConfig.bg} ${colorConfig.hover} px-1 py-0.5 rounded shadow-xs`;
+              } else if (isBold) {
+                markClasses =
+                  'font-black text-slate-950 bg-amber-100/75 border-b-2 border-amber-500/80 px-1 py-0.5 rounded-xs shadow-2xs hover:bg-amber-200/90 transition-colors';
+              }
+
+              return (
+                <mark
+                  key={`hl-${pIdx}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveHighlight(part);
+                  }}
+                  className={`${markClasses} cursor-pointer transition-colors inline`}
+                  title={`${isBold ? 'Bold Keyword' : 'Highlighted Text'} • Click to remove`}
+                >
+                  {part}
+                </mark>
+              );
+            }
+
+            return <span key={`text-${pIdx}`}>{part}</span>;
+          })}
+        </>
+      );
+    };
+
+    if (hasConnectionSentence) {
+      const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(`(${escapeRegExp(cleanSentence)})`, 'i');
+      const sentenceParts = text.split(pattern);
+
+      return (
+        <>
+          {sentenceParts.map((chunk, cIdx) => {
+            if (chunk.toLowerCase() === cleanSentence.toLowerCase()) {
+              return (
+                <mark
+                  key={`conn-${cIdx}`}
+                  id="dol-active-connection"
+                  className="bg-[#ECF2BF] text-[#1a2e05] px-1.5 py-0.5 rounded-md border border-[#a3c22b] shadow-xs font-medium inline transition-all duration-300 ring-2 ring-[#a3c22b]/40"
+                  title={`Linear Thinking Evidence Connection for Question ${activeConnection?.questionNumber}`}
+                >
+                  <span className="inline-flex items-center gap-1 mr-1.5 text-[10px] uppercase font-mono font-bold bg-[#65a30d] text-white px-1.5 py-0.2 rounded-xs align-middle">
+                    <Sparkles className="w-2.5 h-2.5" />
+                    <span>Q{activeConnection?.questionNumber} Evidence</span>
+                  </span>
+                  {renderSubText(chunk)}
+                </mark>
+              );
+            }
+            return <React.Fragment key={`chunk-${cIdx}`}>{renderSubText(chunk)}</React.Fragment>;
+          })}
+        </>
+      );
+    }
+
+    return renderSubText(text);
+  };
+
+  // Helper to jump to passage location and activate DOL Connection Highlighting
+  const handleLocateInPassage = (
+    evidenceParagraph?: string,
+    evidenceSentence?: string,
+    questionNumber?: number
+  ) => {
     if (!evidenceParagraph) return;
     setHighlightedPara(evidenceParagraph);
+    if (questionNumber !== undefined) {
+      setActiveConnection({
+        questionNumber,
+        evidenceParagraph,
+        evidenceSentence,
+      });
+    }
     const label = evidenceParagraph.replace(/Paragraph\s*/i, '').trim();
     const el = document.getElementById(`para-${label}`);
     if (el) {
@@ -769,6 +1059,57 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       setTimeout(() => el.classList.remove('animate-pulse'), 1500);
     }
   };
+
+  // Diagnostic breakdown by Question Type (DOL IELTS standard)
+  const typeDiagnostics = useMemo<QuestionTypeDiagnostic[]>(() => {
+    if (!evaluationResult) return [];
+
+    const typeConfig: Record<QuestionType, { name: string }> = {
+      matching_information: { name: 'Matching Information' },
+      multiple_choice: { name: 'Multiple Choice' },
+      multiple_choice_multi: { name: 'Multiple Choice (Multi-Select)' },
+      fill_in_blank: { name: 'Summary Completion' },
+      true_false_not_given: { name: 'True / False / Not Given' },
+      yes_no_not_given: { name: 'Yes / No / Not Given' },
+      matching_headings: { name: 'Matching Headings' },
+      matching_features: { name: 'Matching Features' },
+    };
+
+    const map = new Map<QuestionType, { total: number; correct: number; qNums: number[] }>();
+
+    selectedPassage.questionGroups.forEach((group) => {
+      group.questions.forEach((q) => {
+        const t = q.type || group.type;
+        if (!map.has(t)) {
+          map.set(t, { total: 0, correct: 0, qNums: [] });
+        }
+        const record = map.get(t)!;
+        record.total += 1;
+        record.qNums.push(q.questionNumber);
+
+        const evalAnswer = evaluationResult.detailedAnswers.find(
+          (d) => d.questionNumber === q.questionNumber
+        );
+        if (evalAnswer?.isCorrect) {
+          record.correct += 1;
+        }
+      });
+    });
+
+    const result: QuestionTypeDiagnostic[] = [];
+    map.forEach((value, key) => {
+      result.push({
+        type: key,
+        typeName: typeConfig[key]?.name || key.replace(/_/g, ' ').toUpperCase(),
+        total: value.total,
+        correct: value.correct,
+        percentage: Math.round((value.correct / value.total) * 100),
+        questionNumbers: value.qNums,
+      });
+    });
+
+    return result;
+  }, [evaluationResult, selectedPassage]);
 
   // Typography scale classes
   const fontClass = useMemo(() => {
@@ -1187,6 +1528,42 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </button>
           )}
 
+          {/* Bookmark Word to Personal Vocabulary Notebook */}
+          {(() => {
+            const isSaved = savedVocabList.some(
+              (w) => w.term.toLowerCase() === floatingAction.text.toLowerCase()
+            );
+            return (
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const match = selectedPassage.vocabularyList?.find(
+                    (v) => v.term.toLowerCase() === floatingAction.text.toLowerCase()
+                  );
+                  handleToggleSaveVocab({
+                    term: floatingAction.text,
+                    partOfSpeech: match?.partOfSpeech || 'term',
+                    phonetic: match?.phonetic || '',
+                    definition: match?.definition || `Saved key term from "${selectedPassage.title}"`,
+                    contextSentence: match?.contextSentence || `"${floatingAction.text}" in reading passage.`,
+                  });
+                  setFloatingAction(null);
+                }}
+                className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+                  isSaved
+                    ? 'bg-amber-400 text-slate-950 font-black shadow-xs ring-1 ring-amber-300'
+                    : 'text-amber-200 hover:text-white hover:bg-slate-800'
+                }`}
+                title={isSaved ? 'Word is saved in your Notebook (Click to remove)' : 'Save word to your personal Vocabulary Notebook'}
+              >
+                <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-slate-950' : 'fill-none'}`} />
+                <span>{isSaved ? 'Saved' : 'Save Word'}</span>
+              </button>
+            );
+          })()}
+
           {userHighlights.some((h) => h.text.toLowerCase() === floatingAction.text.toLowerCase()) && (
             <button
               type="button"
@@ -1343,25 +1720,23 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </button>
           </div>
 
-          {/* Vocabulary Drawer Toggle (DOL Vocab Feature) */}
-          {selectedPassage.vocabularyList && (
-            <button
-              type="button"
-              onClick={() => setIsVocabDrawerOpen(!isVocabDrawerOpen)}
-              className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs ${
-                isVocabDrawerOpen
-                  ? 'bg-amber-400 text-slate-900 border-amber-300 font-bold'
-                  : 'bg-white/10 hover:bg-white/20 text-amber-200 border-white/20'
-              }`}
-              title="Open Passage Academic Vocabulary list"
-            >
-              <Bookmark className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Vocab</span>
-              <span className="px-1 py-0.2 bg-black/20 rounded text-[10px] font-mono">
-                {selectedPassage.vocabularyList.length}
-              </span>
-            </button>
-          )}
+          {/* Vocabulary Drawer Toggle (DOL Vocab & Saved Notebook Feature) */}
+          <button
+            type="button"
+            onClick={() => setIsVocabDrawerOpen(!isVocabDrawerOpen)}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs ${
+              isVocabDrawerOpen
+                ? 'bg-amber-400 text-slate-900 border-amber-300 font-bold'
+                : 'bg-white/10 hover:bg-white/20 text-amber-200 border-white/20'
+            }`}
+            title="Open Academic Vocabulary & Saved Notebook"
+          >
+            <Bookmark className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Vocab</span>
+            <span className="px-1.5 py-0.2 bg-black/20 rounded text-[10px] font-mono">
+              {(selectedPassage.vocabularyList?.length || 0) + (savedVocabList.length > 0 ? ` · ${savedVocabList.length}★` : '')}
+            </span>
+          </button>
 
           {/* Lexicon Action */}
           {onOpenDictionary && (
@@ -1497,31 +1872,81 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </div>
           </div>
 
-          {/* Collapsible Search Input Box */}
+          {/* DOL Connection Highlight Indicator Banner */}
+          {activeConnection && (
+            <div className="bg-[#ECF2BF] border-b border-[#a3c22b] px-5 sm:px-8 py-2 flex items-center justify-between text-xs text-[#1a2e05] animate-in fade-in duration-150 flex-shrink-0 shadow-2xs">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#65a30d] animate-ping flex-shrink-0" />
+                <span className="font-semibold">
+                  <strong>Linear Thinking Connection:</strong> Question {activeConnection.questionNumber} evidence located in <strong>{activeConnection.evidenceParagraph}</strong>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveConnection(null);
+                  setHighlightedPara(null);
+                }}
+                className="text-xs font-bold text-[#365314] hover:text-[#1a2e05] bg-white/70 hover:bg-white px-2.5 py-0.5 rounded-lg border border-[#a3c22b] transition-all cursor-pointer shadow-2xs"
+              >
+                Clear
+              </button>
+            </div>
+          )}
+
+          {/* Collapsible Search Input Box with Match Stepper */}
           {isPassageSearchOpen && (
-            <div className="bg-[#edf2fd] border-b border-sky-200 px-6 py-2.5 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-150 flex-shrink-0">
+            <div className="bg-[#edf2fd] border-b border-sky-200 px-5 sm:px-8 py-2.5 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-150 flex-shrink-0">
               <div className="flex items-center gap-2 flex-1">
                 <Search className="w-4 h-4 text-[#2b52d4]" />
                 <input
                   type="text"
                   autoFocus
                   value={passageSearchQuery}
-                  onChange={(e) => setPassageSearchQuery(e.target.value)}
-                  placeholder="Type words to highlight in passage (e.g. food, elevator, memory)..."
+                  onChange={(e) => {
+                    setPassageSearchQuery(e.target.value);
+                    setActiveSearchMatchIndex(0);
+                  }}
+                  placeholder="Type words to search in passage (e.g. artifacts, blizzard, ice)..."
                   className="flex-1 bg-white border border-sky-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#2b52d4] font-sans"
                 />
               </div>
               <div className="flex items-center gap-2 font-mono tabular-nums text-slate-600">
                 {passageSearchQuery.trim() && (
-                  <span className="px-2 py-0.5 bg-white rounded border border-sky-200 text-[11px] font-bold text-[#2b52d4]">
-                    {passageSearchMatches} match{passageSearchMatches === 1 ? '' : 'es'}
-                  </span>
+                  <div className="flex items-center gap-1.5 bg-white rounded-lg border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-[#2b52d4] shadow-2xs">
+                    <span>
+                      {searchMatches.length > 0
+                        ? `${activeSearchMatchIndex + 1} of ${searchMatches.length}`
+                        : '0 matches'}
+                    </span>
+                    <div className="flex items-center ml-1 border-l border-slate-200 pl-1 gap-0.5">
+                      <button
+                        type="button"
+                        disabled={searchMatches.length === 0}
+                        onClick={handlePrevSearchMatch}
+                        className="p-0.5 hover:bg-slate-100 rounded text-slate-600 disabled:opacity-30 cursor-pointer"
+                        title="Previous match (▲)"
+                      >
+                        <ChevronUp className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={searchMatches.length === 0}
+                        onClick={handleNextSearchMatch}
+                        className="p-0.5 hover:bg-slate-100 rounded text-slate-600 disabled:opacity-30 cursor-pointer"
+                        title="Next match (▼)"
+                      >
+                        <ChevronDown className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
                 )}
                 <button
                   type="button"
                   onClick={() => {
                     setIsPassageSearchOpen(false);
                     setPassageSearchQuery('');
+                    setActiveSearchMatchIndex(0);
                   }}
                   className="p-1 hover:bg-sky-200/60 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
@@ -1572,7 +1997,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                     <div className="flex-1 space-y-2">
                       <p className="text-[#1e293b] leading-relaxed">
-                        {renderParagraphContent(para.text)}
+                        {renderParagraphContent(para.text, para.label)}
                       </p>
 
                       {/* Note Editor Drawer for this paragraph */}
@@ -1642,16 +2067,40 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               )}
             </div>
 
-            <span className="text-xs font-mono font-bold text-[#2b52d4] bg-[#edf2fd] px-2.5 py-1 rounded-full border border-[#2b52d4]/20">
-              {answeredCount} / {allQuestions.length} answered
-            </span>
+            <div className="flex items-center gap-2.5">
+              {/* DOL Instant Feedback Switch for Untimed Practice Mode */}
+              {!isTimed && !evaluationResult && (
+                <div className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 text-xs transition-colors">
+                  <Zap className={`w-3.5 h-3.5 ${instantCheckEnabled ? 'text-amber-500 fill-amber-500' : 'text-slate-400'}`} />
+                  <span className="font-semibold text-slate-700 hidden sm:inline text-[11px]">Instant Check:</span>
+                  <button
+                    type="button"
+                    onClick={() => setInstantCheckEnabled(!instantCheckEnabled)}
+                    className={`relative inline-flex h-4 w-7 flex-shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                      instantCheckEnabled ? 'bg-[#2563eb]' : 'bg-slate-300'
+                    }`}
+                    title={instantCheckEnabled ? 'Disable instant answer check' : 'Enable instant answer check'}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+                        instantCheckEnabled ? 'translate-x-3' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
+
+              <span className="text-xs font-mono font-bold text-[#2b52d4] bg-[#edf2fd] px-2.5 py-1 rounded-full border border-[#2b52d4]/20">
+                {answeredCount} / {allQuestions.length} answered
+              </span>
+            </div>
           </div>
 
           {/* Scrollable Questions Body */}
           <div className="flex-1 overflow-y-auto px-5 sm:px-8 py-6 space-y-6">
-            {/* Evaluation Result Banner (If submitted) */}
+            {/* Evaluation Result Banner (DOL Diagnostic Report) */}
             {evaluationResult && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm animate-in zoom-in-95 duration-200 space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm animate-in zoom-in-95 duration-200 space-y-5">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
                   <div className="flex items-center gap-4 text-center sm:text-left">
                     <div className="w-16 h-16 rounded-2xl bg-[#1e293b] text-white flex flex-col items-center justify-center flex-shrink-0 shadow-sm border border-slate-700">
@@ -1670,13 +2119,30 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           <span>Saved to Archive</span>
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
-                        Sentence-by-sentence <strong>Linear Thinking</strong> breakdowns, text connections, and distractor analyses are listed below.
-                      </p>
+                      {/* Pace & Time Metrics */}
+                      {(() => {
+                        const timeSpent = isTimed
+                          ? Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timerSeconds)
+                          : timerSeconds;
+                        const avgSec = Math.round(timeSpent / evaluationResult.totalQuestions);
+                        return (
+                          <div className="flex items-center gap-3 text-xs text-slate-600 font-mono mt-1">
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5 text-slate-400" />
+                              <span>Total: <strong>{formatTime(timeSpent)}</strong></span>
+                            </span>
+                            <span>•</span>
+                            <span>Pace: <strong>{formatTime(avgSec)}/Q</strong></span>
+                            <span className="hidden md:inline text-slate-400">
+                              ({avgSec <= 90 ? 'Optimal exam pacing' : 'Focus on skimming speed'})
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-shrink-0">
                     <button
                       onClick={handleRetakeExam}
                       className="px-4 py-2 rounded-xl font-bold text-xs bg-[#2b52d4] text-white hover:bg-[#1e40af] shadow-xs transition-all active:scale-95 cursor-pointer"
@@ -1693,17 +2159,118 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   </div>
                 </div>
 
+                {/* DOL Diagnostic Accuracy by Question Type */}
+                {typeDiagnostics.length > 0 && (
+                  <div className="space-y-2.5 pt-3 border-t border-slate-100">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                        <BarChart3 className="w-3.5 h-3.5 text-[#2563eb]" />
+                        <span>Diagnostic Accuracy by Question Type</span>
+                      </span>
+                      <span className="text-[11px] text-slate-500 font-medium">Click card to filter review</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                      {typeDiagnostics.map((diag) => {
+                        const isSelected = reviewTypeFilter === diag.type;
+                        const badgeColor =
+                          diag.percentage >= 80
+                            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                            : diag.percentage >= 60
+                            ? 'text-amber-700 bg-amber-50 border-amber-200'
+                            : 'text-rose-700 bg-rose-50 border-rose-200';
+                        const barColor =
+                          diag.percentage >= 80
+                            ? 'bg-emerald-500'
+                            : diag.percentage >= 60
+                            ? 'bg-amber-500'
+                            : 'bg-rose-500';
+
+                        return (
+                          <div
+                            key={diag.type}
+                            onClick={() => setReviewTypeFilter(isSelected ? 'all' : diag.type)}
+                            className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#edf2fd] border-[#2563eb] ring-2 ring-[#2563eb]/20 shadow-xs'
+                                : 'bg-slate-50 hover:bg-slate-100/80 border-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+                              <span className="text-slate-800 line-clamp-1">{diag.typeName}</span>
+                              <span className={`px-2 py-0.5 rounded text-[10px] font-mono border ${badgeColor}`}>
+                                {diag.correct}/{diag.total} ({diag.percentage}%)
+                              </span>
+                            </div>
+                            <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${barColor}`}
+                                style={{ width: `${diag.percentage}%` }}
+                              />
+                            </div>
+                            <div className="text-[10px] text-slate-500 font-mono mt-1 flex items-center justify-between">
+                              <span>Q: {diag.questionNumbers.join(', ')}</span>
+                              {isSelected && <span className="font-bold text-[#2563eb]">Filtering</span>}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Actionable Linear Thinking Strategy Advice */}
+                {(() => {
+                  const weakTypes = typeDiagnostics.filter((d) => d.percentage < 80);
+                  if (weakTypes.length === 0) {
+                    return (
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 font-sans flex items-start gap-2.5">
+                        <Sparkles className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <strong>Exceptional Diagnostic Consistency:</strong> High mastery across all tested question types. Maintain your Linear Thinking scanning habits and paraphrase identification for official test day.
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  const lowest = [...weakTypes].sort((a, b) => a.percentage - b.percentage)[0];
+                  let tip = '';
+                  if (lowest.type === 'matching_information') {
+                    tip = 'For Matching Information, identify chronological landmarks, proper nouns, and unique equipment before reading paragraph bodies. Note that paragraphs typically follow a problem-solution or historical trajectory.';
+                  } else if (lowest.type === 'fill_in_blank') {
+                    tip = 'For Summary Completion, always determine the required grammatical part of speech and singular/plural form from the summary syntax before scanning the passage for synonyms.';
+                  } else if (lowest.type === 'multiple_choice' || lowest.type === 'multiple_choice_multi') {
+                    tip = 'For Multiple Choice, eliminate distractors that contain extreme qualifiers or repeat words from the passage out of their authentic context.';
+                  } else if (lowest.type === 'true_false_not_given' || lowest.type === 'yes_no_not_given') {
+                    tip = 'For True/False/Not Given, beware of degree qualifiers. "False" requires an explicit contradiction in fact; "Not Given" means the specific relationship was neither proved nor disproved.';
+                  } else {
+                    tip = 'Focus on matching core conceptual ideas rather than surface vocabulary; watch for paraphrases where verbs are replaced by nominalisations.';
+                  }
+
+                  return (
+                    <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 font-sans flex items-start gap-2.5">
+                      <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Linear Thinking Priority Strategy ({lowest.typeName}):</strong> {tip}
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Review Filter Pills */}
                 <div className="flex items-center gap-2 pt-3 border-t border-slate-100 overflow-x-auto pb-1">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 mr-1">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 mr-1 flex-shrink-0">
                     <ListFilter className="w-3.5 h-3.5 text-slate-400" />
                     <span>Review:</span>
                   </span>
                   <button
                     type="button"
-                    onClick={() => setReviewFilter('all')}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      reviewFilter === 'all'
+                    onClick={() => {
+                      setReviewFilter('all');
+                      setReviewTypeFilter('all');
+                    }}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                      reviewFilter === 'all' && reviewTypeFilter === 'all'
                         ? 'bg-[#2b52d4] text-white shadow-xs font-bold'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
@@ -1713,7 +2280,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   <button
                     type="button"
                     onClick={() => setReviewFilter('incorrect')}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 flex-shrink-0 ${
                       reviewFilter === 'incorrect'
                         ? 'bg-rose-600 text-white shadow-xs font-bold'
                         : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
@@ -1725,7 +2292,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   <button
                     type="button"
                     onClick={() => setReviewFilter('correct')}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 flex-shrink-0 ${
                       reviewFilter === 'correct'
                         ? 'bg-emerald-600 text-white shadow-xs font-bold'
                         : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
@@ -1738,7 +2305,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => setReviewFilter('flagged')}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 flex-shrink-0 ${
                         reviewFilter === 'flagged'
                           ? 'bg-amber-500 text-white shadow-xs font-bold'
                           : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
@@ -1746,6 +2313,16 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     >
                       <Flag className="w-3.5 h-3.5" />
                       <span>Flagged ({flaggedCount})</span>
+                    </button>
+                  )}
+                  {reviewTypeFilter !== 'all' && (
+                    <button
+                      type="button"
+                      onClick={() => setReviewTypeFilter('all')}
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#edf2fd] text-[#2563eb] border border-[#2563eb]/30 flex items-center gap-1 flex-shrink-0"
+                    >
+                      <span>Filtered by Type</span>
+                      <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
@@ -1847,6 +2424,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           );
                           const value = userAnswers[q.id] || '';
                           const isFlagged = Boolean(flaggedQuestions[q.id]);
+                          const isInstantMode = !evaluationResult && !isTimed && instantCheckEnabled;
+                          const isInstantChecked = Boolean(checkedQuestions[q.id]);
+                          const isInstantCorrect = isInstantChecked && checkIsQuestionCorrect(q, value);
 
                           return (
                             <span key={cIdx} className="inline-flex items-center gap-1.5 mx-1.5 align-middle">
@@ -1865,6 +2445,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     ? detailed.isCorrect
                                       ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold'
                                       : 'bg-rose-50 border-rose-500 text-rose-950 line-through'
+                                    : isInstantMode && isInstantChecked
+                                    ? isInstantCorrect
+                                      ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-300'
+                                      : 'bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-300'
                                     : 'bg-white border-slate-300 focus:border-[#2b52d4] focus:ring-1 focus:ring-[#2b52d4] text-slate-900 shadow-xs'
                                 }`}
                               />
@@ -1886,10 +2470,121 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   {q.correctAnswer}
                                 </span>
                               )}
+                              {isInstantMode && isInstantChecked && !isInstantCorrect && (
+                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                                  {q.correctAnswer}
+                                </span>
+                              )}
                             </span>
                           );
                         })}
                       </div>
+
+                      {/* DOL Instant Feedback Check Button for Summary Completion */}
+                      {!evaluationResult && !isTimed && instantCheckEnabled && (
+                        <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+                          <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                            <Zap className="w-3.5 h-3.5 text-amber-500" />
+                            <span>Complete blanks above, then click to verify:</span>
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updates: Record<string, boolean> = {};
+                                group.questions.forEach((q) => {
+                                  if (userAnswers[q.id]?.trim()) {
+                                    updates[q.id] = true;
+                                  }
+                                });
+                                setCheckedQuestions((prev) => ({ ...prev, ...updates }));
+                              }}
+                              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Check Summary Blanks</span>
+                            </button>
+                            {group.questions.some((q) => checkedQuestions[q.id]) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCheckedQuestions((prev) => {
+                                    const copy = { ...prev };
+                                    group.questions.forEach((q) => delete copy[q.id]);
+                                    return copy;
+                                  });
+                                }}
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 cursor-pointer"
+                                title="Reset summary checks"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Instant Feedback Explanations for Summary Blanks (when checked) */}
+                      {!evaluationResult &&
+                        !isTimed &&
+                        instantCheckEnabled &&
+                        group.questions.some((q) => checkedQuestions[q.id]) && (
+                          <div className="space-y-3 pt-3 border-t border-slate-200">
+                            {group.questions
+                              .filter((q) => checkedQuestions[q.id])
+                              .map((q) => {
+                                const userAns = userAnswers[q.id] || '';
+                                const isCorrect = checkIsQuestionCorrect(q, userAns);
+
+                                return (
+                                  <div
+                                    key={q.id}
+                                    className={`p-3.5 rounded-xl border text-xs space-y-2 ${
+                                      isCorrect
+                                        ? 'bg-emerald-50/70 border-emerald-300'
+                                        : 'bg-rose-50/70 border-rose-300'
+                                    }`}
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex items-center gap-2">
+                                        <span className="font-bold text-slate-900">
+                                          Question {q.questionNumber}: Correct Answer = "{q.correctAnswer}"
+                                        </span>
+                                        <span
+                                          className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
+                                            isCorrect
+                                              ? 'bg-emerald-200 text-emerald-900'
+                                              : 'bg-rose-200 text-rose-900'
+                                          }`}
+                                        >
+                                          {isCorrect ? 'Correct' : 'Incorrect'}
+                                        </span>
+                                      </div>
+                                      {q.evidenceParagraph && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleLocateInPassage(
+                                              q.evidenceParagraph,
+                                              q.evidenceSentence,
+                                              q.questionNumber
+                                            )
+                                          }
+                                          className="flex items-center gap-1 text-[#2b52d4] hover:text-[#1e40af] font-bold underline cursor-pointer"
+                                        >
+                                          <Sparkles className="w-3 h-3 text-[#65a30d]" />
+                                          <span>Locate Evidence ({q.evidenceParagraph})</span>
+                                        </button>
+                                      )}
+                                    </div>
+                                    <p className="text-slate-700 leading-relaxed font-sans">
+                                      {q.explanation}
+                                    </p>
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        )}
 
                       {/* Review Explanations for Summary Blanks */}
                       {evaluationResult && (
@@ -1916,7 +2611,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   {detailed.evidenceParagraph && (
                                     <button
                                       type="button"
-                                      onClick={() => handleLocateInPassage(detailed.evidenceParagraph)}
+                                      onClick={() =>
+                                        handleLocateInPassage(
+                                          detailed.evidenceParagraph,
+                                          detailed.evidenceSentence,
+                                          q.questionNumber
+                                        )
+                                      }
                                       className="flex items-center gap-1 text-[#2b52d4] hover:text-[#1e40af] font-bold underline cursor-pointer"
                                     >
                                       <Search className="w-3 h-3" />
@@ -1944,12 +2645,16 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         (d) => d.questionNumber === q.questionNumber
                       );
                       const isActive = activeQuestionId === q.id;
+                      const isInstantMode = !evaluationResult && !isTimed && instantCheckEnabled;
+                      const isInstantChecked = Boolean(checkedQuestions[q.id]);
+                      const isInstantCorrect = isInstantChecked && checkIsQuestionCorrect(q, userAnswer);
 
                       // Post-exam review filter check
                       if (evaluationResult) {
                         if (reviewFilter === 'incorrect' && detailed?.isCorrect) return null;
                         if (reviewFilter === 'correct' && !detailed?.isCorrect) return null;
                         if (reviewFilter === 'flagged' && !isFlagged) return null;
+                        if (reviewTypeFilter !== 'all' && q.type !== reviewTypeFilter && group.type !== reviewTypeFilter) return null;
                       }
 
                       return (
@@ -1964,6 +2669,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               ? detailed.isCorrect
                                 ? 'bg-emerald-50/70 border-emerald-300'
                                 : 'bg-rose-50/70 border-rose-300'
+                              : isInstantMode && isInstantChecked
+                              ? isInstantCorrect
+                                ? 'bg-emerald-50/60 border-emerald-300 ring-1 ring-emerald-200'
+                                : 'bg-rose-50/60 border-rose-300 ring-1 ring-rose-200'
                               : 'bg-white border-slate-200 hover:border-slate-350 shadow-xs'
                           }`}
                         >
@@ -1996,6 +2705,28 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   <Flag className={`w-3 h-3 ${isFlagged ? 'fill-amber-500 text-amber-600' : ''}`} />
                                   <span className="hidden sm:inline">{isFlagged ? 'Flagged' : 'Review'}</span>
                                 </button>
+                              )}
+
+                              {isInstantMode && isInstantChecked && (
+                                <span
+                                  className={`px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border ${
+                                    isInstantCorrect
+                                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                      : 'bg-rose-100 text-rose-800 border-rose-300'
+                                  }`}
+                                >
+                                  {isInstantCorrect ? (
+                                    <>
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                      <span>Correct</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                                      <span>Incorrect</span>
+                                    </>
+                                  )}
+                                </span>
                               )}
 
                               {detailed && (
@@ -2248,6 +2979,127 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                             </div>
                           )}
 
+                          {/* DOL Instant Feedback Check Button (When unanswered or ready to check) */}
+                          {isInstantMode && !isInstantChecked && Boolean(userAnswer?.trim()) && (
+                            <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                              <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                                <Zap className="w-3.5 h-3.5 text-amber-500" />
+                                <span>Answer chosen. Verify immediately?</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleCheckInstantAnswer(q.id);
+                                }}
+                                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Check Answer</span>
+                              </button>
+                            </div>
+                          )}
+
+                          {/* DOL INSTANT FEEDBACK CARD (UNTIMED PRACTICE) */}
+                          {isInstantMode && isInstantChecked && (
+                            <div className="mt-3.5 pt-3.5 border-t border-slate-200/90 space-y-2.5 text-xs animate-in fade-in duration-150">
+                              <div className="flex items-center justify-between">
+                                <span className={`font-bold ${isInstantCorrect ? 'text-emerald-900' : 'text-rose-900'}`}>
+                                  {isInstantCorrect ? '✓ Correct Answer!' : `✗ Incorrect • Correct Answer: "${q.correctAnswer}"`}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleResetQuestion(q.id);
+                                  }}
+                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
+                                  title="Re-attempt question"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>Try Again</span>
+                                </button>
+                              </div>
+
+                              {/* Locate in Passage Button with DOL Connection Highlight */}
+                              {q.evidenceParagraph && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleLocateInPassage(
+                                      q.evidenceParagraph,
+                                      q.evidenceSentence,
+                                      q.questionNumber
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#1a2e05] bg-[#ECF2BF] hover:bg-[#dce59d] border border-[#a3c22b] transition-all cursor-pointer shadow-2xs"
+                                  title="Highlight evidence connection in passage"
+                                >
+                                  <Sparkles className="w-3.5 h-3.5 text-[#65a30d]" />
+                                  <span>Locate Evidence in Passage ({q.evidenceParagraph})</span>
+                                </button>
+                              )}
+
+                              {q.evidenceSentence && (
+                                <blockquote className="italic text-slate-700 bg-white p-3 rounded-xl border-l-4 border-[#2b52d4] text-[11px] font-sans shadow-xs">
+                                  "{q.evidenceSentence}"
+                                </blockquote>
+                              )}
+
+                              {q.linearThinking && (
+                                <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2 text-slate-700 font-sans shadow-xs">
+                                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2b52d4] flex items-center gap-1.5">
+                                    <Sparkles className="w-3.5 h-3.5 text-[#2b52d4]" />
+                                    <span>Linear Thinking Connection</span>
+                                  </div>
+                                  {q.linearThinking.analyzePredict && (
+                                    <div>
+                                      <span className="font-bold text-slate-900">Step 1 (Analyze): </span>
+                                      {q.linearThinking.analyzePredict}
+                                    </div>
+                                  )}
+                                  {q.linearThinking.coreIdeaConnection && (
+                                    <div>
+                                      <span className="font-bold text-slate-900">Step 2 (Core Idea): </span>
+                                      {q.linearThinking.coreIdeaConnection}
+                                    </div>
+                                  )}
+                                  {q.linearThinking.paraphrasePairs && q.linearThinking.paraphrasePairs.length > 0 && (
+                                    <div className="mt-2 pt-2 border-t border-slate-100 space-y-1">
+                                      <div className="text-[10px] font-bold uppercase text-slate-500">Paraphrasing Table:</div>
+                                      {q.linearThinking.paraphrasePairs.map((pair, pIdx) => (
+                                        <div
+                                          key={pIdx}
+                                          className="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-2 rounded-lg border border-slate-200"
+                                        >
+                                          <div>
+                                            <span className="text-slate-400 font-bold">Passage: </span>
+                                            <span className="italic">{pair.passageText}</span>
+                                          </div>
+                                          <div>
+                                            <span className="text-[#2b52d4] font-bold">Question: </span>
+                                            <span className="font-medium">{pair.questionText}</span>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                  {q.linearThinking.distractorAnalysis && (
+                                    <div className="text-[11px] text-slate-600 italic">
+                                      <span className="font-bold text-slate-800 not-italic">Distractor trap: </span>
+                                      {q.linearThinking.distractorAnalysis}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              <div className="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed font-sans">
+                                <span className="font-bold text-slate-900 block mb-0.5">Examiner Rationale:</span>
+                                {q.explanation}
+                              </div>
+                            </div>
+                          )}
+
                           {/* DOL-STYLE "LINEAR THINKING" & EVIDENCE CARD (POST-SUBMISSION) */}
                           {detailed && (
                             <div className="mt-3.5 pt-3.5 border-t border-slate-200/90 space-y-2.5 text-xs">
@@ -2255,12 +3107,18 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               {detailed.evidenceParagraph && (
                                 <button
                                   type="button"
-                                  onClick={() => handleLocateInPassage(detailed.evidenceParagraph)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-[#2b52d4] bg-[#edf2fd] hover:bg-sky-100 border border-[#2b52d4]/30 transition-colors cursor-pointer"
-                                  title="Jump directly to this paragraph in the passage"
+                                  onClick={() =>
+                                    handleLocateInPassage(
+                                      detailed.evidenceParagraph,
+                                      detailed.evidenceSentence,
+                                      q.questionNumber
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#1a2e05] bg-[#ECF2BF] hover:bg-[#dce59d] border border-[#a3c22b] transition-all cursor-pointer shadow-2xs"
+                                  title="Jump directly to this paragraph in the passage and view connection"
                                 >
-                                  <Search className="w-3.5 h-3.5 text-[#2b52d4]" />
-                                  <span>Locate in Passage ({detailed.evidenceParagraph})</span>
+                                  <Sparkles className="w-3.5 h-3.5 text-[#65a30d]" />
+                                  <span>Locate Evidence in Passage ({detailed.evidenceParagraph})</span>
                                 </button>
                               )}
 
@@ -2538,71 +3396,293 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         </div>
       )}
 
-      {/* Vocabulary Slide-over Drawer (DOL Vocab Feature) */}
-      {isVocabDrawerOpen && selectedPassage.vocabularyList && (
+      {/* Vocabulary Slide-over Drawer (DOL Vocab & Saved Notebook) */}
+      {isVocabDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200">
             {/* Header */}
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <div className="flex items-center gap-2">
-                <Bookmark className="w-4 h-4 text-amber-600" />
-                <h3 className="font-bold text-slate-900 text-sm">
-                  Passage Academic Vocabulary ({selectedPassage.vocabularyList.length})
-                </h3>
+            <div className="p-4 border-b border-slate-200 bg-slate-50 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Bookmark className="w-4 h-4 text-amber-600" />
+                  <h3 className="font-bold text-slate-900 text-sm">
+                    Academic Vocabulary & Notebook
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsVocabDrawerOpen(false)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsVocabDrawerOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              {/* Tab Switcher: Passage Vocab vs My Saved Notebook */}
+              <div className="grid grid-cols-2 bg-slate-200/80 p-0.5 rounded-xl text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setVocabTab('passage')}
+                  className={`py-1.5 px-3 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    vocabTab === 'passage'
+                      ? 'bg-white text-slate-900 font-bold shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Passage ({selectedPassage.vocabularyList?.length || 0})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVocabTab('notebook')}
+                  className={`py-1.5 px-3 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    vocabTab === 'notebook'
+                      ? 'bg-white text-slate-900 font-bold shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Star className={`w-3.5 h-3.5 ${savedVocabList.length > 0 ? 'fill-amber-500 text-amber-500' : ''}`} />
+                  <span>Notebook ({savedVocabList.length})</span>
+                </button>
+              </div>
             </div>
 
-            {/* List */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {selectedPassage.vocabularyList.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 shadow-xs space-y-1.5 transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900 text-sm">
-                        {item.term}
-                      </span>
+            {/* TAB 1: PASSAGE VOCABULARY */}
+            {vocabTab === 'passage' && (
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {selectedPassage.vocabularyList && selectedPassage.vocabularyList.length > 0 ? (
+                  selectedPassage.vocabularyList.map((item, idx) => {
+                    const isSaved = savedVocabList.some(
+                      (w) => w.term.toLowerCase() === item.term.toLowerCase()
+                    );
+
+                    return (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 shadow-xs space-y-2 transition-colors"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-slate-900 text-sm">
+                              {item.term}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSpeakingWord(item.term);
+                                playPronunciation(item.term).then(() => setSpeakingWord(null));
+                              }}
+                              className={`p-1 rounded-md transition-colors cursor-pointer ${
+                                speakingWord === item.term
+                                  ? 'text-[#2b52d4] bg-[#edf2fd]'
+                                  : 'text-slate-400 hover:text-[#2b52d4] hover:bg-slate-100'
+                              }`}
+                              title="Listen to native British pronunciation"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSaveVocab(item)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                              isSaved
+                                ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs'
+                                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                            }`}
+                            title={isSaved ? 'Saved in personal Notebook' : 'Save to personal Notebook'}
+                          >
+                            <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-500 text-amber-600' : 'text-slate-400'}`} />
+                            <span>{isSaved ? 'Saved ★' : 'Save'}</span>
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-2 text-[11px]">
+                          <span className="font-semibold text-slate-500 font-mono">
+                            {item.phonetic}
+                          </span>
+                          <span>•</span>
+                          <span className="font-bold text-[#2b52d4] uppercase tracking-wide">
+                            {item.partOfSpeech}
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-slate-700 leading-relaxed font-sans">
+                          {item.definition}
+                        </p>
+
+                        <blockquote className="italic text-[11px] text-slate-600 bg-slate-50 p-2 rounded border-l-2 border-slate-300 font-sans">
+                          "{item.contextSentence}"
+                        </blockquote>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="p-8 text-center text-xs text-slate-500">
+                    No predefined vocabulary list for this passage. Highlight any word in the text to bookmark it to your Notebook.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 2: MY SAVED NOTEBOOK (DOL PERSONAL VOCABULARY NOTEBOOK) */}
+            {vocabTab === 'notebook' && (
+              <div className="flex-1 flex flex-col overflow-hidden">
+                {/* Search & Actions Bar */}
+                <div className="p-3 border-b border-slate-200 bg-white space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <Search className="w-3.5 h-3.5 text-slate-400" />
+                    <input
+                      type="text"
+                      value={notebookSearch}
+                      onChange={(e) => setNotebookSearch(e.target.value)}
+                      placeholder="Search saved words..."
+                      className="flex-1 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[#2b52d4] font-sans"
+                    />
+                    {notebookSearch && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setSpeakingWord(item.term);
-                          playPronunciation(item.term).then(() => setSpeakingWord(null));
-                        }}
-                        className={`p-1 rounded-md transition-colors cursor-pointer ${
-                          speakingWord === item.term
-                            ? 'text-[#2b52d4] bg-[#edf2fd]'
-                            : 'text-slate-400 hover:text-[#2b52d4] hover:bg-slate-100'
-                        }`}
-                        title="Listen to native British pronunciation"
+                        onClick={() => setNotebookSearch('')}
+                        className="p-1 text-slate-400 hover:text-slate-600"
                       >
-                        <Volume2 className="w-3.5 h-3.5" />
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[11px] text-slate-500 font-mono">
+                      {savedVocabList.length} total saved
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyNotebook}
+                        disabled={savedVocabList.length === 0}
+                        className="flex items-center gap-1 text-[11px] font-bold text-[#2563eb] hover:text-[#1d4ed8] disabled:opacity-30 cursor-pointer"
+                        title="Copy all words to clipboard for study"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>{copiedNotebookToast ? 'Copied!' : 'Copy All'}</span>
+                      </button>
+                      <span>•</span>
+                      <button
+                        type="button"
+                        onClick={handleClearAllNotebook}
+                        disabled={savedVocabList.length === 0}
+                        className="text-[11px] font-semibold text-rose-600 hover:text-rose-800 disabled:opacity-30 cursor-pointer"
+                      >
+                        Clear
                       </button>
                     </div>
-                    <span className="text-[11px] font-semibold text-slate-500 font-mono">
-                      {item.phonetic}
-                    </span>
                   </div>
-                  <div className="text-[11px] font-bold text-[#2b52d4] uppercase tracking-wide">
-                    {item.partOfSpeech}
-                  </div>
-                  <p className="text-xs text-slate-700 leading-relaxed font-sans">
-                    {item.definition}
-                  </p>
-                  <blockquote className="italic text-[11px] text-slate-600 bg-slate-50 p-2 rounded border-l-2 border-slate-300 font-sans">
-                    "{item.contextSentence}"
-                  </blockquote>
                 </div>
-              ))}
-            </div>
+
+                {/* Saved Words List */}
+                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                  {savedVocabList.length === 0 ? (
+                    <div className="py-12 px-6 text-center space-y-3">
+                      <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto border border-amber-200">
+                        <Star className="w-6 h-6 fill-amber-400" />
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-800">
+                        Your Vocabulary Notebook is Empty
+                      </h4>
+                      <p className="text-xs text-slate-500 leading-relaxed font-sans max-w-xs mx-auto">
+                        Click "Save" on any passage vocabulary term, or select any text in the reading passage and tap <strong>Save Word</strong> to build your study deck.
+                      </p>
+                    </div>
+                  ) : (
+                    (() => {
+                      const filtered = savedVocabList.filter(
+                        (w) =>
+                          !notebookSearch.trim() ||
+                          w.term.toLowerCase().includes(notebookSearch.toLowerCase()) ||
+                          w.definition?.toLowerCase().includes(notebookSearch.toLowerCase())
+                      );
+
+                      if (filtered.length === 0) {
+                        return (
+                          <div className="p-8 text-center text-xs text-slate-500">
+                            No saved words match "{notebookSearch}".
+                          </div>
+                        );
+                      }
+
+                      return filtered.map((word) => (
+                        <div
+                          key={word.id}
+                          className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 shadow-xs space-y-2 transition-colors relative group"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-slate-900 text-sm">
+                                {word.term}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSpeakingWord(word.term);
+                                  playPronunciation(word.term).then(() => setSpeakingWord(null));
+                                }}
+                                className={`p-1 rounded-md transition-colors cursor-pointer ${
+                                  speakingWord === word.term
+                                    ? 'text-[#2b52d4] bg-[#edf2fd]'
+                                    : 'text-slate-400 hover:text-[#2b52d4] hover:bg-slate-100'
+                                }`}
+                                title="Listen to pronunciation"
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSavedVocab(word.id)}
+                              className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
+                              title="Remove from notebook"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-2 text-[11px]">
+                            {word.phonetic && (
+                              <span className="font-semibold text-slate-500 font-mono">
+                                {word.phonetic}
+                              </span>
+                            )}
+                            {word.partOfSpeech && (
+                              <span className="font-bold text-[#2b52d4] uppercase tracking-wide">
+                                {word.partOfSpeech}
+                              </span>
+                            )}
+                          </div>
+
+                          {word.definition && (
+                            <p className="text-xs text-slate-700 leading-relaxed font-sans">
+                              {word.definition}
+                            </p>
+                          )}
+
+                          {word.contextSentence && (
+                            <blockquote className="italic text-[11px] text-slate-600 bg-slate-50 p-2 rounded border-l-2 border-slate-300 font-sans">
+                              "{word.contextSentence}"
+                            </blockquote>
+                          )}
+
+                          {word.passageTitle && (
+                            <div className="text-[10px] text-slate-400 flex items-center gap-1 font-mono pt-1">
+                              <BookOpen className="w-3 h-3 text-slate-400" />
+                              <span className="line-clamp-1">{word.passageTitle}</span>
+                            </div>
+                          )}
+                        </div>
+                      ));
+                    })()
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Footer */}
             <div className="p-3 border-t border-slate-200 bg-slate-50 text-center">
