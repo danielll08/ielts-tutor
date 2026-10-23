@@ -71,6 +71,8 @@ export interface ReadingPassage {
   recommendedTimeMinutes: number;
   wordCount: number;
   takesCount?: number;
+  imageUrl?: string;
+  isFeatured?: boolean;
   paragraphs: ReadingParagraph[];
   questionGroups: QuestionGroup[];
   vocabularyList?: ReadingVocabItem[];

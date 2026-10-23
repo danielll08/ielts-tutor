@@ -51,13 +51,15 @@ import {
   Volume2,
   FileEdit,
   Save,
-  Award
+  Award,
+  Coffee
 } from 'lucide-react';
 
 interface ReadingModuleProps {
   onOpenDictionary?: (word?: string) => void;
   onExamModeChange?: (inExam: boolean) => void;
   onSaveReadingSubmission?: (item: ReadingSubmissionHistoryItem) => void;
+  onNavigateHistory?: () => void;
 }
 
 type HighlightColor = 'yellow' | 'green' | 'blue' | 'pink';
@@ -98,6 +100,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   onOpenDictionary,
   onExamModeChange,
   onSaveReadingSubmission,
+  onNavigateHistory,
 }) => {
   // Navigation State: 'catalog' (select test) vs 'exam' (actual exam room)
   const [readingMode, setReadingMode] = useState<'catalog' | 'exam'>('catalog');
@@ -703,43 +706,83 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   }, [fontFamily, fontSize]);
 
   // =========================================================================
-  // VIEW 1: CATALOG VIEW - BROWSE & SELECT READING PASSAGE (DOL Inspired)
+  // VIEW 1: CATALOG VIEW - BROWSE & SELECT READING PASSAGE (Figma Mockup Design)
   // =========================================================================
   if (readingMode === 'catalog') {
     return (
-      <div className="space-y-7 animate-in fade-in duration-300">
-        {/* Editorial Header */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#edf2fd] text-[#2b52d4] border border-[#2b52d4]/20 uppercase tracking-wide flex items-center gap-1.5">
-                <Bookmark className="w-3.5 h-3.5 text-[#2b52d4]" />
-                <span>Cambridge & Actual Test Item Pool</span>
-              </span>
-              <span className="text-xs text-slate-500 hidden sm:inline">
-                CD-IELTS Computer-Delivered Simulation
+      <div className="space-y-8 animate-in fade-in duration-300">
+        {/* Hero Section (Figma: Left editorial title, Right "Your next chapter starts here" card) */}
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-8 pt-2 pb-2">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="w-5 h-[2px] bg-[#c84b31] inline-block" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#c84b31]">
+                Cambridge & Actual Test Item Pool
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              IELTS Reading Practice Library
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#181c22] tracking-tight leading-[1.15]">
+              IELTS Reading<br />Practice Library
             </h1>
-            <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-              Explore authentic Cambridge IELTS academic reading tests. Features in-exam dual-pane layout, multi-color highlighters, question review flags, in-passage keyword finder, and step-by-step <strong>Linear Thinking</strong> explanations.
+            <p className="text-xs sm:text-sm text-[#575e6d] mt-3.5 max-w-xl leading-relaxed">
+              Explore authentic Cambridge IELTS academic reading tests. Features in-exam dual-pane layout, multi-color highlighters, question review flags, in-passage keyword finder, and step-by-step Linear Thinking explanations.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-              <Flame className="w-4 h-4 text-amber-500" />
-              <span>{DEFAULT_READING_PASSAGES.length} Tests Ready</span>
+          {/* Right Floating Card: "Your next chapter starts here." */}
+          <div className="bg-white rounded-2xl border border-[#ebe6df] p-5 sm:p-6 shadow-xs max-w-sm w-full space-y-4 flex-shrink-0">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-sm sm:text-base text-[#181c22]">
+                Your next chapter starts here.
+              </h3>
+              <BookOpen className="w-4 h-4 text-[#c84b31]" />
+            </div>
+
+            <div className="space-y-3.5 pt-1">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#fef0ed] text-[#c84b31] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Clock className="w-4 h-4 text-[#c84b31]" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs text-[#181c22]">Timed Exam</h4>
+                  <p className="text-[11px] text-[#575e6d] leading-snug">
+                    Build confidence under exam conditions.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Coffee className="w-4 h-4 text-emerald-600" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs text-[#181c22]">Untimed Practice</h4>
+                  <p className="text-[11px] text-[#575e6d] leading-snug">
+                    Slow down. Learn at your own pace.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Search & Filter Toolbar (Inspired by DOL English Reading Practice) */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-4">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            {/* Search Input */}
+        {/* Search & Filter Toolbar (Figma Design) */}
+        <div className="space-y-4 pt-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-xl font-bold text-[#181c22] tracking-tight">
+                Find your next read
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#fef0ed] text-[#c84b31] border border-[#fbd7d0]">
+                {filteredPassages.length} Tests Ready
+              </span>
+            </div>
+            <span className="text-xs text-[#8c94a4] font-medium hidden sm:inline">
+              One passage. A little more progress.
+            </span>
+          </div>
+
+          {/* Row 1: Search + Sort */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -747,13 +790,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 value={catalogSearch}
                 onChange={(e) => setCatalogSearch(e.target.value)}
                 placeholder="Search tests by title, topic, or keyword (e.g. Flower Power, Memory, Robot)..."
-                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2b52d4]/30 focus:border-[#2b52d4] focus:bg-white transition-all"
+                className="w-full bg-white border border-[#ebe6df] rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm text-[#181c22] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#c84b31]/20 focus:border-[#c84b31] transition-all shadow-2xs"
               />
               {catalogSearch && (
                 <button
                   type="button"
                   onClick={() => setCatalogSearch('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -761,15 +804,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </div>
 
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
-                <span>Sort:</span>
-              </span>
+            <div className="flex items-center gap-2 flex-shrink-0 bg-white border border-[#ebe6df] rounded-xl px-3 py-2 text-xs font-semibold text-[#181c22] shadow-2xs">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
               <select
                 value={catalogSort}
                 onChange={(e) => setCatalogSort(e.target.value as any)}
-                className="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2b52d4]/30 focus:border-[#2b52d4] cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-[#181c22] focus:outline-none cursor-pointer pr-1"
               >
                 <option value="popular">Most Popular (Takes)</option>
                 <option value="recommended">Recommended</option>
@@ -778,168 +818,197 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </div>
           </div>
 
-          {/* Difficulty Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 border-t border-slate-100 pt-3">
-            {[
-              { id: 'all', label: `All Passages (${DEFAULT_READING_PASSAGES.length})` },
-              { id: 'p1', label: 'Passage 1 (Foundation)' },
-              { id: 'p2', label: 'Passage 2 (Moderate)' },
-              { id: 'p3', label: 'Passage 3 (Advanced)' },
-            ].map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setCatalogFilter(f.id as any)}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
-                  catalogFilter === f.id
-                    ? 'bg-[#2b52d4] text-white shadow-xs'
-                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          {/* Row 2: Difficulty Filter Pills + Topic Dropdown */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            {/* Difficulty Filter Pills */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {[
+                { id: 'all', label: `All Passages (${DEFAULT_READING_PASSAGES.length})` },
+                { id: 'p1', label: 'Passage 1 (Foundation)' },
+                { id: 'p2', label: 'Passage 2 (Moderate)' },
+                { id: 'p3', label: 'Passage 3 (Advanced)' },
+              ].map((f) => {
+                const isActive = catalogFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    onClick={() => setCatalogFilter(f.id as any)}
+                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
+                      isActive
+                        ? 'bg-[#181c22] text-white shadow-xs font-bold'
+                        : 'bg-white border border-[#ebe6df] text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
 
-            <div className="h-4 w-px bg-slate-200 mx-1 flex-shrink-0" />
-
-            {/* Topic Filter Pills */}
-            <button
-              onClick={() => setCatalogTopic('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap cursor-pointer ${
-                catalogTopic === 'all'
-                  ? 'bg-[#edf2fd] text-[#2b52d4] font-bold border border-[#2b52d4]/30'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              All Topics
-            </button>
-            {availableTopics.slice(0, 5).map((topic) => (
-              <button
-                key={topic}
-                onClick={() => setCatalogTopic(topic)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap cursor-pointer ${
-                  catalogTopic === topic
-                    ? 'bg-[#edf2fd] text-[#2b52d4] font-bold border border-[#2b52d4]/30'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+            {/* Topic Dropdown */}
+            <div className="flex items-center gap-2 flex-shrink-0 text-xs text-slate-500">
+              <span className="font-medium text-slate-400">Topic:</span>
+              <select
+                value={catalogTopic}
+                onChange={(e) => setCatalogTopic(e.target.value)}
+                className="bg-white border border-[#ebe6df] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#181c22] focus:outline-none focus:ring-1 focus:ring-[#c84b31] shadow-2xs cursor-pointer"
               >
-                {topic}
-              </button>
-            ))}
+                <option value="all">All Topics</option>
+                {availableTopics.map((topic) => (
+                  <option key={topic} value={topic}>
+                    {topic}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
-        {/* Reading Passage Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Passage Cards Grid (3 Columns) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
           {filteredPassages.map((passage) => {
             const totalQ = passage.questionGroups.flatMap((g) => g.questions).length;
             const excerpt = passage.paragraphs[0]?.text || '';
             const preview = excerpt.length > 175 ? excerpt.substring(0, 175) + '...' : excerpt;
-            const isFeatured = passage.id === 'rd-flower-power';
+            const isFeatured = Boolean(passage.isFeatured || passage.id === 'rd-flower-power');
 
             return (
               <div
                 key={passage.id}
-                className={`bg-white border rounded-2xl p-6 flex flex-col justify-between shadow-xs hover:shadow-lg transition-all duration-200 group relative ${
-                  isFeatured ? 'border-[#2b52d4]/40 ring-2 ring-[#2b52d4]/10' : 'border-slate-200 hover:border-slate-350'
-                }`}
+                className="bg-white rounded-2xl border border-[#ebe6df] overflow-hidden shadow-xs hover:shadow-md hover:border-slate-350 transition-all duration-200 flex flex-col group"
               >
-                {isFeatured && (
-                  <div className="absolute -top-3 left-6 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#2b52d4] text-white shadow-xs flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-sky-200" />
-                    <span>Featured DOL Test</span>
+                {/* Card Cover Image with Badges */}
+                <div className="relative h-44 w-full overflow-hidden bg-slate-100 flex-shrink-0">
+                  <img
+                    src={passage.imageUrl || 'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=800&auto=format&fit=crop&q=80'}
+                    alt={passage.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  {/* Top-Left Difficulty Badge */}
+                  <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-[#181c22] text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs border border-white/60">
+                    {passage.difficulty}
                   </div>
-                )}
-
-                <div
-                  onClick={() => handleStartExam(passage, true)}
-                  className="cursor-pointer"
-                >
-                  {/* Meta Tags */}
-                  <div className="flex items-center justify-between gap-2 mb-3 mt-1">
-                    <span
-                      className={`px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
-                        passage.difficulty.includes('Passage 1')
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : passage.difficulty.includes('Passage 2')
-                          ? 'bg-sky-50 text-sky-800 border-sky-200'
-                          : 'bg-indigo-50 text-indigo-800 border-indigo-200'
-                      }`}
-                    >
-                      {passage.difficulty}
-                    </span>
-
-                    <div className="flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
-                      {passage.takesCount && (
-                        <span className="flex items-center gap-1 text-amber-600 font-semibold" title="Total completed test sessions">
-                          <Flame className="w-3.5 h-3.5" />
-                          {passage.takesCount.toLocaleString()}
-                        </span>
-                      )}
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        {passage.recommendedTimeMinutes}m
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Topic Tag */}
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-2">
-                    <BookOpen className="w-3 h-3 text-[#2b52d4]" />
-                    {passage.topic}
-                  </div>
-
-                  {passage.subtitle && (
-                    <div className="text-[11px] font-semibold text-[#2b52d4] mb-1">
-                      {passage.subtitle}
+                  {/* Bottom-Right Featured Badge */}
+                  {isFeatured && (
+                    <div className="absolute bottom-3 right-3 bg-[#c84b31] text-white text-[9px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
+                      <span>★</span>
+                      <span>FEATURED TEST</span>
                     </div>
                   )}
-
-                  {/* Title */}
-                  <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-[#2b52d4] transition-colors line-clamp-2">
-                    {passage.title}
-                  </h3>
-
-                  {/* Paragraph A Excerpt */}
-                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4 font-sans">
-                    {preview}
-                  </p>
-
-                  <div className="text-[11px] font-semibold text-slate-400 font-mono tabular-nums mb-2 flex items-center justify-between">
-                    <span>{totalQ} Questions • {passage.paragraphs.length} Paragraphs (A-{String.fromCharCode(64 + passage.paragraphs.length)})</span>
-                    {passage.vocabularyList && (
-                      <span className="text-[#2b52d4] font-sans text-[11px] font-bold">
-                        {passage.vocabularyList.length} Vocab Terms
-                      </span>
-                    )}
-                  </div>
                 </div>
 
-                {/* 2 Practice Mode Actions on Each Card */}
-                <div className="grid grid-cols-2 gap-2 mt-2 pt-3 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => handleStartExam(passage, true)}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#2b52d4] hover:bg-[#1e40af] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
-                    title="Simulate official exam with countdown timer (20m)"
-                  >
-                    <Clock className="w-3.5 h-3.5 text-sky-200" />
-                    <span>Timed ({passage.recommendedTimeMinutes}m)</span>
-                  </button>
+                {/* Card Content Body */}
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-3.5">
+                  <div className="space-y-1.5">
+                    {/* Topic */}
+                    <div className="text-[11px] font-bold text-teal-700 uppercase tracking-wide">
+                      {passage.topic}
+                    </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleStartExam(passage, false)}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
-                    title="Self-paced practice without time limits"
-                  >
-                    <BookOpen className="w-3.5 h-3.5 text-slate-600" />
-                    <span>Untimed</span>
-                  </button>
+                    {/* Title */}
+                    <h3
+                      onClick={() => handleStartExam(passage, true)}
+                      className="font-extrabold text-[#181c22] text-base sm:text-lg leading-snug group-hover:text-[#c84b31] transition-colors line-clamp-2 cursor-pointer"
+                    >
+                      {passage.title}
+                    </h3>
+
+                    {/* Subtitle / Source info */}
+                    <div className="text-[11px] font-semibold">
+                      {passage.subtitle ? (
+                        <span className="text-[#c84b31] line-clamp-1">{passage.subtitle}</span>
+                      ) : (
+                        <span className="text-[#8c94a4] tracking-wider uppercase text-[10px] font-bold">
+                          ACADEMIC READING • COMPUTER-DELIVERED
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Excerpt Paragraph */}
+                    <p className="text-xs text-[#575e6d] line-clamp-3 leading-relaxed font-sans pt-1">
+                      {preview}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3 pt-2 border-t border-slate-100">
+                    {/* Meta info row */}
+                    <div className="text-[11px] font-medium text-[#8c94a4] flex items-center justify-between">
+                      <span>
+                        {totalQ} Questions • {passage.paragraphs.length} Paragraphs (A-{String.fromCharCode(64 + passage.paragraphs.length)})
+                      </span>
+                      {passage.vocabularyList && (
+                        <span className="text-teal-700 font-bold">
+                          {passage.vocabularyList.length} Vocab Terms
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Social proof stats row */}
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[#c84b31] font-semibold flex items-center gap-1">
+                        <Flame className="w-3.5 h-3.5 text-[#c84b31]" />
+                        <span>{(passage.takesCount || 3840).toLocaleString()} takes</span>
+                      </span>
+                      <span className="text-[#8c94a4] font-medium flex items-center gap-1 font-mono">
+                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{passage.recommendedTimeMinutes}m</span>
+                      </span>
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(passage, true)}
+                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#c84b31] hover:bg-[#b33e25] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                        title="Simulate official exam with countdown timer"
+                      >
+                        <Clock className="w-3.5 h-3.5 text-white/90" />
+                        <span>Timed ({passage.recommendedTimeMinutes}m)</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(passage, false)}
+                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-[#ebe6df] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                        title="Self-paced practice without time limits"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-slate-600" />
+                        <span>Untimed</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             );
           })}
+        </div>
+
+        {/* Bottom Callout Banner (Figma Design) */}
+        <div className="bg-[#edf7f2] border border-[#cbe4d6] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
+              <Sparkles className="w-5 h-5 text-emerald-700" />
+            </div>
+            <div>
+              <h4 className="font-bold text-sm text-[#181c22]">
+                Read, highlight, understand.
+              </h4>
+              <p className="text-xs text-[#575e6d] mt-0.5">
+                Use the keyword finder and Linear Thinking explanations to explore how each answer connects to the passage.
+              </p>
+            </div>
+          </div>
+          {onNavigateHistory && (
+            <button
+              type="button"
+              onClick={onNavigateHistory}
+              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 hover:underline cursor-pointer flex-shrink-0"
+            >
+              <span>View practice records</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
     );

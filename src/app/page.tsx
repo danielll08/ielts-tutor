@@ -261,7 +261,7 @@ export default function Home() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#faf8f5] text-slate-900">
       {/* Navbar: only rendered when not in live exam mode to keep exam distraction-free */}
       {examMode !== 'exam' && !isReadingExam && (
         <Navbar
@@ -627,6 +627,7 @@ export default function Home() {
               onSaveReadingSubmission={(item) => {
                 setReadingHistory((prev) => [item, ...prev]);
               }}
+              onNavigateHistory={() => setActiveTab('history')}
             />
           </div>
         )}
@@ -653,16 +654,19 @@ export default function Home() {
         )}
       </main>
 
-      {/* Footer (Only in catalog or results) */}
+      {/* Footer (Figma Style) */}
       {examMode !== 'exam' && !isReadingExam && (
-        <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 mt-auto">
-          <p className="flex items-center justify-center gap-2 font-medium">
-            <span>Official Computer-Delivered IELTS Test Environment</span>
-            <span>•</span>
-            <span>Cambridge English Band Descriptors</span>
-            <span>•</span>
-            <span>Oxford & Cambridge Lexicon</span>
-          </p>
+        <footer className="border-t border-[#ebe6df] bg-white py-6 mt-12 text-xs text-[#8c94a4]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans">
+            <div className="flex items-center gap-2">
+              <strong className="text-[#181c22]">IELTS™ Portal</strong>
+              <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+                OFFICIAL STANDARD
+              </span>
+            </div>
+            <div>Computer-Delivered IELTS Simulation & Assessment</div>
+            <div>Your practice. Your pace.</div>
+          </div>
         </footer>
       )}
 

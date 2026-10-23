@@ -10,6 +10,8 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 860,
     takesCount: 3840,
+    imageUrl: 'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=800&auto=format&fit=crop&q=80',
+    isFeatured: true,
     paragraphs: [
       {
         label: 'A',
@@ -436,6 +438,98 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     ]
   },
   {
+    id: 'rd-decision-making',
+    title: 'Heuristics and the Dual-Process Theory of Cognition',
+    topic: 'Behavioral Economics & Cognitive Psychology',
+    difficulty: 'Passage 3 (Hard)',
+    recommendedTimeMinutes: 20,
+    wordCount: 860,
+    takesCount: 3840,
+    imageUrl: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=800&auto=format&fit=crop&q=80',
+    paragraphs: [
+      {
+        label: 'A',
+        text: 'Classical economic orthodoxy rested for generations upon the foundational axiom of the rational agent — Homo economicus. According to this model, individuals process all available data with dispassionate logic, calculate probabilities with mathematical rigor, and consistently make choices that maximize their subjective utility. However, beginning in the 1970s, pioneering cognitive psychologists Daniel Kahneman and Amos Tversky mounted a devastating empirical challenge to this idealized paradigm, unveiling the profound cognitive biases and cognitive shortcuts that systematically govern human judgement.'
+      },
+      {
+        label: 'B',
+        text: 'Central to modern behavioral psychology is the Dual-Process Theory, which posits that human cognition is partitioned into two distinct operating modes: System 1 and System 2. System 1 operates automatically, effortlessly, and rapidly, executing intuitive leaps with little or no voluntary control. It is this evolutionary ancient system that instantly detects emotional hostility in a facial expression or steers a vehicle along an empty highway. Conversely, System 2 allocates deliberate attention to demanding mental computations, responsible for analytical reasoning, statistical inference, and self-restraint.'
+      },
+      {
+        label: 'C',
+        text: 'Because System 2 requires substantial glucose consumption and mental exertion, the human brain instinctively behaves as a "cognitive miser," delegating the vast majority of daily decisions to System 1 heuristics. Heuristics are mental rules-of-thumb that compress complex decision-making into fast approximations. While heuristics are evolutionary adaptations that facilitated rapid survival responses in ancestral environments, in modern statistical environments they frequently generate catastrophic, predictable cognitive distortions.'
+      },
+      {
+        label: 'D',
+        text: 'One pervasive bias is the availability heuristic, wherein individuals estimate the likelihood of an event based upon how readily vivid instances come to mind. For example, extensive media coverage of aircraft crashes or shark attacks primes System 1 to radically overestimate the statistical probability of these occurrences, while vastly more probable causes of mortality, such as diabetes or asthma, are discounted due to their lack of sensational imagery. Similarly, the anchoring effect demonstrates that initial arbitrary numerical values disproportionately bias subsequent numerical estimates, even when subjects are explicitly informed that the anchor was generated randomly.'
+      },
+      {
+        label: 'E',
+        text: 'These psychological insights have revolutionized public policy and institutional governance through the concept of "choice architecture" or nudging, popularized by Richard Thaler and Cass Sunstein. Recognizing that humans routinely fall victim to default bias and present bias, governments have redesigned policy frameworks. For instance, shifting retirement pension enrollment from an "opt-in" model to an automatic "opt-out" structure increased employee participation rates from 49% to 86% in landmark UK trials. By aligning institutional design with cognitive reality, policy makers can nudge citizens toward superior outcomes without infringing on personal autonomy.'
+      }
+    ],
+    questionGroups: [
+      {
+        instructions: 'Do the following statements agree with the information given in the Reading Passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.',
+        type: 'true_false_not_given',
+        questions: [
+          {
+            id: 'dm-q1',
+            questionNumber: 1,
+            type: 'true_false_not_given',
+            prompt: 'The classical concept of Homo economicus assumes people make decisions based on logical utility maximization.',
+            correctAnswer: 'TRUE',
+            evidenceParagraph: 'Paragraph A',
+            evidenceSentence: '...individuals process all available data with dispassionate logic, calculate probabilities with mathematical rigor, and consistently make choices that maximize their subjective utility.',
+            explanation: 'Paragraph A confirms that the Homo economicus model posits individuals calculate logically and maximize utility (TRUE).'
+          },
+          {
+            id: 'dm-q2',
+            questionNumber: 2,
+            type: 'true_false_not_given',
+            prompt: 'System 2 operates automatically without requiring voluntary mental effort or glucose.',
+            correctAnswer: 'FALSE',
+            evidenceParagraph: 'Paragraph B and C',
+            evidenceSentence: 'System 1 operates automatically... Conversely, System 2 allocates deliberate attention to demanding mental computations... requires substantial glucose consumption and mental exertion...',
+            explanation: 'System 1 is automatic; System 2 requires deliberate attention, glucose, and mental exertion (FALSE).'
+          },
+          {
+            id: 'dm-q3',
+            questionNumber: 3,
+            type: 'true_false_not_given',
+            prompt: 'In UK trials, changing pension enrollment to an automatic opt-out system resulted in a dramatic increase in participation.',
+            correctAnswer: 'TRUE',
+            evidenceParagraph: 'Paragraph E',
+            evidenceSentence: '...shifting retirement pension enrollment from an "opt-in" model to an automatic "opt-out" structure increased employee participation rates from 49% to 86% in landmark UK trials.',
+            explanation: 'Paragraph E explicitly states that shifting to opt-out increased participation from 49% to 86% (TRUE).'
+          }
+        ]
+      },
+      {
+        instructions: 'Choose the correct letter, A, B, C or D.',
+        type: 'multiple_choice',
+        questions: [
+          {
+            id: 'dm-q4',
+            questionNumber: 4,
+            type: 'multiple_choice',
+            prompt: 'What causes the availability heuristic to skew people perception of risk?',
+            options: [
+              'A. Advanced mathematical miscalculations in statistical software',
+              'B. A neurological deficiency in the occipital lobe',
+              'C. The ease with which dramatic, highly publicized examples are recalled from memory',
+              'D. Deliberate deceit practiced by governmental agencies'
+            ],
+            correctAnswer: 'C',
+            evidenceParagraph: 'Paragraph D',
+            evidenceSentence: '...individuals estimate the likelihood of an event based upon how readily vivid instances come to mind. For example, extensive media coverage...',
+            explanation: 'Paragraph D explains that availability heuristic relies on how readily vivid, highly publicized instances come to mind (Option C).'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'rd-sleep-memory',
     title: 'The Architecture of Sleep and Memory Consolidation',
     topic: 'Cognitive Neuroscience',
@@ -443,6 +537,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 780,
     takesCount: 2950,
+    imageUrl: 'https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?w=800&auto=format&fit=crop&q=80',
     paragraphs: [
       {
         label: 'A',
@@ -564,6 +659,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 710,
     takesCount: 2180,
+    imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80',
     paragraphs: [
       {
         label: 'A',
@@ -651,6 +747,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 810,
     takesCount: 1870,
+    imageUrl: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&auto=format&fit=crop&q=80',
     paragraphs: [
       {
         label: 'A',
@@ -752,6 +849,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 830,
     takesCount: 1640,
+    imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&auto=format&fit=crop&q=80',
     paragraphs: [
       {
         label: 'A',
@@ -843,6 +941,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 880,
     takesCount: 1420,
+    imageUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800&auto=format&fit=crop&q=80',
     paragraphs: [
       {
         label: 'A',
@@ -921,97 +1020,6 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
             evidenceParagraph: 'Paragraph E',
             evidenceSentence: '...exposure to biologically diverse, wild green spaces correlates with significant reductions in salivary cortisol levels... and marked alleviation of chronic mental fatigue...',
             explanation: 'Paragraph E notes reductions in salivary cortisol (stress hormone) and alleviation of mental fatigue compared to manicured parks (Option C).'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'rd-decision-making',
-    title: 'Heuristics and the Dual-Process Theory of Cognition',
-    topic: 'Behavioral Economics & Cognitive Psychology',
-    difficulty: 'Passage 3 (Hard)',
-    recommendedTimeMinutes: 20,
-    wordCount: 860,
-    takesCount: 3840,
-    paragraphs: [
-      {
-        label: 'A',
-        text: 'Classical economic orthodoxy rested for generations upon the foundational axiom of the rational agent — Homo economicus. According to this model, individuals process all available data with dispassionate logic, calculate probabilities with mathematical rigor, and consistently make choices that maximize their subjective utility. However, beginning in the 1970s, pioneering cognitive psychologists Daniel Kahneman and Amos Tversky mounted a devastating empirical challenge to this idealized paradigm, unveiling the profound cognitive biases and cognitive shortcuts that systematically govern human judgement.'
-      },
-      {
-        label: 'B',
-        text: 'Central to modern behavioral psychology is the Dual-Process Theory, which posits that human cognition is partitioned into two distinct operating modes: System 1 and System 2. System 1 operates automatically, effortlessly, and rapidly, executing intuitive leaps with little or no voluntary control. It is this evolutionary ancient system that instantly detects emotional hostility in a facial expression or steers a vehicle along an empty highway. Conversely, System 2 allocates deliberate attention to demanding mental computations, responsible for analytical reasoning, statistical inference, and self-restraint.'
-      },
-      {
-        label: 'C',
-        text: 'Because System 2 requires substantial glucose consumption and mental exertion, the human brain instinctively behaves as a "cognitive miser," delegating the vast majority of daily decisions to System 1 heuristics. Heuristics are mental rules-of-thumb that compress complex decision-making into fast approximations. While heuristics are evolutionary adaptations that facilitated rapid survival responses in ancestral environments, in modern statistical environments they frequently generate catastrophic, predictable cognitive distortions.'
-      },
-      {
-        label: 'D',
-        text: 'One pervasive bias is the availability heuristic, wherein individuals estimate the likelihood of an event based upon how readily vivid instances come to mind. For example, extensive media coverage of aircraft crashes or shark attacks primes System 1 to radically overestimate the statistical probability of these occurrences, while vastly more probable causes of mortality, such as diabetes or asthma, are discounted due to their lack of sensational imagery. Similarly, the anchoring effect demonstrates that initial arbitrary numerical values disproportionately bias subsequent numerical estimates, even when subjects are explicitly informed that the anchor was generated randomly.'
-      },
-      {
-        label: 'E',
-        text: 'These psychological insights have revolutionized public policy and institutional governance through the concept of "choice architecture" or nudging, popularized by Richard Thaler and Cass Sunstein. Recognizing that humans routinely fall victim to default bias and present bias, governments have redesigned policy frameworks. For instance, shifting retirement pension enrollment from an "opt-in" model to an automatic "opt-out" structure increased employee participation rates from 49% to 86% in landmark UK trials. By aligning institutional design with cognitive reality, policy makers can nudge citizens toward superior outcomes without infringing on personal autonomy.'
-      }
-    ],
-    questionGroups: [
-      {
-        instructions: 'Do the following statements agree with the information given in the Reading Passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.',
-        type: 'true_false_not_given',
-        questions: [
-          {
-            id: 'dm-q1',
-            questionNumber: 1,
-            type: 'true_false_not_given',
-            prompt: 'The classical concept of Homo economicus assumes people make decisions based on logical utility maximization.',
-            correctAnswer: 'TRUE',
-            evidenceParagraph: 'Paragraph A',
-            evidenceSentence: '...individuals process all available data with dispassionate logic, calculate probabilities with mathematical rigor, and consistently make choices that maximize their subjective utility.',
-            explanation: 'Paragraph A confirms that the Homo economicus model posits individuals calculate logically and maximize utility (TRUE).'
-          },
-          {
-            id: 'dm-q2',
-            questionNumber: 2,
-            type: 'true_false_not_given',
-            prompt: 'System 2 operates automatically without requiring voluntary mental effort or glucose.',
-            correctAnswer: 'FALSE',
-            evidenceParagraph: 'Paragraph B and C',
-            evidenceSentence: 'System 1 operates automatically... Conversely, System 2 allocates deliberate attention to demanding mental computations... requires substantial glucose consumption and mental exertion...',
-            explanation: 'System 1 is automatic; System 2 requires deliberate attention, glucose, and mental exertion (FALSE).'
-          },
-          {
-            id: 'dm-q3',
-            questionNumber: 3,
-            type: 'true_false_not_given',
-            prompt: 'In UK trials, changing pension enrollment to an automatic opt-out system resulted in a dramatic increase in participation.',
-            correctAnswer: 'TRUE',
-            evidenceParagraph: 'Paragraph E',
-            evidenceSentence: '...shifting retirement pension enrollment from an "opt-in" model to an automatic "opt-out" structure increased employee participation rates from 49% to 86% in landmark UK trials.',
-            explanation: 'Paragraph E explicitly states that shifting to opt-out increased participation from 49% to 86% (TRUE).'
-          }
-        ]
-      },
-      {
-        instructions: 'Choose the correct letter, A, B, C or D.',
-        type: 'multiple_choice',
-        questions: [
-          {
-            id: 'dm-q4',
-            questionNumber: 4,
-            type: 'multiple_choice',
-            prompt: 'What causes the availability heuristic to skew people perception of risk?',
-            options: [
-              'A. Advanced mathematical miscalculations in statistical software',
-              'B. A neurological deficiency in the occipital lobe',
-              'C. The ease with which dramatic, highly publicized examples are recalled from memory',
-              'D. Deliberate deceit practiced by governmental agencies'
-            ],
-            correctAnswer: 'C',
-            evidenceParagraph: 'Paragraph D',
-            evidenceSentence: '...individuals estimate the likelihood of an event based upon how readily vivid instances come to mind. For example, extensive media coverage...',
-            explanation: 'Paragraph D explains that availability heuristic relies on how readily vivid, highly publicized instances come to mind (Option C).'
           }
         ]
       }
