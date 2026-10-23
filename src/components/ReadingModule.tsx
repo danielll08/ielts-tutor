@@ -1582,39 +1582,65 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         </div>
       )}
 
-      {/* Official CD-IELTS Top Header (#1e293b Slate Navy) */}
-      <header className="h-14 flex-shrink-0 bg-[#1e293b] text-white px-4 sm:px-6 flex items-center justify-between border-b border-slate-700/80 z-30 shadow-sm">
-        <div className="flex items-center gap-3 sm:gap-4">
+      {/* DOL IELTS Practice Top Header (Crisp White #FFFFFF, border-b #E1E5EA) */}
+      <header className="h-14 flex-shrink-0 bg-white text-[#21262D] px-4 sm:px-6 flex items-center justify-between border-b border-[#E1E5EA] z-30 shadow-2xs">
+        {/* Left: Exit button, DOL Badge, Title & Subtitle */}
+        <div className="flex items-center gap-3 sm:gap-3.5">
           <button
             onClick={handleExitExam}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+            className="w-9 h-9 rounded-xl border border-[#E1E5EA] bg-white text-[#55606B] hover:text-[#21262D] hover:bg-slate-50 flex items-center justify-center transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-2xs"
             title="Return to Reading test catalog"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Quit Exam</span>
+            <X className="w-4 h-4" />
           </button>
 
-          <div className="h-5 w-px bg-white/20 hidden sm:block" />
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#2B52D4] text-white font-extrabold text-[11px] tracking-wider uppercase shadow-2xs">
+            DOL
+          </div>
+
+          <div className="h-6 w-px bg-[#E1E5EA] hidden sm:block" />
 
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white tracking-wide uppercase">
-                IELTS on Computer
-              </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/10 text-sky-300 font-mono tabular-nums">
-                Candidate: 041832
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-300 font-medium line-clamp-1 max-w-xs sm:max-w-md">
+            <h1 className="text-xs sm:text-sm font-bold text-[#21262D] line-clamp-1 max-w-xs sm:max-w-md">
               {selectedPassage.title}
+            </h1>
+            <p className="text-[11px] text-[#55606B] font-medium hidden md:block">
+              Passage {selectedPassage.id.replace('p', '')} • Academic Reading • LinearThinking™
             </p>
           </div>
         </div>
 
-        {/* Live Timing Mode Toggle + Countdown Indicator + In-Exam Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Split Screen Layout Presets (Inspired by DOL English) */}
-          <div className="hidden md:flex items-center bg-white/10 rounded-lg p-0.5 border border-white/15 text-xs font-semibold">
+        {/* Center: Authentic DOL Timer Readout Pill */}
+        <div className="flex items-center gap-2 bg-[#F8FAFC] px-3.5 py-1 rounded-full border border-[#E1E5EA] shadow-2xs">
+          <Clock className={`w-3.5 h-3.5 ${isTimed && timerSeconds < 300 ? 'text-rose-500 animate-pulse' : 'text-[#2B52D4]'}`} />
+          <span className="font-mono tabular-nums text-xs sm:text-sm font-bold text-[#313A44]">
+            {formatTime(timerSeconds)}
+          </span>
+          <div className="flex items-center gap-1 border-l border-[#E1E5EA] pl-2">
+            <button
+              onClick={() => setIsTimerRunning(!isTimerRunning)}
+              className="p-0.5 hover:text-[#2B52D4] text-slate-400 transition-colors cursor-pointer"
+              title={isTimerRunning ? 'Pause timer' : 'Start timer'}
+            >
+              {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            </button>
+            <button
+              onClick={() => {
+                setIsTimerRunning(false);
+                setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
+              }}
+              className="p-0.5 hover:text-[#2B52D4] text-slate-400 transition-colors cursor-pointer"
+              title="Reset timer"
+            >
+              <RotateCcw className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+
+        {/* Right: In-Exam Controls & Action Buttons */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Split Screen Layout Presets (DOL IELTS Ratios) */}
+          <div className="hidden md:flex items-center bg-[#F8FAFC] rounded-lg p-0.5 border border-[#E1E5EA] text-xs font-semibold">
             {[
               { ratio: 50, label: '50:50' },
               { ratio: 60, label: '60:40' },
@@ -1626,8 +1652,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 onClick={() => setSplitRatio(p.ratio)}
                 className={`px-2 py-1 rounded text-[11px] transition-all cursor-pointer ${
                   splitRatio === p.ratio
-                    ? 'bg-white text-slate-900 font-bold shadow-xs'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-white text-[#2B52D4] font-bold shadow-2xs border border-[#E1E5EA]'
+                    : 'text-[#55606B] hover:text-[#21262D]'
                 }`}
                 title={`Layout preset ${p.label}`}
               >
@@ -1636,135 +1662,80 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             ))}
           </div>
 
-          {/* Font Family Toggle (Sans vs Serif) */}
-          <div className="hidden lg:flex items-center bg-white/10 rounded-lg p-0.5 border border-white/15 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setFontFamily('sans')}
-              className={`px-2 py-1 rounded text-[11px] font-sans transition-all cursor-pointer ${
-                fontFamily === 'sans' ? 'bg-white text-slate-900 font-bold' : 'text-slate-300 hover:text-white'
-              }`}
-              title="Modern sans-serif typography (Inter)"
-            >
-              Inter
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontFamily('serif')}
-              className={`px-2 py-1 rounded text-[11px] font-serif transition-all cursor-pointer ${
-                fontFamily === 'serif' ? 'bg-white text-slate-900 font-bold' : 'text-slate-300 hover:text-white'
-              }`}
-              title="Editorial serif typography"
-            >
-              Serif
-            </button>
-          </div>
-
           {/* Typography Size Switcher (A- / A / A+) */}
-          <div className="flex items-center bg-white/10 rounded-lg p-0.5 border border-white/15 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setFontSize('sm')}
-              className={`px-2 py-1 rounded text-[11px] transition-all cursor-pointer ${
-                fontSize === 'sm' ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'
-              }`}
-              title="Small text"
-            >
-              A-
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontSize('base')}
-              className={`px-2 py-1 rounded text-[11px] transition-all cursor-pointer ${
-                fontSize === 'base' ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'
-              }`}
-              title="Standard text"
-            >
-              A
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontSize('lg')}
-              className={`px-2 py-1 rounded text-[11px] transition-all cursor-pointer ${
-                fontSize === 'lg' ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'
-              }`}
-              title="Large text"
-            >
-              A+
-            </button>
+          <div className="flex items-center bg-[#F8FAFC] rounded-lg p-0.5 border border-[#E1E5EA] text-xs font-bold text-[#55606B]">
+            {(['sm', 'base', 'lg'] as const).map((sz, i) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => setFontSize(sz)}
+                className={`px-2 py-1 rounded text-[11px] transition-all cursor-pointer ${
+                  fontSize === sz
+                    ? 'bg-white text-[#2B52D4] font-bold shadow-2xs border border-[#E1E5EA]'
+                    : 'hover:text-[#21262D]'
+                }`}
+                title={i === 0 ? 'Small text' : i === 1 ? 'Standard text' : 'Large text'}
+              >
+                {i === 0 ? 'A-' : i === 1 ? 'A' : 'A+'}
+              </button>
+            ))}
           </div>
 
-          {/* Live Timer Display */}
-          <div className="flex items-center gap-1.5 sm:gap-2 bg-white/10 px-2.5 py-1.5 rounded-lg border border-white/20 font-mono tabular-nums text-xs sm:text-sm font-bold text-white">
-            <Clock className={`w-3.5 h-3.5 ${isTimed && timerSeconds < 300 ? 'text-rose-400 animate-pulse' : 'text-sky-300'}`} />
-            <span className="text-[10px] font-sans font-semibold text-slate-300 uppercase hidden lg:inline">
-              {isTimed ? 'Remaining:' : 'Elapsed:'}
-            </span>
-            <span>{formatTime(timerSeconds)}</span>
-            <button
-              onClick={() => setIsTimerRunning(!isTimerRunning)}
-              className="p-0.5 hover:text-sky-300 text-slate-300 transition-colors cursor-pointer"
-              title={isTimerRunning ? 'Pause timer' : 'Start timer'}
-            >
-              {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-            </button>
-            <button
-              onClick={() => {
-                setIsTimerRunning(false);
-                setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
-              }}
-              className="p-0.5 hover:text-sky-300 text-slate-400 transition-colors cursor-pointer"
-              title="Reset timer"
-            >
-              <RotateCcw className="w-3 h-3" />
-            </button>
-          </div>
-
-          {/* Vocabulary Drawer Toggle (DOL Vocab & Saved Notebook Feature) */}
+          {/* Vocabulary Drawer Toggle (DOL Personal Notebook) */}
           <button
             type="button"
             onClick={() => setIsVocabDrawerOpen(!isVocabDrawerOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-2xs ${
               isVocabDrawerOpen
-                ? 'bg-amber-400 text-slate-900 border-amber-300 font-bold'
-                : 'bg-white/10 hover:bg-white/20 text-amber-200 border-white/20'
+                ? 'bg-amber-100 text-amber-900 border-amber-300 font-bold'
+                : 'bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border-[#E1E5EA]'
             }`}
             title="Open Academic Vocabulary & Saved Notebook"
           >
-            <Bookmark className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Vocab</span>
-            <span className="px-1.5 py-0.2 bg-black/20 rounded text-[10px] font-mono">
+            <Bookmark className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            <span className="hidden sm:inline">Notebook</span>
+            <span className="px-1.5 py-0.2 bg-white rounded-full text-[10px] font-mono border border-[#E1E5EA]">
               {(selectedPassage.vocabularyList?.length || 0) + (savedVocabList.length > 0 ? ` · ${savedVocabList.length}★` : '')}
             </span>
           </button>
 
-          {/* Lexicon Action */}
-          {onOpenDictionary && (
-            <button
-              onClick={() => onOpenDictionary()}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-sky-200 bg-[#2b52d4]/80 hover:bg-[#2b52d4] rounded-lg border border-sky-400/40 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs"
-              title="Look up words in Oxford & Cambridge Dictionaries"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-sky-200" />
-              <span className="hidden sm:inline">Lexicon</span>
-            </button>
+          {/* DOL Instant Feedback Switch for Untimed Practice Mode */}
+          {!isTimed && !evaluationResult && (
+            <div className="hidden lg:flex items-center gap-1.5 bg-[#F8FAFC] px-2.5 py-1 rounded-xl border border-[#E1E5EA] text-xs">
+              <Zap className={`w-3.5 h-3.5 ${instantCheckEnabled ? 'text-amber-500 fill-amber-500' : 'text-slate-400'}`} />
+              <span className="font-semibold text-slate-700 text-[11px]">Instant Check:</span>
+              <button
+                type="button"
+                onClick={() => setInstantCheckEnabled(!instantCheckEnabled)}
+                className={`relative inline-flex h-4 w-7 flex-shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                  instantCheckEnabled ? 'bg-[#2B52D4]' : 'bg-slate-300'
+                }`}
+                title={instantCheckEnabled ? 'Disable instant answer check' : 'Enable instant answer check'}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+                    instantCheckEnabled ? 'translate-x-3' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
           )}
 
           {/* Candidate Scratchpad Toggle */}
           <button
             type="button"
             onClick={() => setIsScratchpadOpen(!isScratchpadOpen)}
-            className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-xl border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-2xs ${
               isScratchpadOpen
-                ? 'bg-indigo-600 text-white border-indigo-500 font-bold'
-                : 'bg-white/10 hover:bg-white/20 text-indigo-200 border-white/20'
+                ? 'bg-indigo-600 text-white border-indigo-600 font-bold'
+                : 'bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border-[#E1E5EA]'
             }`}
             title="Candidate Scratchpad for test notes & outlines"
           >
             <FileEdit className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Notes</span>
             {scratchpadNotes.trim() && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             )}
           </button>
 
@@ -1772,7 +1743,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           <button
             type="button"
             onClick={handleToggleFullscreen}
-            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl border border-[#E1E5EA] bg-[#F8FAFC] hover:bg-slate-100 text-[#55606B] hover:text-[#21262D] transition-colors cursor-pointer shadow-2xs"
             title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen Exam Mode'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -2038,29 +2009,33 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </div>
         </div>
 
-        {/* Resizer Divider Bar (Desktop only) */}
+        {/* Resizer Divider Bar (Desktop only, DOL English "Kéo chỉnh" Style) */}
         <div
           onMouseDown={() => setIsDraggingSplitter(true)}
-          className="hidden lg:flex w-2 items-center justify-center cursor-col-resize hover:bg-[#2b52d4]/20 active:bg-[#2b52d4]/40 transition-colors z-20 flex-shrink-0 bg-slate-100 border-r border-l border-slate-200"
+          className="hidden lg:flex w-2.5 items-center justify-center cursor-col-resize hover:bg-[#2B52D4]/20 active:bg-[#2B52D4]/40 transition-colors z-20 flex-shrink-0 bg-[#F2F4F7] border-r border-l border-[#E1E5EA] group select-none"
           title="Drag to resize passage and questions"
         >
-          <div className="w-0.5 h-8 bg-slate-400 rounded-full" />
+          <div className="flex flex-col gap-1 items-center">
+            <div className="w-1 h-1 rounded-full bg-slate-400 group-hover:bg-[#2B52D4] transition-colors" />
+            <div className="w-1 h-1 rounded-full bg-slate-400 group-hover:bg-[#2B52D4] transition-colors" />
+            <div className="w-1 h-1 rounded-full bg-slate-400 group-hover:bg-[#2B52D4] transition-colors" />
+          </div>
         </div>
 
         {/* Right Pane: Questions Pane */}
         <div
           style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? `${100 - splitRatio}%` : '100%' }}
-          className="h-full flex flex-col bg-[#f8fafc] overflow-hidden"
+          className="h-full flex flex-col bg-[#F8FAFC] overflow-hidden"
         >
           {/* Questions Fixed Sub-Header */}
-          <div className="h-12 border-b border-slate-200 bg-white px-5 sm:px-8 flex items-center justify-between flex-shrink-0 z-10">
+          <div className="h-12 border-b border-[#E1E5EA] bg-white px-5 sm:px-8 flex items-center justify-between flex-shrink-0 z-10">
             <div className="flex items-center gap-2">
-              <h2 className="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#2b52d4]" />
+              <h2 className="text-xs sm:text-sm font-bold text-[#21262D] uppercase tracking-wider flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#2B52D4]" />
                 <span>Questions Pane</span>
               </h2>
               {flaggedCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1">
                   <Flag className="w-2.5 h-2.5 fill-amber-500 text-amber-600" />
                   <span>{flaggedCount} Flagged</span>
                 </span>
@@ -2068,29 +2043,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </div>
 
             <div className="flex items-center gap-2.5">
-              {/* DOL Instant Feedback Switch for Untimed Practice Mode */}
-              {!isTimed && !evaluationResult && (
-                <div className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 text-xs transition-colors">
-                  <Zap className={`w-3.5 h-3.5 ${instantCheckEnabled ? 'text-amber-500 fill-amber-500' : 'text-slate-400'}`} />
-                  <span className="font-semibold text-slate-700 hidden sm:inline text-[11px]">Instant Check:</span>
-                  <button
-                    type="button"
-                    onClick={() => setInstantCheckEnabled(!instantCheckEnabled)}
-                    className={`relative inline-flex h-4 w-7 flex-shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      instantCheckEnabled ? 'bg-[#2563eb]' : 'bg-slate-300'
-                    }`}
-                    title={instantCheckEnabled ? 'Disable instant answer check' : 'Enable instant answer check'}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
-                        instantCheckEnabled ? 'translate-x-3' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-                </div>
-              )}
-
-              <span className="text-xs font-mono font-bold text-[#2b52d4] bg-[#edf2fd] px-2.5 py-1 rounded-full border border-[#2b52d4]/20">
+              <span className="text-xs font-mono font-bold text-[#2B52D4] bg-[#EFF4FE] px-3 py-1 rounded-full border border-[#2B52D4]/20 shadow-2xs">
                 {answeredCount} / {allQuestions.length} answered
               </span>
             </div>
@@ -2866,13 +2819,18 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                             </div>
                           )}
 
-                          {/* MATCHING INFORMATION (WHICH PARAGRAPH CONTAINS THE STATEMENT) */}
+                          {/* MATCHING INFORMATION (WHICH PARAGRAPH CONTAINS THE STATEMENT - DOL IELTS TABLE) */}
                           {q.type === 'matching_information' && (
-                            <div className="mt-3">
-                              <div className="text-[11px] font-semibold text-slate-500 mb-2">
-                                Select Paragraph:
+                            <div className="mt-3.5 space-y-2">
+                              <div className="flex items-center justify-between text-[11px] font-semibold text-[#55606B]">
+                                <span>Select Matching Paragraph:</span>
+                                {userAnswer && (
+                                  <span className="text-xs font-bold text-[#2B52D4] bg-[#EFF4FE] px-2 py-0.5 rounded-md border border-[#2B52D4]/20">
+                                    Selected: Paragraph {userAnswer}
+                                  </span>
+                                )}
                               </div>
-                              <div className="flex flex-wrap gap-2">
+                              <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
                                 {selectedPassage.paragraphs.map((p) => {
                                   const letter = p.label;
                                   const isChosen = userAnswer?.toUpperCase() === letter;
@@ -2884,14 +2842,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                       type="button"
                                       disabled={Boolean(evaluationResult)}
                                       onClick={() => handleSelectAnswer(q.id, letter)}
-                                      className={`w-9 h-9 rounded-xl text-xs font-bold font-mono transition-all border flex items-center justify-center cursor-pointer ${
+                                      className={`h-9 rounded-xl text-xs font-bold font-mono transition-all border flex items-center justify-center cursor-pointer shadow-2xs ${
                                         isTheRightAnswer
-                                          ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                                          ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs font-black ring-2 ring-emerald-300'
                                           : isChosen
                                           ? evaluationResult && !detailed?.isCorrect
                                             ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
-                                            : 'bg-[#2563eb] border-[#2563eb] text-white shadow-xs'
-                                          : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'
+                                            : 'bg-[#2B52D4] border-[#2B52D4] text-white shadow-xs font-bold ring-1 ring-[#2B52D4]'
+                                          : 'bg-white border-[#E1E5EA] text-[#55606B] hover:border-[#2B52D4] hover:text-[#2B52D4] hover:bg-[#EFF4FE]'
                                       }`}
                                       title={`Paragraph ${letter}`}
                                     >
@@ -3201,21 +3159,26 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         </div>
       </div>
 
-      {/* Official CD-IELTS Question Navigator Bar (Fixed at bottom) */}
-      <footer className="h-16 flex-shrink-0 bg-white border-t border-slate-200 px-4 sm:px-8 flex items-center justify-between z-30 shadow-xs">
-        {/* Left: Question Navigator & Palette Filter */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider hidden sm:inline">
-            Questions:
-          </span>
+      {/* Authentic DOL IELTS Bottom Navigation Bar (NavbarBotOnlineTestPracticeTestReading) */}
+      <footer className="h-16 flex-shrink-0 bg-white border-t border-[#E1E5EA] px-4 sm:px-6 flex items-center justify-between z-30 shadow-[0_-4px_8px_rgba(0,0,0,0.04)]">
+        {/* Left: Test Status & Answered Progress */}
+        <div className="flex items-center gap-3.5">
+          <div className="hidden sm:block">
+            <p className="text-xs font-bold text-[#313A44] leading-tight">
+              {evaluationResult ? 'Review Mode' : isTimed ? 'Timed Exam' : 'Practice Test'}
+            </p>
+            <p className="text-[11px] text-[#55606B] font-medium leading-tight mt-0.5">
+              Answered {answeredCount} / {allQuestions.length}
+            </p>
+          </div>
 
           {/* Palette Filter Pills */}
-          <div className="hidden md:flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 text-[11px] font-semibold">
+          <div className="hidden md:flex items-center bg-[#F8FAFC] rounded-lg p-0.5 border border-[#E1E5EA] text-[11px] font-semibold">
             <button
               type="button"
               onClick={() => setPaletteFilter('all')}
               className={`px-2.5 py-0.5 rounded transition-all cursor-pointer ${
-                paletteFilter === 'all' ? 'bg-white text-slate-900 font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                paletteFilter === 'all' ? 'bg-white text-[#2B52D4] font-bold shadow-2xs border border-[#E1E5EA]' : 'text-[#55606B] hover:text-[#21262D]'
               }`}
             >
               All ({allQuestions.length})
@@ -3224,7 +3187,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               type="button"
               onClick={() => setPaletteFilter('unanswered')}
               className={`px-2.5 py-0.5 rounded transition-all cursor-pointer ${
-                paletteFilter === 'unanswered' ? 'bg-white text-slate-900 font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                paletteFilter === 'unanswered' ? 'bg-white text-[#2B52D4] font-bold shadow-2xs border border-[#E1E5EA]' : 'text-[#55606B] hover:text-[#21262D]'
               }`}
             >
               Unanswered ({unansweredCount})
@@ -3234,7 +3197,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 type="button"
                 onClick={() => setPaletteFilter('flagged')}
                 className={`px-2.5 py-0.5 rounded transition-all flex items-center gap-1 cursor-pointer ${
-                  paletteFilter === 'flagged' ? 'bg-white text-amber-900 font-bold shadow-xs' : 'text-amber-700 hover:text-amber-900'
+                  paletteFilter === 'flagged' ? 'bg-white text-amber-900 font-bold shadow-2xs border border-[#E1E5EA]' : 'text-amber-700 hover:text-amber-900'
                 }`}
               >
                 <Flag className="w-2.5 h-2.5 fill-amber-500" />
@@ -3242,58 +3205,64 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               </button>
             )}
           </div>
-
-          {/* Question Palette Buttons */}
-          <div className="flex items-center gap-1.5 overflow-x-auto max-w-[40vw]">
-            {allQuestions.map((q) => {
-              const isAnswered = Boolean(userAnswers[q.id]?.trim());
-              const isFlagged = Boolean(flaggedQuestions[q.id]);
-              const detailed = evaluationResult?.detailedAnswers.find(
-                (d) => d.questionNumber === q.questionNumber
-              );
-              const isActive = activeQuestionId === q.id;
-
-              if (paletteFilter === 'unanswered' && isAnswered) return null;
-              if (paletteFilter === 'flagged' && !isFlagged) return null;
-
-              return (
-                <button
-                  key={q.id}
-                  onClick={() => {
-                    setActiveQuestionId(q.id);
-                    const el = document.getElementById(`q-${q.id}`);
-                    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  }}
-                  className={`w-8 h-8 rounded-lg text-xs font-bold font-mono tabular-nums transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center relative flex-shrink-0 cursor-pointer ${
-                    isActive ? 'ring-2 ring-[#2b52d4]' : ''
-                  } ${
-                    detailed
-                      ? detailed.isCorrect
-                        ? 'bg-emerald-600 text-white shadow-xs ring-1 ring-emerald-700/20'
-                        : 'bg-rose-600 text-white shadow-xs ring-1 ring-rose-700/20'
-                      : isAnswered
-                      ? 'bg-[#2b52d4] text-white shadow-xs'
-                      : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
-                  }`}
-                  title={`Question ${q.questionNumber}${isFlagged ? ' (Flagged for review)' : ''}`}
-                >
-                  {q.questionNumber}
-                  {isFlagged && !evaluationResult && (
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-400 rounded-full border border-white" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Center: Prev / Next Steppers */}
+        {/* Center: DOL Question Number Buttons */}
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-[50vw] sm:max-w-[45vw] py-1 px-1">
+          {allQuestions.map((q) => {
+            const isAnswered = Boolean(userAnswers[q.id]?.trim());
+            const isFlagged = Boolean(flaggedQuestions[q.id]);
+            const detailed = evaluationResult?.detailedAnswers.find(
+              (d) => d.questionNumber === q.questionNumber
+            );
+            const isActive = activeQuestionId === q.id;
+            const isInstantChecked = Boolean(checkedQuestions[q.id]);
+            const isInstantCorrect = isInstantChecked && checkIsQuestionCorrect(q, userAnswers[q.id]);
+
+            if (paletteFilter === 'unanswered' && isAnswered) return null;
+            if (paletteFilter === 'flagged' && !isFlagged) return null;
+
+            return (
+              <button
+                key={q.id}
+                onClick={() => {
+                  setActiveQuestionId(q.id);
+                  const el = document.getElementById(`q-${q.id}`);
+                  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }}
+                className={`w-9 h-9 rounded-[10px] text-xs font-bold font-mono tabular-nums transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center relative flex-shrink-0 cursor-pointer shadow-2xs ${
+                  isActive ? 'ring-2 ring-[#2B52D4] border-[#2B52D4]' : ''
+                } ${
+                  detailed
+                    ? detailed.isCorrect
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'bg-rose-600 text-white shadow-xs'
+                    : isInstantChecked
+                    ? isInstantCorrect
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'bg-rose-600 text-white shadow-xs'
+                    : isAnswered
+                    ? 'bg-[#EFF4FE] border border-[#2B52D4] text-[#2B52D4] font-bold'
+                    : 'bg-white border border-[#E1E5EA] text-[#55606B] hover:border-slate-400 hover:bg-slate-50'
+                }`}
+                title={`Question ${q.questionNumber}${isFlagged ? ' (Flagged for review)' : ''}`}
+              >
+                {q.questionNumber}
+                {isFlagged && !evaluationResult && (
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full ring-1 ring-white" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right: Prev / Next Navigation & Submit Button */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleNavigatePrev}
             disabled={activeQuestionIndex <= 0}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E1E5EA] text-xs font-semibold text-[#55606B] hover:text-[#21262D] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Prev</span>
@@ -3303,26 +3272,26 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             type="button"
             onClick={handleNavigateNext}
             disabled={activeQuestionIndex >= allQuestions.length - 1}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E1E5EA] text-xs font-semibold text-[#55606B] hover:text-[#21262D] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
-        </div>
 
-        {/* Right: Progress Count & Submit Button */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500 font-mono tabular-nums hidden sm:inline">
-            {answeredCount} of {allQuestions.length} answered
-          </span>
           {!evaluationResult && (
             <button
               type="button"
-              onClick={() => setIsSubmitModalOpen(true)}
+              onClick={() => {
+                if (unansweredCount > 0) {
+                  setIsSubmitModalOpen(true);
+                } else {
+                  handleConfirmSubmit();
+                }
+              }}
               disabled={answeredCount === 0}
-              className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#2b52d4] hover:bg-[#1e40af] shadow-xs transition-all duration-150 ease-out disabled:opacity-40 active:scale-[0.98] cursor-pointer"
+              className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#2B52D4] hover:bg-[#1E40AF] transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Submit Test
+              <span>Submit Test</span>
             </button>
           )}
         </div>
