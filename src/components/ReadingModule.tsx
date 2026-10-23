@@ -304,11 +304,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             const range = selection.getRangeAt(0);
             const rect = range.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
-              const top = rect.top + window.scrollY - 52;
-              const left = rect.left + window.scrollX + rect.width / 2;
+              const top = rect.top - 50;
+              const left = rect.left + rect.width / 2;
               setFloatingAction({
                 text,
-                coords: { top: top > 10 ? top : rect.bottom + window.scrollY + 8, left },
+                coords: { top: top > 10 ? top : rect.bottom + 8, left },
               });
               return;
             }
@@ -1024,7 +1024,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         <div
           id="passage-selection-toolbar"
           style={{
-            position: 'absolute',
+            position: 'fixed',
             top: `${floatingAction.coords.top}px`,
             left: `${floatingAction.coords.left}px`,
             transform: 'translateX(-50%)',

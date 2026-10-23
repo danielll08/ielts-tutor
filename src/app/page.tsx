@@ -946,8 +946,10 @@ export default function Home() {
         </footer>
       )}
 
-      {/* Global Floating Selection Lookup Tooltip */}
-      <SelectionLookupTooltip onLookup={handleOpenDictionary} />
+      {/* Global Floating Selection Lookup Tooltip (only for Writing/general text; ReadingModule has its own dedicated toolbar) */}
+      {activeTab !== 'reading' && !isReadingExam && (
+        <SelectionLookupTooltip onLookup={handleOpenDictionary} />
+      )}
 
       {/* Oxford & Cambridge Lexicon Modal */}
       <DictionaryModal

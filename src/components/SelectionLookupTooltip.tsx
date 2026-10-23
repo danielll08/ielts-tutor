@@ -22,6 +22,23 @@ export const SelectionLookupTooltip: React.FC<SelectionLookupTooltipProps> = ({ 
           return;
         }
 
+        // Never trigger inside reading passage or reading exam - ReadingModule has its own dedicated rich toolbar
+        const anchorNode = selection.anchorNode;
+        const targetEl = anchorNode?.nodeType === Node.ELEMENT_NODE
+          ? (anchorNode as HTMLElement)
+          : anchorNode?.parentElement;
+
+        if (
+          targetEl?.closest('#reading-passage-text') ||
+          targetEl?.closest('#passage-selection-toolbar') ||
+          targetEl?.closest('.reading-module-container') ||
+          (anchorNode && document.getElementById('reading-passage-text')?.contains(anchorNode))
+        ) {
+          setSelectedWord(null);
+          setCoords(null);
+          return;
+        }
+
         const text = selection.toString().trim();
         // Check if it's a reasonable word or short compound (2 to 35 chars, no excessive spaces)
         if (text.length >= 2 && text.length <= 35 && !text.includes('\n')) {
@@ -31,10 +48,10 @@ export const SelectionLookupTooltip: React.FC<SelectionLookupTooltipProps> = ({ 
               const range = selection.getRangeAt(0);
               const rect = range.getBoundingClientRect();
               if (rect.width > 0 && rect.height > 0) {
-                // Calculate position above selection or below if too close to top
-                const top = rect.top + window.scrollY - 36;
-                const left = rect.left + window.scrollX + rect.width / 2;
-                setCoords({ top: top > 10 ? top : rect.bottom + window.scrollY + 8, left });
+                // Fixed viewport coordinates
+                const top = rect.top - 40;
+                const left = rect.left + rect.width / 2;
+                setCoords({ top: top > 10 ? top : rect.bottom + 8, left });
                 setSelectedWord(cleanText);
                 return;
               }
@@ -71,7 +88,7 @@ export const SelectionLookupTooltip: React.FC<SelectionLookupTooltipProps> = ({ 
     <div
       id="selection-lookup-pill"
       style={{
-        position: 'absolute',
+        position: 'fixed',
         top: `${coords.top}px`,
         left: `${coords.left}px`,
         transform: 'translateX(-50%)',
