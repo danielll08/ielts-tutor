@@ -715,9 +715,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         <div className="flex flex-col lg:flex-row items-start justify-between gap-8 pt-2 pb-2">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 mb-3">
-              <span className="w-5 h-[2px] bg-[#c84b31] inline-block" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#c84b31]">
-                Cambridge & Actual Test Item Pool
+              <span className="w-5 h-[2px] bg-[#2563eb] inline-block" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
+                Official Item Pool
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#181c22] tracking-tight leading-[1.15]">
@@ -734,13 +734,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <h3 className="font-bold text-sm sm:text-base text-[#181c22]">
                 Your next chapter starts here.
               </h3>
-              <BookOpen className="w-4 h-4 text-[#c84b31]" />
+              <BookOpen className="w-4 h-4 text-[#2563eb]" />
             </div>
 
             <div className="space-y-3.5 pt-1">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#fef0ed] text-[#c84b31] flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Clock className="w-4 h-4 text-[#c84b31]" />
+                <div className="w-8 h-8 rounded-lg bg-[#e8effe] text-[#2563eb] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Clock className="w-4 h-4 text-[#2563eb]" />
                 </div>
                 <div>
                   <h4 className="font-bold text-xs text-[#181c22]">Timed Exam</h4>
@@ -772,7 +772,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <h2 className="text-xl font-bold text-[#181c22] tracking-tight">
                 Find your next read
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#fef0ed] text-[#c84b31] border border-[#fbd7d0]">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e8effe] text-[#2563eb] border border-[#dbe4fc]">
                 {filteredPassages.length} Tests Ready
               </span>
             </div>
@@ -790,7 +790,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 value={catalogSearch}
                 onChange={(e) => setCatalogSearch(e.target.value)}
                 placeholder="Search tests by title, topic, or keyword (e.g. Flower Power, Memory, Robot)..."
-                className="w-full bg-white border border-[#ebe6df] rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm text-[#181c22] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#c84b31]/20 focus:border-[#c84b31] transition-all shadow-2xs"
+                className="w-full bg-white border border-[#ebe6df] rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm text-[#181c22] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] transition-all shadow-2xs"
               />
               {catalogSearch && (
                 <button
@@ -851,7 +851,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <select
                 value={catalogTopic}
                 onChange={(e) => setCatalogTopic(e.target.value)}
-                className="bg-white border border-[#ebe6df] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#181c22] focus:outline-none focus:ring-1 focus:ring-[#c84b31] shadow-2xs cursor-pointer"
+                className="bg-white border border-[#ebe6df] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#181c22] focus:outline-none focus:ring-1 focus:ring-[#2563eb] shadow-2xs cursor-pointer"
               >
                 <option value="all">All Topics</option>
                 {availableTopics.map((topic) => (
@@ -880,7 +880,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 {/* Card Cover Image with Badges */}
                 <div className="relative h-44 w-full overflow-hidden bg-slate-100 flex-shrink-0">
                   <img
-                    src={passage.imageUrl || 'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=800&auto=format&fit=crop&q=80'}
+                    src={passage.imageUrl || '/images/reading/flower-power.jpg'}
                     alt={passage.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
@@ -890,7 +890,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   </div>
                   {/* Bottom-Right Featured Badge */}
                   {isFeatured && (
-                    <div className="absolute bottom-3 right-3 bg-[#c84b31] text-white text-[9px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
+                    <div className="absolute bottom-3 right-3 bg-[#2563eb] text-white text-[9px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
                       <span>★</span>
                       <span>FEATURED TEST</span>
                     </div>
@@ -908,7 +908,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     {/* Title */}
                     <h3
                       onClick={() => handleStartExam(passage, true)}
-                      className="font-extrabold text-[#181c22] text-base sm:text-lg leading-snug group-hover:text-[#c84b31] transition-colors line-clamp-2 cursor-pointer"
+                      className="font-extrabold text-[#181c22] text-base sm:text-lg leading-snug group-hover:text-[#2563eb] transition-colors line-clamp-2 cursor-pointer"
                     >
                       {passage.title}
                     </h3>
@@ -916,7 +916,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     {/* Subtitle / Source info */}
                     <div className="text-[11px] font-semibold">
                       {passage.subtitle ? (
-                        <span className="text-[#c84b31] line-clamp-1">{passage.subtitle}</span>
+                        <span className="text-[#2563eb] line-clamp-1">{passage.subtitle}</span>
                       ) : (
                         <span className="text-[#8c94a4] tracking-wider uppercase text-[10px] font-bold">
                           ACADEMIC READING • COMPUTER-DELIVERED
@@ -945,8 +945,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                     {/* Social proof stats row */}
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#c84b31] font-semibold flex items-center gap-1">
-                        <Flame className="w-3.5 h-3.5 text-[#c84b31]" />
+                      <span className="text-[#2563eb] font-semibold flex items-center gap-1">
+                        <Flame className="w-3.5 h-3.5 text-[#2563eb]" />
                         <span>{(passage.takesCount || 3840).toLocaleString()} takes</span>
                       </span>
                       <span className="text-[#8c94a4] font-medium flex items-center gap-1 font-mono">
@@ -960,7 +960,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       <button
                         type="button"
                         onClick={() => handleStartExam(passage, true)}
-                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#c84b31] hover:bg-[#b33e25] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#2563eb] hover:bg-[#1d4ed8] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                         title="Simulate official exam with countdown timer"
                       >
                         <Clock className="w-3.5 h-3.5 text-white/90" />

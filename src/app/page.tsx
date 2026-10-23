@@ -28,8 +28,209 @@ import {
   ChevronLeft,
   RotateCw,
   Play,
-  Volume2
+  Volume2,
+  PenTool,
+  Sparkles,
+  ArrowRight,
+  Mail,
+  Workflow
 } from 'lucide-react';
+
+function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
+  if (topic.type === 'task1_academic') {
+    const isLine = topic.chart_type?.toLowerCase().includes('line') || topic.chart_config?.type === 'line';
+    const isBar = topic.chart_type?.toLowerCase().includes('bar') || topic.chart_config?.type === 'bar';
+    const isPie = topic.chart_type?.toLowerCase().includes('pie') || topic.chart_config?.type === 'pie';
+    const isProcess = topic.chart_type?.toLowerCase().includes('process') || topic.chart_config?.type === 'process';
+
+    return (
+      <div className="relative h-36 w-full bg-slate-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe6df] group-hover:bg-slate-950 transition-colors">
+        {/* Top Badges */}
+        <div className="flex items-center justify-between z-10">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 bg-sky-950/80 border border-sky-800/80 px-2 py-0.5 rounded">
+            TASK 1 VISUAL PROMPT
+          </span>
+          <span className="text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">
+            {topic.chart_type || 'Academic Visual'}
+          </span>
+        </div>
+
+        {/* Center SVG Graphic Preview */}
+        <div className="flex-1 flex items-center justify-center py-1">
+          {isLine && (
+            <svg viewBox="0 0 200 60" className="w-full h-full opacity-90 stroke-current">
+              <line x1="10" y1="10" x2="190" y2="10" stroke="#334155" strokeDasharray="3 3" strokeWidth="0.8" />
+              <line x1="10" y1="30" x2="190" y2="30" stroke="#334155" strokeDasharray="3 3" strokeWidth="0.8" />
+              <line x1="10" y1="50" x2="190" y2="50" stroke="#334155" strokeDasharray="3 3" strokeWidth="0.8" />
+              <polyline
+                fill="none"
+                stroke="#38bdf8"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points="15,48 50,38 90,26 130,22 165,15 185,12"
+              />
+              <polyline
+                fill="none"
+                stroke="#34d399"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points="15,16 50,22 90,32 130,36 165,42 185,46"
+              />
+              <circle cx="90" cy="26" r="3" fill="#38bdf8" />
+              <circle cx="165" cy="15" r="3" fill="#38bdf8" />
+              <circle cx="90" cy="32" r="3" fill="#34d399" />
+              <circle cx="165" cy="42" r="3" fill="#34d399" />
+            </svg>
+          )}
+
+          {isBar && (
+            <svg viewBox="0 0 200 60" className="w-full h-full opacity-90">
+              <line x1="10" y1="54" x2="190" y2="54" stroke="#475569" strokeWidth="1" />
+              <rect x="25" y="24" width="12" height="30" rx="2" fill="#38bdf8" />
+              <rect x="39" y="14" width="12" height="40" rx="2" fill="#818cf8" />
+              <rect x="70" y="30" width="12" height="24" rx="2" fill="#38bdf8" />
+              <rect x="84" y="20" width="12" height="34" rx="2" fill="#818cf8" />
+              <rect x="115" y="18" width="12" height="36" rx="2" fill="#38bdf8" />
+              <rect x="129" y="8" width="12" height="46" rx="2" fill="#818cf8" />
+              <rect x="160" y="34" width="12" height="20" rx="2" fill="#38bdf8" />
+              <rect x="174" y="22" width="12" height="32" rx="2" fill="#818cf8" />
+            </svg>
+          )}
+
+          {isPie && (
+            <div className="flex items-center justify-center gap-6 w-full h-full">
+              <svg viewBox="0 0 60 60" className="w-14 h-14 transform -rotate-90 flex-shrink-0">
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#334155" strokeWidth="10" />
+                <circle
+                  cx="30"
+                  cy="30"
+                  r="22"
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="10"
+                  strokeDasharray="42 100"
+                  strokeDashoffset="0"
+                />
+                <circle
+                  cx="30"
+                  cy="30"
+                  r="22"
+                  fill="none"
+                  stroke="#fbbf24"
+                  strokeWidth="10"
+                  strokeDasharray="32 100"
+                  strokeDashoffset="-42"
+                />
+                <circle
+                  cx="30"
+                  cy="30"
+                  r="22"
+                  fill="none"
+                  stroke="#34d399"
+                  strokeWidth="10"
+                  strokeDasharray="26 100"
+                  strokeDashoffset="-74"
+                />
+              </svg>
+              <div className="space-y-0.5 text-[10px] text-slate-300 font-sans">
+                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-xs bg-sky-400" />Housing (35%)</div>
+                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-xs bg-amber-400" />Food & Dining (28%)</div>
+                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-xs bg-emerald-400" />Transport (22%)</div>
+              </div>
+            </div>
+          )}
+
+          {isProcess && (
+            <div className="flex items-center justify-center gap-1.5 w-full px-2">
+              {[
+                { n: '1', l: 'Plucking' },
+                { n: '2', l: 'Withering' },
+                { n: '3', l: 'Rolling' },
+                { n: '4', l: 'Drying' },
+              ].map((s, idx) => (
+                <React.Fragment key={s.n}>
+                  <div className="bg-slate-800 border border-slate-700 rounded-lg p-1.5 text-center flex-1">
+                    <span className="text-[8px] font-extrabold text-indigo-400 block uppercase">STEP {s.n}</span>
+                    <span className="text-[10px] font-bold text-slate-200 block truncate">{s.l}</span>
+                  </div>
+                  {idx < 3 && <span className="text-slate-500 text-xs font-bold">→</span>}
+                </React.Fragment>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Bottom subtle bar */}
+        <div className="text-[10px] text-slate-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-slate-800/80">
+          <span>Figure 1 • Source: National Statistics</span>
+          <span className="text-sky-400 font-semibold">Ready to synthesize</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (topic.type === 'task2') {
+    return (
+      <div className="relative h-36 w-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe6df] group-hover:from-slate-950 group-hover:to-slate-950 transition-colors">
+        <div className="flex items-center justify-between z-10">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300 bg-purple-950/80 border border-purple-800/80 px-2 py-0.5 rounded">
+            TASK 2 ESSAY PROMPT
+          </span>
+          <span className="text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">
+            {topic.category || 'Discursive Essay'}
+          </span>
+        </div>
+
+        {/* Center Graphic */}
+        <div className="flex items-center justify-center gap-4 py-1">
+          <div className="w-11 h-11 rounded-xl bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-300 shadow-xs">
+            <PenTool className="w-5 h-5" />
+          </div>
+          <div className="space-y-0.5">
+            <span className="text-xs font-bold text-slate-100 block">Structured Academic Argument</span>
+            <span className="text-[10px] text-slate-400 block">Introduction • Body Arguments • Balanced Conclusion</span>
+          </div>
+        </div>
+
+        <div className="text-[10px] text-slate-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-slate-800/80">
+          <span>Minimum 250 Words</span>
+          <span className="text-purple-400 font-semibold">40 Minutes Target</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Task 1 General (Letters)
+  return (
+    <div className="relative h-36 w-full bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe6df] group-hover:from-slate-950 group-hover:to-slate-950 transition-colors">
+      <div className="flex items-center justify-between z-10">
+        <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded">
+          TASK 1 LETTER PROMPT
+        </span>
+        <span className="text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">
+          General Training
+        </span>
+      </div>
+
+      <div className="flex items-center justify-center gap-4 py-1">
+        <div className="w-11 h-11 rounded-xl bg-emerald-900/40 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shadow-xs">
+          <Mail className="w-5 h-5" />
+        </div>
+        <div className="space-y-0.5">
+          <span className="text-xs font-bold text-slate-100 block">Formal / Semi-formal Correspondence</span>
+          <span className="text-[10px] text-slate-400 block">Purpose • Specific Details • Requested Resolution</span>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-slate-800/80">
+        <span>Minimum 150 Words</span>
+        <span className="text-emerald-400 font-semibold">20 Minutes Target</span>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const [selectedTopic, setSelectedTopic] = useState<IELTSTopic>(DEFAULT_TOPICS[0]);
@@ -306,130 +507,205 @@ export default function Home() {
             {/* 1A. CATALOG VIEW: Browse & Select Test Prompt */}
             {examMode === 'catalog' && (
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
-                {/* Clean Editorial Header */}
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wide">
+                {/* Editorial Hero Header (Figma Design) */}
+                <div className="flex flex-col lg:flex-row items-start justify-between gap-8 pt-2 pb-2">
+                  <div className="max-w-2xl">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="w-5 h-[2px] bg-[#2563eb] inline-block" />
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
                         Official Item Pool
                       </span>
-                      <span className="text-xs text-slate-500">
-                        Select a task with Timed Exam or Untimed Practice
-                      </span>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                      IELTS Writing Examination
+                    <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#181c22] tracking-tight leading-[1.15]">
+                      IELTS Writing<br />Examination
                     </h1>
-                    <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#575e6d] mt-3.5 max-w-xl leading-relaxed">
                       Choose an authentic exam task below. You can take it under <strong>Timed Exam</strong> conditions (countdown timer) or as <strong>Untimed Practice</strong> at your own pace.
                     </p>
                   </div>
 
-                  <button
-                    onClick={handleGenerateAITopic}
-                    disabled={isGeneratingAI}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-xs sm:text-sm text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition-all disabled:opacity-50 whitespace-nowrap active:scale-95"
-                  >
-                    <RotateCw className={`w-4 h-4 text-sky-700 ${isGeneratingAI ? 'animate-spin' : ''}`} />
-                    <span>{isGeneratingAI ? 'Drafting Topic...' : 'Draft New Topic'}</span>
-                  </button>
+                  {/* Right Floating Card: "Make every word count." */}
+                  <div className="bg-white rounded-2xl border border-[#ebe6df] p-5 sm:p-6 shadow-xs max-w-sm w-full space-y-4 flex-shrink-0">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-bold text-sm sm:text-base text-[#181c22]">
+                        Make every word count.
+                      </h3>
+                      <PenTool className="w-4 h-4 text-[#2563eb]" />
+                    </div>
+
+                    <div className="space-y-3.5 pt-1">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-[#e8effe] text-[#2563eb] flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <Clock className="w-4 h-4 text-[#2563eb]" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-xs text-[#181c22]">Timed Exam</h4>
+                          <p className="text-[11px] text-[#575e6d] leading-snug">
+                            Build speed and stamina under test conditions.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <BookOpen className="w-4 h-4 text-emerald-600" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-xs text-[#181c22]">Untimed Practice</h4>
+                          <p className="text-[11px] text-[#575e6d] leading-snug">
+                            Focus on cohesion, vocabulary, and structure.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Filter Tabs */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  {[
-                    { id: 'all', label: 'All Tasks' },
-                    { id: 'task2', label: 'Task 2 (Essay)' },
-                    { id: 'task1_academic', label: 'Task 1 Academic (Charts & Graphs)' },
-                    { id: 'task1_general', label: 'Task 1 General (Letters)' },
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      onClick={() => setCatalogFilter(f.id as any)}
-                      className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
-                        catalogFilter === f.id
-                          ? 'bg-slate-900 text-white shadow-sm ring-1 ring-slate-900/10'
-                          : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/90 shadow-sm'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
+                {/* Section Toolbar: "Choose your writing challenge" + "+ Draft New Topic" */}
+                <div className="space-y-4 pt-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <h2 className="text-xl font-bold text-[#181c22] tracking-tight">
+                        Choose your writing challenge
+                      </h2>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e8effe] text-[#2563eb] border border-[#dbe4fc]">
+                        {filteredTopics.length} Topics Ready
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-[#8c94a4] font-medium hidden md:inline">
+                        One task. A little more mastery.
+                      </span>
+                      <button
+                        onClick={handleGenerateAITopic}
+                        disabled={isGeneratingAI}
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#2563eb] hover:bg-[#1d4ed8] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                      >
+                        <RotateCw className={`w-3.5 h-3.5 ${isGeneratingAI ? 'animate-spin' : ''}`} />
+                        <span>{isGeneratingAI ? 'Drafting Topic...' : '+ Draft New Topic'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Filter Tabs */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {[
+                      { id: 'all', label: `All Tasks (${DEFAULT_TOPICS.length})` },
+                      { id: 'task2', label: 'Task 2 (Essay)' },
+                      { id: 'task1_academic', label: 'Task 1 Academic (Charts & Graphs)' },
+                      { id: 'task1_general', label: 'Task 1 General (Letters)' },
+                    ].map((f) => {
+                      const isActive = catalogFilter === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          onClick={() => setCatalogFilter(f.id as any)}
+                          className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
+                            isActive
+                              ? 'bg-[#181c22] text-white shadow-xs font-bold'
+                              : 'bg-white border border-[#ebe6df] text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Cards Grid with Timed & Untimed Options */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
                   {filteredTopics.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-white border border-slate-200/90 rounded-2xl p-6 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.08),0_4px_6px_-2px_rgba(15,23,42,0.03)] hover:border-slate-350 transition-all duration-200 group"
+                      className="bg-white border border-[#ebe6df] rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-slate-350 transition-all duration-200 flex flex-col justify-between group"
                     >
-                      <div
-                        onClick={() => handlePromptSelectMode(item)}
-                        className="cursor-pointer"
-                      >
-                        {/* Meta Tags */}
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
-                            item.type === 'task2'
-                              ? 'bg-purple-50 text-purple-800 border-purple-200'
-                              : item.type === 'task1_academic'
-                              ? 'bg-sky-50 text-sky-800 border-sky-200'
-                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          }`}>
-                            {item.type === 'task2' ? 'Task 2 Essay' : item.type === 'task1_academic' ? 'Task 1 Academic' : 'Task 1 General'}
-                          </span>
+                      {/* Top Visual Box */}
+                      <TopicPromptVisual topic={item} />
 
-                          <div className="flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-slate-400" />
-                              {item.time_limit_minutes}m
+                      {/* Card Body */}
+                      <div className="p-5 flex-1 flex flex-col justify-between space-y-3.5">
+                        <div
+                          onClick={() => handlePromptSelectMode(item)}
+                          className="cursor-pointer space-y-2"
+                        >
+                          {/* Category & Stats */}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-teal-700 uppercase tracking-wide">
+                              {item.category || (item.type === 'task2' ? 'Academic Essay' : 'Visual Task')}
                             </span>
-                            <span>•</span>
-                            <span>{item.min_words}w</span>
+                            <div className="flex items-center gap-2 text-xs text-[#8c94a4] font-mono tabular-nums">
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-slate-400" />
+                                {item.time_limit_minutes}m
+                              </span>
+                              <span>•</span>
+                              <span>{item.min_words}w</span>
+                            </div>
                           </div>
+
+                          {/* Title */}
+                          <h3 className="font-extrabold text-[#181c22] text-base leading-snug group-hover:text-[#2563eb] transition-colors line-clamp-2">
+                            {item.title}
+                          </h3>
+
+                          {/* Prompt Excerpt */}
+                          <p className="text-xs text-[#575e6d] line-clamp-3 leading-relaxed">
+                            {item.prompt}
+                          </p>
                         </div>
 
-                        {item.chart_type && (
-                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-2.5">
-                            <BarChart2 className="w-3 h-3 text-sky-700" />
-                            {item.chart_type}
-                          </div>
-                        )}
+                        {/* 2 Options Direct on Each Card */}
+                        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+                          <button
+                            type="button"
+                            onClick={() => handleStartExamWithMode(item, true)}
+                            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#2563eb] hover:bg-[#1d4ed8] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                            title="Simulate official exam with countdown timer"
+                          >
+                            <Clock className="w-3.5 h-3.5 text-white/90" />
+                            <span>Timed ({item.time_limit_minutes}m)</span>
+                          </button>
 
-                        <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-sky-800 transition-colors line-clamp-2">
-                          {item.title}
-                        </h3>
-
-                        <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
-                          {item.prompt}
-                        </p>
-                      </div>
-
-                      {/* 2 Options Direct on Each Card */}
-                      <div className="grid grid-cols-2 gap-2 mt-2 pt-3 border-t border-slate-100">
-                        <button
-                          type="button"
-                          onClick={() => handleStartExamWithMode(item, true)}
-                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
-                          title="Simulate official exam with countdown timer"
-                        >
-                          <Clock className="w-3.5 h-3.5 text-sky-400" />
-                          <span>Timed ({item.time_limit_minutes}m)</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleStartExamWithMode(item, false)}
-                          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
-                          title="Self-paced practice without time limits"
-                        >
-                          <BookOpen className="w-3.5 h-3.5 text-slate-600" />
-                          <span>Untimed</span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => handleStartExamWithMode(item, false)}
+                            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-[#ebe6df] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                            title="Self-paced practice without time limits"
+                          >
+                            <BookOpen className="w-3.5 h-3.5 text-slate-600" />
+                            <span>Untimed</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
+                </div>
+
+                {/* Bottom Callout Banner (Figma Design) */}
+                <div className="bg-[#edf7f2] border border-[#cbe4d6] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
+                  <div className="flex items-start sm:items-center gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
+                      <Sparkles className="w-5 h-5 text-emerald-700" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-sm text-[#181c22]">
+                        A little planning goes a long way.
+                      </h4>
+                      <p className="text-xs text-[#575e6d] mt-0.5">
+                        Use Untimed Practice to organize your ideas before you challenge yourself against the clock.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setActiveTab('history')}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950 px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all flex-shrink-0 cursor-pointer"
+                  >
+                    <span>View practice records</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             )}

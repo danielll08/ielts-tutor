@@ -10,7 +10,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 860,
     takesCount: 3840,
-    imageUrl: 'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=800&auto=format&fit=crop&q=80',
+    imageUrl: '/images/reading/flower-power.jpg',
     isFeatured: true,
     paragraphs: [
       {
@@ -445,7 +445,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 860,
     takesCount: 3840,
-    imageUrl: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=800&auto=format&fit=crop&q=80',
+    imageUrl: '/images/reading/heuristics.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -537,7 +537,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 780,
     takesCount: 2950,
-    imageUrl: 'https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?w=800&auto=format&fit=crop&q=80',
+    imageUrl: '/images/reading/sleep-memory.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -659,7 +659,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 710,
     takesCount: 2180,
-    imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80',
+    imageUrl: '/images/reading/biomimicry.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -747,7 +747,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 810,
     takesCount: 1870,
-    imageUrl: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&auto=format&fit=crop&q=80',
+    imageUrl: '/images/reading/indus-valley.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -849,7 +849,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 830,
     takesCount: 1640,
-    imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&auto=format&fit=crop&q=80',
+    imageUrl: '/images/reading/hydrothermal-vents.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -941,7 +941,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 880,
     takesCount: 1420,
-    imageUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800&auto=format&fit=crop&q=80',
+    imageUrl: '/images/reading/urban-rewilding.jpg',
     paragraphs: [
       {
         label: 'A',

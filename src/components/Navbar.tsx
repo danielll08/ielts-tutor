@@ -22,7 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center justify-between h-16">
           {/* Institutional Brand Title (Figma Style) */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#c84b31] flex items-center justify-center text-white shadow-xs flex-shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#2563eb] flex items-center justify-center text-white shadow-xs flex-shrink-0">
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -41,11 +41,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('reading')}
               className={`flex items-center gap-2 px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                 activeTab === 'reading'
-                  ? 'bg-[#fef0ed] text-[#c84b31] border border-[#fbd7d0] font-bold shadow-2xs'
+                  ? 'bg-[#e8effe] text-[#2563eb] border border-[#dbe4fc] font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
               }`}
             >
-              <BookOpen className={`w-4 h-4 ${activeTab === 'reading' ? 'text-[#c84b31]' : 'text-slate-500'}`} />
+              <BookOpen className={`w-4 h-4 ${activeTab === 'reading' ? 'text-[#2563eb]' : 'text-slate-500'}`} />
               <span>Reading</span>
             </button>
 
@@ -53,11 +53,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('writing')}
               className={`flex items-center gap-2 px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                 activeTab === 'writing'
-                  ? 'bg-[#fef0ed] text-[#c84b31] border border-[#fbd7d0] font-bold shadow-2xs'
+                  ? 'bg-[#e8effe] text-[#2563eb] border border-[#dbe4fc] font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
               }`}
             >
-              <PenTool className={`w-4 h-4 ${activeTab === 'writing' ? 'text-[#c84b31]' : 'text-slate-500'}`} />
+              <PenTool className={`w-4 h-4 ${activeTab === 'writing' ? 'text-[#2563eb]' : 'text-slate-500'}`} />
               <span>Writing</span>
             </button>
           </nav>
