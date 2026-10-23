@@ -15,6 +15,8 @@ import { SelectionLookupTooltip } from '@/components/SelectionLookupTooltip';
 import { ExamModeModal } from '@/components/ExamModeModal';
 import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { IELTSTopic, IELTSGradingResult, SubmissionHistoryItem } from '@/types/ielts';
+import { ReadingSubmissionHistoryItem } from '@/types/reading';
+import { playPronunciation } from '@/lib/speech';
 import {
   AlertCircle,
   X,
@@ -25,7 +27,8 @@ import {
   LogOut,
   ChevronLeft,
   RotateCw,
-  Play
+  Play,
+  Volume2
 } from 'lucide-react';
 
 export default function Home() {
@@ -59,6 +62,7 @@ export default function Home() {
   // API Key & Local Storage
   const [apiKey, setApiKey] = useState<string>('');
   const [history, setHistory] = useState<SubmissionHistoryItem[]>([]);
+  const [readingHistory, setReadingHistory] = useState<ReadingSubmissionHistoryItem[]>([]);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const handleOpenDictionary = (word?: string) => {
@@ -89,6 +93,11 @@ export default function Home() {
       const savedHistory = localStorage.getItem('ielts_submission_history');
       if (savedHistory) {
         setHistory(JSON.parse(savedHistory));
+      }
+
+      const savedReadingHistory = localStorage.getItem('ielts_reading_history');
+      if (savedReadingHistory) {
+        setReadingHistory(JSON.parse(savedReadingHistory));
       }
     } catch (e) {
       console.error('Failed to load local storage:', e);
@@ -220,8 +229,10 @@ export default function Home() {
   const handleClearHistory = () => {
     if (window.confirm('Are you sure you want to delete all historical submissions?')) {
       setHistory([]);
+      setReadingHistory([]);
       try {
         localStorage.removeItem('ielts_submission_history');
+        localStorage.removeItem('ielts_reading_history');
       } catch (e) {
         console.error('Failed to clear history:', e);
       }
@@ -537,8 +548,18 @@ export default function Home() {
                           </span>
                           <div className="space-y-1.5">
                             {selectedTopic.suggested_vocabulary.map((v, i) => (
-                              <div key={i} className="text-slate-600">
-                                <strong className="text-slate-900">{v.term}:</strong> {v.definition}
+                              <div key={i} className="text-slate-600 flex items-start justify-between gap-2">
+                                <div>
+                                  <strong className="text-slate-900">{v.term}:</strong> {v.definition}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => playPronunciation(v.term)}
+                                  className="p-1 rounded text-slate-400 hover:text-[#2b52d4] hover:bg-slate-200 transition-colors flex-shrink-0 cursor-pointer"
+                                  title={`Listen to pronunciation of ${v.term}`}
+                                >
+                                  <Volume2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             ))}
                           </div>
@@ -603,6 +624,9 @@ export default function Home() {
             <ReadingModule
               onOpenDictionary={handleOpenDictionary}
               onExamModeChange={(inExam) => setIsReadingExam(inExam)}
+              onSaveReadingSubmission={(item) => {
+                setReadingHistory((prev) => [item, ...prev]);
+              }}
             />
           </div>
         )}
@@ -613,12 +637,16 @@ export default function Home() {
         {activeTab === 'history' && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <HistoryView
-              history={history}
-              onSelectHistoryItem={handleSelectHistoryItem}
+              writingHistory={history}
+              readingHistory={readingHistory}
+              onSelectWritingItem={handleSelectHistoryItem}
               onClearHistory={handleClearHistory}
-              onGoToPractice={() => {
+              onGoToWriting={() => {
                 setActiveTab('writing');
                 setExamMode('catalog');
+              }}
+              onGoToReading={() => {
+                setActiveTab('reading');
               }}
             />
           </div>

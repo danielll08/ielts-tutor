@@ -93,3 +93,20 @@ export interface ReadingEvaluationResult {
     linearThinking?: LinearThinkingStep;
   }[];
 }
+
+export interface ReadingSubmissionHistoryItem {
+  id: string;
+  timestamp: string;
+  passageId: string;
+  passageTitle: string;
+  passageSubtitle?: string;
+  difficulty: string;
+  topic: string;
+  timeSpentSeconds: number;
+  isTimed: boolean;
+  totalQuestions: number;
+  correctAnswers: number;
+  percentage: number;
+  bandScore: number;
+  evaluationResult: ReadingEvaluationResult;
+}

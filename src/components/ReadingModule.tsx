@@ -6,9 +6,11 @@ import {
   ReadingQuestion,
   ReadingEvaluationResult,
   QuestionGroup,
-  ReadingVocabItem
+  ReadingVocabItem,
+  ReadingSubmissionHistoryItem
 } from '@/types/reading';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
+import { playPronunciation } from '@/lib/speech';
 import {
   BookOpen,
   Clock,
@@ -40,16 +42,22 @@ import {
   Minimize2,
   Flag,
   AlertCircle,
+  AlertTriangle,
   SlidersHorizontal,
   ArrowUpDown,
   Flame,
   CheckSquare,
-  HelpCircle
+  HelpCircle,
+  Volume2,
+  FileEdit,
+  Save,
+  Award
 } from 'lucide-react';
 
 interface ReadingModuleProps {
   onOpenDictionary?: (word?: string) => void;
   onExamModeChange?: (inExam: boolean) => void;
+  onSaveReadingSubmission?: (item: ReadingSubmissionHistoryItem) => void;
 }
 
 type HighlightColor = 'yellow' | 'green' | 'blue' | 'pink';
@@ -89,6 +97,7 @@ const HIGHLIGHT_CLASSES: Record<HighlightColor, { bg: string; hover: string; swa
 export const ReadingModule: React.FC<ReadingModuleProps> = ({
   onOpenDictionary,
   onExamModeChange,
+  onSaveReadingSubmission,
 }) => {
   // Navigation State: 'catalog' (select test) vs 'exam' (actual exam room)
   const [readingMode, setReadingMode] = useState<'catalog' | 'exam'>('catalog');
@@ -145,6 +154,20 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   // 11. Question Palette Filter (All vs Flagged vs Unanswered)
   const [paletteFilter, setPaletteFilter] = useState<'all' | 'flagged' | 'unanswered'>('all');
+
+  // 12. Candidate In-Exam Scratchpad Notes
+  const [isScratchpadOpen, setIsScratchpadOpen] = useState(false);
+  const [scratchpadNotes, setScratchpadNotes] = useState('');
+
+  // 13. 5-Minute Warning Toast Alert
+  const [showFiveMinWarning, setShowFiveMinWarning] = useState(false);
+  const [warningDismissed, setWarningDismissed] = useState(false);
+
+  // 14. Post-Exam Review Filter (All vs Incorrect vs Correct vs Flagged)
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'correct' | 'flagged'>('all');
+
+  // 15. Audio Pronunciation Playing state
+  const [speakingWord, setSpeakingWord] = useState<string | null>(null);
 
   // Timer & Timing Mode
   const [isTimed, setIsTimed] = useState(true);
@@ -245,6 +268,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     };
   }, [isTimerRunning, isTimed, readingMode]);
 
+  // 5-minute warning alert
+  useEffect(() => {
+    if (isTimed && readingMode === 'exam' && timerSeconds === 300 && !warningDismissed) {
+      setShowFiveMinWarning(true);
+    }
+  }, [isTimed, readingMode, timerSeconds, warningDismissed]);
+
   // Passage selection listener for Highlighting & Definition lookup
   useEffect(() => {
     if (readingMode !== 'exam') return;
@@ -315,6 +345,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setIsPassageSearchOpen(false);
     setPassageSearchQuery('');
     setIsSubmitModalOpen(false);
+    setIsScratchpadOpen(false);
+    setShowFiveMinWarning(false);
+    setWarningDismissed(false);
+    setReviewFilter('all');
     setTimerSeconds(timed ? passage.recommendedTimeMinutes * 60 : 0);
     setIsTimerRunning(true);
     setReadingMode('exam');
@@ -322,6 +356,20 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     const allQ = passage.questionGroups.flatMap((g) => g.questions);
     if (allQ.length > 0) setActiveQuestionId(allQ[0].id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRetakeExam = () => {
+    setUserAnswers({});
+    setFlaggedQuestions({});
+    setEvaluationResult(null);
+    setHighlightedPara(null);
+    setReviewFilter('all');
+    setShowFiveMinWarning(false);
+    setWarningDismissed(false);
+    setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
+    setIsTimerRunning(true);
+    const allQ = selectedPassage.questionGroups.flatMap((g) => g.questions);
+    if (allQ.length > 0) setActiveQuestionId(allQ[0].id);
   };
 
   const handleExitExam = () => {
@@ -446,15 +494,49 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     const bandScore = calculateBand(correctCount, totalQuestions);
     const percentage = Math.round((correctCount / totalQuestions) * 100);
 
-    setEvaluationResult({
+    const evalResult: ReadingEvaluationResult = {
       totalQuestions,
       correctAnswers: correctCount,
       bandScore,
       percentage,
       detailedAnswers,
-    });
+    };
 
+    setEvaluationResult(evalResult);
     setIsTimerRunning(false);
+
+    // Save to Candidate Reading History in LocalStorage
+    const timeSpent = isTimed
+      ? Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timerSeconds)
+      : timerSeconds;
+
+    const historyItem: ReadingSubmissionHistoryItem = {
+      id: `rd-sub-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      passageId: selectedPassage.id,
+      passageTitle: selectedPassage.title,
+      passageSubtitle: selectedPassage.subtitle,
+      difficulty: selectedPassage.difficulty,
+      topic: selectedPassage.topic,
+      timeSpentSeconds: timeSpent,
+      isTimed,
+      totalQuestions,
+      correctAnswers: correctCount,
+      percentage,
+      bandScore,
+      evaluationResult: evalResult,
+    };
+
+    try {
+      const existing = localStorage.getItem('ielts_reading_history');
+      const parsed = existing ? JSON.parse(existing) : [];
+      const updated = [historyItem, ...parsed];
+      localStorage.setItem('ielts_reading_history', JSON.stringify(updated));
+    } catch (e) {
+      console.error('Failed to save reading history:', e);
+    }
+
+    onSaveReadingSubmission?.(historyItem);
   };
 
   const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
@@ -900,6 +982,21 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
           <div className="h-4 w-px bg-slate-700" />
 
+          {/* Pronunciation Audio Action */}
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              playPronunciation(floatingAction.text);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-emerald-300 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            title="Listen to British English pronunciation"
+          >
+            <Volume2 className="w-3.5 h-3.5" />
+            <span>Listen</span>
+          </button>
+
           {onOpenDictionary && (
             <button
               type="button"
@@ -1104,6 +1201,24 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </button>
           )}
 
+          {/* Candidate Scratchpad Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsScratchpadOpen(!isScratchpadOpen)}
+            className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-xs ${
+              isScratchpadOpen
+                ? 'bg-indigo-600 text-white border-indigo-500 font-bold'
+                : 'bg-white/10 hover:bg-white/20 text-indigo-200 border-white/20'
+            }`}
+            title="Candidate Scratchpad for test notes & outlines"
+          >
+            <FileEdit className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Notes</span>
+            {scratchpadNotes.trim() && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            )}
+          </button>
+
           {/* Fullscreen Mode Toggle */}
           <button
             type="button"
@@ -1115,6 +1230,44 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </button>
         </div>
       </header>
+
+      {/* 5-Minute Warning Toast Alert */}
+      {showFiveMinWarning && (
+        <div className="bg-amber-400 text-slate-950 px-4 sm:px-8 py-2.5 flex items-center justify-between shadow-md z-40 text-xs font-medium animate-in slide-in-from-top duration-200">
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-slate-950 flex-shrink-0 animate-bounce" />
+            <span>
+              <strong>Official Time Alert:</strong> 5 minutes remaining. Consider reviewing flagged questions ({flaggedCount}) before your test concludes.
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {flaggedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPaletteFilter('flagged');
+                  setShowFiveMinWarning(false);
+                  setWarningDismissed(true);
+                }}
+                className="px-3 py-1 bg-slate-950 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                Review Flagged ({flaggedCount})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setShowFiveMinWarning(false);
+                setWarningDismissed(true);
+              }}
+              className="p-1 hover:bg-amber-500 rounded text-slate-950 cursor-pointer"
+              title="Dismiss warning"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Dual-Pane Workspace (Full Screen Height, Independent Scrolling) */}
       <div
@@ -1333,10 +1486,16 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       </span>
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900">
-                        Score: {evaluationResult.correctAnswers} / {evaluationResult.totalQuestions} Correct ({evaluationResult.percentage}%)
-                      </h3>
-                      <p className="text-xs text-slate-600 leading-relaxed">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-lg font-bold text-slate-900">
+                          Score: {evaluationResult.correctAnswers} / {evaluationResult.totalQuestions} Correct ({evaluationResult.percentage}%)
+                        </h3>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                          <Check className="w-3 h-3" />
+                          <span>Saved to Archive</span>
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
                         Sentence-by-sentence <strong>Linear Thinking</strong> breakdowns, text connections, and distractor analyses are listed below.
                       </p>
                     </div>
@@ -1344,13 +1503,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => {
-                        setEvaluationResult(null);
-                        setUserAnswers({});
-                        setFlaggedQuestions({});
-                        setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
-                        setIsTimerRunning(true);
-                      }}
+                      onClick={handleRetakeExam}
                       className="px-4 py-2 rounded-xl font-bold text-xs bg-[#2b52d4] text-white hover:bg-[#1e40af] shadow-xs transition-all active:scale-95 cursor-pointer"
                     >
                       Retake Test
@@ -1363,6 +1516,63 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       <span>Test Bank</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Review Filter Pills */}
+                <div className="flex items-center gap-2 pt-3 border-t border-slate-100 overflow-x-auto pb-1">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 mr-1">
+                    <ListFilter className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Review:</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('all')}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      reviewFilter === 'all'
+                        ? 'bg-[#2b52d4] text-white shadow-xs font-bold'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    All ({evaluationResult.totalQuestions})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('incorrect')}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      reviewFilter === 'incorrect'
+                        ? 'bg-rose-600 text-white shadow-xs font-bold'
+                        : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
+                    }`}
+                  >
+                    <XCircle className="w-3.5 h-3.5" />
+                    <span>Incorrect ({evaluationResult.totalQuestions - evaluationResult.correctAnswers})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('correct')}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      reviewFilter === 'correct'
+                        ? 'bg-emerald-600 text-white shadow-xs font-bold'
+                        : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Correct ({evaluationResult.correctAnswers})</span>
+                  </button>
+                  {flaggedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setReviewFilter('flagged')}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        reviewFilter === 'flagged'
+                          ? 'bg-amber-500 text-white shadow-xs font-bold'
+                          : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
+                      }`}
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                      <span>Flagged ({flaggedCount})</span>
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -1559,6 +1769,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         (d) => d.questionNumber === q.questionNumber
                       );
                       const isActive = activeQuestionId === q.id;
+
+                      // Post-exam review filter check
+                      if (evaluationResult) {
+                        if (reviewFilter === 'incorrect' && detailed?.isCorrect) return null;
+                        if (reviewFilter === 'correct' && !detailed?.isCorrect) return null;
+                        if (reviewFilter === 'flagged' && !isFlagged) return null;
+                      }
 
                       return (
                         <div
@@ -2062,9 +2279,26 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 shadow-xs space-y-1.5 transition-colors"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-900 text-sm">
-                      {item.term}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-slate-900 text-sm">
+                        {item.term}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSpeakingWord(item.term);
+                          playPronunciation(item.term).then(() => setSpeakingWord(null));
+                        }}
+                        className={`p-1 rounded-md transition-colors cursor-pointer ${
+                          speakingWord === item.term
+                            ? 'text-[#2b52d4] bg-[#edf2fd]'
+                            : 'text-slate-400 hover:text-[#2b52d4] hover:bg-slate-100'
+                        }`}
+                        title="Listen to native British pronunciation"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                     <span className="text-[11px] font-semibold text-slate-500 font-mono">
                       {item.phonetic}
                     </span>
@@ -2087,6 +2321,62 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <span className="text-[11px] text-slate-500 font-medium">
                 Official definitions compiled from Oxford Advanced Learner's & Cambridge Academic Dictionaries.
               </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Candidate Scratchpad Drawer */}
+      {isScratchpadOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200">
+            {/* Header */}
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div className="flex items-center gap-2">
+                <FileEdit className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-bold text-slate-900 text-sm">
+                  Candidate Test Scratchpad
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsScratchpadOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Scratchpad Content */}
+            <div className="flex-1 p-4 flex flex-col space-y-3">
+              <p className="text-xs text-slate-500 leading-relaxed font-sans">
+                Use this rough workspace to draft keyword paraphrases, structure paragraph notes, or map answers. Notes persist throughout your exam session.
+              </p>
+              <textarea
+                value={scratchpadNotes}
+                onChange={(e) => setScratchpadNotes(e.target.value)}
+                placeholder="Candidate notes:
+• Paragraph A: key experiment findings
+• Paragraph B: contrast in statistical data
+• Target keywords: horticulture, artificial pollination..."
+                className="flex-1 w-full p-3.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2b52d4]/20 focus:border-[#2b52d4] focus:bg-white resize-none font-mono leading-relaxed"
+              />
+            </div>
+
+            {/* Footer */}
+            <div className="p-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+              <span className="font-mono">
+                {scratchpadNotes.trim() ? scratchpadNotes.trim().split(/\s+/).length : 0} words
+              </span>
+              {scratchpadNotes.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setScratchpadNotes('')}
+                  className="text-rose-600 hover:text-rose-800 font-semibold cursor-pointer"
+                >
+                  Clear Scratchpad
+                </button>
+              )}
             </div>
           </div>
         </div>
