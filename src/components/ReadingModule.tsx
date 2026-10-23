@@ -52,7 +52,8 @@ import {
   FileEdit,
   Save,
   Award,
-  Coffee
+  Coffee,
+  Bold
 } from 'lucide-react';
 
 interface ReadingModuleProps {
@@ -66,7 +67,8 @@ type HighlightColor = 'yellow' | 'green' | 'blue' | 'pink';
 
 interface UserHighlight {
   text: string;
-  color: HighlightColor;
+  color?: HighlightColor | 'none';
+  isBold?: boolean;
 }
 
 const HIGHLIGHT_CLASSES: Record<HighlightColor, { bg: string; hover: string; swatch: string; name: string }> = {
@@ -325,11 +327,32 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       setFloatingAction(null);
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed) return;
+
+        const container = document.getElementById('reading-passage-text');
+        if (!container) return;
+
+        const anchorNode = selection.anchorNode;
+        if (!anchorNode || !container.contains(anchorNode)) return;
+
+        const text = selection.toString().trim();
+        if (text.length >= 2 && text.length <= 150) {
+          e.preventDefault();
+          handleToggleBold(text);
+        }
+      }
+    };
+
     document.addEventListener('mouseup', handleMouseUp);
     document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [readingMode]);
 
@@ -412,8 +435,38 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     const clean = phrase.trim();
     if (!clean) return;
     setUserHighlights((prev) => {
+      const existing = prev.find((h) => h.text.toLowerCase() === clean.toLowerCase());
       const filtered = prev.filter((h) => h.text.toLowerCase() !== clean.toLowerCase());
-      return [...filtered, { text: clean, color }];
+      return [...filtered, { text: clean, color, isBold: existing?.isBold ?? false }];
+    });
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const handleToggleBold = (phrase: string) => {
+    const clean = phrase.trim();
+    if (!clean) return;
+    setUserHighlights((prev) => {
+      const existingIndex = prev.findIndex((h) => h.text.toLowerCase() === clean.toLowerCase());
+      if (existingIndex >= 0) {
+        const existing = prev[existingIndex];
+        const willBeBold = !existing.isBold;
+
+        // If toggling off bold and there's no background color, remove it from highlights
+        if (!willBeBold && (!existing.color || existing.color === 'none')) {
+          return prev.filter((_, idx) => idx !== existingIndex);
+        }
+
+        const updated = [...prev];
+        updated[existingIndex] = {
+          ...existing,
+          isBold: willBeBold,
+        };
+        return updated;
+      } else {
+        // Add as bold keyword (no background color)
+        return [...prev, { text: clean, color: 'none', isBold: true }];
+      }
     });
     setFloatingAction(null);
     window.getSelection()?.removeAllRanges();
@@ -620,7 +673,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     return count;
   }, [passageSearchQuery, selectedPassage]);
 
-  // Render paragraph with candidate multi-color highlights and search query highlights
+  // Render paragraph with candidate multi-color highlights, bold keywords, and search query highlights
   const renderParagraphContent = (text: string) => {
     const hasSearch = Boolean(passageSearchQuery.trim());
     const hasHighlights = userHighlights.length > 0;
@@ -632,10 +685,18 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const tokens: string[] = [];
     if (hasSearch) tokens.push(escapeRegExp(passageSearchQuery.trim()));
-    userHighlights.forEach((h) => tokens.push(escapeRegExp(h.text)));
+    userHighlights.forEach((h) => {
+      if (h.text && h.text.trim()) {
+        tokens.push(escapeRegExp(h.text.trim()));
+      }
+    });
 
-    // Sort longest to shortest
-    const sorted = [...tokens].sort((a, b) => b.length - a.length);
+    if (tokens.length === 0) {
+      return <span>{text}</span>;
+    }
+
+    // Sort longest to shortest (deduplicated)
+    const sorted = Array.from(new Set(tokens)).sort((a, b) => b.length - a.length);
     const pattern = new RegExp(`(${sorted.join('|')})`, 'gi');
     const parts = text.split(pattern);
 
@@ -654,12 +715,24 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             );
           }
 
-          // Check if user highlight match
+          // Check if user highlight or bold match
           const highlightMatch = userHighlights.find(
             (h) => h.text.toLowerCase() === part.toLowerCase()
           );
           if (highlightMatch) {
-            const config = HIGHLIGHT_CLASSES[highlightMatch.color] || HIGHLIGHT_CLASSES.yellow;
+            const isBold = Boolean(highlightMatch.isBold);
+            const hasColor = highlightMatch.color && highlightMatch.color !== 'none';
+            const colorConfig = hasColor ? (HIGHLIGHT_CLASSES[highlightMatch.color as HighlightColor] || HIGHLIGHT_CLASSES.yellow) : null;
+
+            let markClasses = '';
+            if (colorConfig && isBold) {
+              markClasses = `${colorConfig.bg} ${colorConfig.hover} font-black text-slate-950 px-1 py-0.5 rounded shadow-xs ring-1 ring-black/10`;
+            } else if (colorConfig) {
+              markClasses = `${colorConfig.bg} ${colorConfig.hover} px-1 py-0.5 rounded shadow-xs`;
+            } else if (isBold) {
+              markClasses = 'font-black text-slate-950 bg-amber-100/75 border-b-2 border-amber-500/80 px-1 py-0.5 rounded-xs shadow-2xs hover:bg-amber-200/90 transition-colors';
+            }
+
             return (
               <mark
                 key={`hl-${index}`}
@@ -667,8 +740,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   e.stopPropagation();
                   handleRemoveHighlight(part);
                 }}
-                className={`${config.bg} ${config.hover} px-1 py-0.5 rounded cursor-pointer transition-colors inline shadow-xs`}
-                title="Highlighted text • Click to remove highlight"
+                className={`${markClasses} cursor-pointer transition-colors inline`}
+                title={`${isBold ? 'Bold Keyword' : 'Highlighted Text'} • Click to remove`}
               >
                 {part}
               </mark>
@@ -1037,17 +1110,45 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             {(['yellow', 'green', 'blue', 'pink'] as HighlightColor[]).map((c) => (
               <button
                 key={c}
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleAddHighlight(floatingAction.text, c);
+                  }}
+                  className={`w-5 h-5 rounded-full ${HIGHLIGHT_CLASSES[c].swatch} hover:scale-110 active:scale-95 transition-all shadow-xs border border-white/30`}
+                  title={`Highlight in ${HIGHLIGHT_CLASSES[c].name}`}
+                />
+              ))}
+          </div>
+
+          <div className="h-4 w-px bg-slate-700" />
+
+          {/* Bold Keyword Action (Ctrl+B) */}
+          {(() => {
+            const isBold = userHighlights.some(
+              (h) => h.text.toLowerCase() === floatingAction.text.toLowerCase() && h.isBold
+            );
+            return (
+              <button
                 type="button"
                 onMouseDown={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  handleAddHighlight(floatingAction.text, c);
+                  handleToggleBold(floatingAction.text);
                 }}
-                className={`w-5 h-5 rounded-full ${HIGHLIGHT_CLASSES[c].swatch} hover:scale-110 active:scale-95 transition-all shadow-xs border border-white/30`}
-                title={`Highlight in ${HIGHLIGHT_CLASSES[c].name}`}
-              />
-            ))}
-          </div>
+                className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  isBold
+                    ? 'bg-amber-400 text-slate-950 shadow-xs ring-1 ring-amber-300 font-black'
+                    : 'text-slate-200 hover:text-white hover:bg-slate-800'
+                }`}
+                title="Bold keyword (Ctrl+B) • In đậm từ khóa"
+              >
+                <Bold className="w-3.5 h-3.5 stroke-[2.75]" />
+                <span>Bold</span>
+              </button>
+            );
+          })()}
 
           <div className="h-4 w-px bg-slate-700" />
 
@@ -1385,7 +1486,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   title="Remove all marker highlights"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Clear Highlights ({userHighlights.length})</span>
+                  <span className="hidden sm:inline">Clear Highlights & Bold ({userHighlights.length})</span>
+                  <span className="sm:hidden">Clear ({userHighlights.length})</span>
                 </button>
               )}
             </div>
