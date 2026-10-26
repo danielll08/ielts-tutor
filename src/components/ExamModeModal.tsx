@@ -22,7 +22,7 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div
-        className="w-full max-w-lg bg-[#fffdf9] border border-stone-200 rounded-2xl shadow-2xl p-6 sm:p-7 space-y-6"
+        className="w-full max-w-lg bg-[#ffffff] border border-stone-200 rounded-2xl shadow-2xl p-6 sm:p-7 space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -57,7 +57,7 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
             }}
             className="w-full text-left p-5 rounded-xl border-2 border-stone-200 hover:border-stone-900 hover:bg-stone-50/70 transition-all flex items-start gap-4 group"
           >
-            <div className="w-12 h-12 rounded-xl bg-[#7a4a33] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-xl bg-[#3e9102] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
               <Clock className="w-6 h-6 text-brand-400" />
             </div>
             <div className="space-y-1 flex-1">

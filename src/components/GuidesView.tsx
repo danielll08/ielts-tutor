@@ -38,9 +38,11 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
           </>
         }
         subtitle="Step-by-step methods, common traps and timing advice for every question type, plus Writing structures and the four marking criteria."
+        tone="yellow"
+        icon={<GraduationCap className="w-7 h-7" />}
       />
 
-      <div className="flex rounded-xl bg-[#f3eee6] p-1 text-sm font-bold w-full sm:w-fit">
+      <div className="flex rounded-xl bg-[#f1f4f8] p-1 text-sm font-bold w-full sm:w-fit">
         {[
           { id: 'reading', label: 'Reading question types', icon: BookOpen },
           { id: 'writing', label: 'Writing tasks', icon: PenTool },
@@ -53,7 +55,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
               type="button"
               onClick={() => setSection(t.id as typeof section)}
               className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-colors cursor-pointer ${
-                section === t.id ? 'bg-[#fffdf9] text-[#2e2a27] shadow-2xs' : 'text-[#8e857d] hover:text-[#2e2a27]'
+                section === t.id ? 'bg-[#ffffff] text-[#3c3c3c] shadow-2xs' : 'text-[#8a8a8a] hover:text-[#3c3c3c]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -66,35 +68,35 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
       {section === 'reading' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start">
-            <section className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-6 sm:p-7">
+            <section className="bg-[#ffffff] rounded-2xl border border-[#e5e7eb] p-6 sm:p-7">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#f6ece3] text-[#b0643f] flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#eafbdc] text-[#46a302] flex items-center justify-center flex-shrink-0">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-[#2e2a27] tracking-tight">{READING_CORE_METHOD.name}</h2>
-                  <p className="mt-1 text-sm text-[#6a625b] leading-relaxed">{READING_CORE_METHOD.summary}</p>
+                  <h2 className="text-lg font-bold text-[#3c3c3c] tracking-tight">{READING_CORE_METHOD.name}</h2>
+                  <p className="mt-1 text-sm text-[#6b6b6b] leading-relaxed">{READING_CORE_METHOD.summary}</p>
                 </div>
               </div>
               <ol className="mt-5 space-y-3">
                 {READING_CORE_METHOD.steps.map((step, i) => (
                   <li key={step.title} className="flex gap-3">
-                    <span className="w-7 h-7 rounded-full bg-[#7a4a33] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-[#3e9102] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                       {i + 1}
                     </span>
                     <div>
-                      <h3 className="text-sm font-bold text-[#2e2a27]">{step.title}</h3>
-                      <p className="mt-0.5 text-sm text-[#6a625b] leading-relaxed">{step.detail}</p>
+                      <h3 className="text-sm font-bold text-[#3c3c3c]">{step.title}</h3>
+                      <p className="mt-0.5 text-sm text-[#6b6b6b] leading-relaxed">{step.detail}</p>
                     </div>
                   </li>
                 ))}
               </ol>
-              <div className="mt-5 pt-5 border-t border-[#f3eee6]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#8e857d]">The two question families</h3>
+              <div className="mt-5 pt-5 border-t border-[#f1f4f8]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#8a8a8a]">The two question families</h3>
                 <ul className="mt-2.5 space-y-2">
                   {READING_CORE_METHOD.questionFamilies.map((family) => (
-                    <li key={family} className="flex gap-2 text-sm text-[#463f3a] leading-relaxed">
-                      <ArrowRight className="w-4 h-4 text-[#b0643f] flex-shrink-0 mt-0.5" />
+                    <li key={family} className="flex gap-2 text-sm text-[#4b4b4b] leading-relaxed">
+                      <ArrowRight className="w-4 h-4 text-[#46a302] flex-shrink-0 mt-0.5" />
                       {family}
                     </li>
                   ))}
@@ -102,12 +104,12 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
               </div>
             </section>
 
-            <section className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-6">
-              <h2 className="text-lg font-bold text-[#2e2a27]">General reading tips</h2>
+            <section className="bg-[#ffffff] rounded-2xl border border-[#e5e7eb] p-6">
+              <h2 className="text-lg font-bold text-[#3c3c3c]">General reading tips</h2>
               <ul className="mt-3 space-y-2">
                 {READING_GENERAL_TIPS.map((tip, i) => (
-                  <li key={i} className="flex gap-2 text-xs text-[#463f3a] leading-relaxed">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#b0643f] flex-shrink-0 mt-0.5" />
+                  <li key={i} className="flex gap-2 text-xs text-[#4b4b4b] leading-relaxed">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#46a302] flex-shrink-0 mt-0.5" />
                     {tip}
                   </li>
                 ))}
@@ -116,33 +118,33 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">
-            <nav className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-2 lg:sticky lg:top-20" aria-label="Question types">
+            <nav className="bg-[#ffffff] rounded-2xl border border-[#e5e7eb] p-2 lg:sticky lg:top-20" aria-label="Question types">
             {READING_STRATEGIES.map((s) => (
               <button
                 key={s.type}
                 type="button"
                 onClick={() => setActiveType(s.type)}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm text-left transition-colors cursor-pointer ${
-                  activeType === s.type ? 'bg-[#f6ece3] text-[#b0643f] font-bold' : 'text-[#463f3a] hover:bg-[#f6f2eb]'
+                  activeType === s.type ? 'bg-[#eafbdc] text-[#46a302] font-bold' : 'text-[#4b4b4b] hover:bg-[#f7f9fc]'
                 }`}
               >
                 <span>{s.name}</span>
-                <span className="text-[11px] font-semibold text-[#8e857d] tabular-nums">{passageCountByType[s.type] || 0}</span>
+                <span className="text-[11px] font-semibold text-[#8a8a8a] tabular-nums">{passageCountByType[s.type] || 0}</span>
               </button>
             ))}
           </nav>
 
-          <article className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-6 sm:p-8 space-y-6">
+          <article className="bg-[#ffffff] rounded-2xl border border-[#e5e7eb] p-6 sm:p-8 space-y-6">
             <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-[#2e2a27] tracking-tight">{strategy.name}</h2>
-                <p className="mt-1 text-sm text-[#6a625b]">{strategy.summary}</p>
+                <h2 className="text-2xl font-bold text-[#3c3c3c] tracking-tight">{strategy.name}</h2>
+                <p className="mt-1 text-sm text-[#6b6b6b]">{strategy.summary}</p>
               </div>
               <button
                 type="button"
                 onClick={() => onPractiseType(strategy.type)}
                 disabled={!available}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#7a4a33] hover:bg-[#b0643f] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none flex-shrink-0"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3e9102] hover:bg-[#58cc02] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none flex-shrink-0"
               >
                 Practise this type ({available})
                 <ArrowRight className="w-4 h-4" />
@@ -150,14 +152,14 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
             </header>
 
             <section>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#8e857d]">Method</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#8a8a8a]">Method</h3>
               <ol className="mt-3 space-y-3">
                 {strategy.steps.map((step, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="w-7 h-7 rounded-full bg-[#7a4a33] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-[#3e9102] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                       {i + 1}
                     </span>
-                    <p className="text-[15px] text-[#463f3a] leading-relaxed pt-0.5">{step}</p>
+                    <p className="text-[15px] text-[#4b4b4b] leading-relaxed pt-0.5">{step}</p>
                   </li>
                 ))}
               </ol>
@@ -165,12 +167,12 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
 
             {strategy.checklist && strategy.checklist.length > 0 && (
               <section>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#8e857d]">Compare these</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#8a8a8a]">Compare these</h3>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {strategy.checklist.map((item) => (
                     <span
                       key={item}
-                      className="px-2.5 py-1 rounded-full bg-[#f6ece3] border border-[#e8c9b4] text-xs font-semibold text-[#8f4f31]"
+                      className="px-2.5 py-1 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-xs font-semibold text-[#46a302]"
                     >
                       {item}
                     </span>
@@ -179,26 +181,26 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
               </section>
             )}
 
-            <section className="rounded-2xl bg-[#fbf3ee] border border-[#f0dccd] p-5">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[#8f4f31]">
+            <section className="rounded-2xl bg-[#fbf3ee] border border-[#d7f5bd] p-5">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#46a302]">
                 <AlertTriangle className="w-4 h-4" />
                 Common traps
               </h3>
               <ul className="mt-3 space-y-2">
                 {strategy.traps.map((trap, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-[#5a4a40] leading-relaxed">
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#c47f5c] flex-shrink-0" />
+                  <li key={i} className="flex gap-2 text-sm text-[#4b4b4b] leading-relaxed">
+                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#7ed957] flex-shrink-0" />
                     {trap}
                   </li>
                 ))}
               </ul>
             </section>
 
-            <section className="rounded-2xl bg-[#faf4e8] border border-[#efe2c6] p-5 flex gap-3">
-              <Lightbulb className="w-5 h-5 text-[#b58a3c] flex-shrink-0" />
+            <section className="rounded-2xl bg-[#fff7e6] border border-[#ffe9a8] p-5 flex gap-3">
+              <Lightbulb className="w-5 h-5 text-[#e6a800] flex-shrink-0" />
               <div>
                 <h3 className="text-sm font-bold text-[#5c4a2a]">Timing tip</h3>
-                <p className="mt-1 text-sm text-[#6a5a40]">{strategy.timeTip}</p>
+                <p className="mt-1 text-sm text-[#7a5c00]">{strategy.timeTip}</p>
               </div>
             </section>
           </article>
@@ -210,22 +212,22 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {WRITING_GUIDES.map((g) => (
-              <article key={g.title} className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-6 flex flex-col">
-                <h2 className="text-lg font-bold text-[#2e2a27]">{g.title}</h2>
-                <p className="mt-1 text-xs text-[#8e857d]">{g.subtitle}</p>
-                <ol className="mt-5 space-y-0 border-l-2 border-[#e8c9b4] ml-1.5">
+              <article key={g.title} className="bg-[#ffffff] rounded-2xl border border-[#e5e7eb] p-6 flex flex-col">
+                <h2 className="text-lg font-bold text-[#3c3c3c]">{g.title}</h2>
+                <p className="mt-1 text-xs text-[#8a8a8a]">{g.subtitle}</p>
+                <ol className="mt-5 space-y-0 border-l-2 border-[#c6eea0] ml-1.5">
                   {g.structure.map((s) => (
                     <li key={s.label} className="relative pl-5 pb-4 last:pb-0">
-                      <span className="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-[#b0643f] ring-4 ring-white" />
-                      <span className="block text-sm font-bold text-[#2e2a27]">{s.label}</span>
-                      <span className="block text-xs text-[#6a625b] leading-relaxed">{s.detail}</span>
+                      <span className="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-[#58cc02] ring-4 ring-white" />
+                      <span className="block text-sm font-bold text-[#3c3c3c]">{s.label}</span>
+                      <span className="block text-xs text-[#6b6b6b] leading-relaxed">{s.detail}</span>
                     </li>
                   ))}
                 </ol>
-                <ul className="mt-5 pt-4 border-t border-[#f3eee6] space-y-2 flex-1">
+                <ul className="mt-5 pt-4 border-t border-[#f1f4f8] space-y-2 flex-1">
                   {g.tips.map((tip, i) => (
-                    <li key={i} className="flex gap-2 text-xs text-[#463f3a] leading-relaxed">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#b0643f] flex-shrink-0 mt-0.5" />
+                    <li key={i} className="flex gap-2 text-xs text-[#4b4b4b] leading-relaxed">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#46a302] flex-shrink-0 mt-0.5" />
                       {tip}
                     </li>
                   ))}
@@ -234,13 +236,13 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
             ))}
           </div>
 
-          <section className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-6">
+          <section className="bg-[#ffffff] rounded-2xl border border-[#e5e7eb] p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-[#2e2a27]">The four marking criteria</h2>
+              <h2 className="text-lg font-bold text-[#3c3c3c]">The four marking criteria</h2>
               <button
                 type="button"
                 onClick={onGoWriting}
-                className="flex items-center gap-1.5 text-sm font-bold text-[#b0643f] hover:underline cursor-pointer"
+                className="flex items-center gap-1.5 text-sm font-bold text-[#46a302] hover:underline cursor-pointer"
               >
                 Practise Writing
                 <ArrowRight className="w-4 h-4" />
@@ -248,10 +250,10 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
             </div>
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {WRITING_CRITERIA.map((c, i) => (
-                <div key={c.name} className="rounded-xl bg-[#f6f2eb] p-4">
-                  <span className="text-[11px] font-bold text-[#b0643f]">25% · Criterion {i + 1}</span>
-                  <h3 className="mt-1 text-sm font-bold text-[#2e2a27]">{c.name}</h3>
-                  <p className="mt-1 text-xs text-[#6a625b] leading-relaxed">{c.detail}</p>
+                <div key={c.name} className="rounded-xl bg-[#f7f9fc] p-4">
+                  <span className="text-[11px] font-bold text-[#46a302]">25% · Criterion {i + 1}</span>
+                  <h3 className="mt-1 text-sm font-bold text-[#3c3c3c]">{c.name}</h3>
+                  <p className="mt-1 text-xs text-[#6b6b6b] leading-relaxed">{c.detail}</p>
                 </div>
               ))}
             </div>
@@ -260,12 +262,12 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ onPractiseType, onGoWrit
       )}
 
       {section === 'exam' && (
-        <section className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-6 sm:p-8 max-w-3xl">
-          <h2 className="text-lg font-bold text-[#2e2a27]">Exam day checklist</h2>
+        <section className="bg-[#ffffff] rounded-2xl border border-[#e5e7eb] p-6 sm:p-8 max-w-3xl">
+          <h2 className="text-lg font-bold text-[#3c3c3c]">Exam day checklist</h2>
           <ul className="mt-4 space-y-3">
             {EXAM_DAY_TIPS.map((tip, i) => (
-              <li key={i} className="flex gap-3 text-[15px] text-[#463f3a] leading-relaxed">
-                <CheckCircle2 className="w-5 h-5 text-[#b0643f] flex-shrink-0 mt-0.5" />
+              <li key={i} className="flex gap-3 text-[15px] text-[#4b4b4b] leading-relaxed">
+                <CheckCircle2 className="w-5 h-5 text-[#46a302] flex-shrink-0 mt-0.5" />
                 {tip}
               </li>
             ))}

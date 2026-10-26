@@ -24,9 +24,9 @@ interface ProfileViewProps {
 const BAND_OPTIONS = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
 
 const inputClass =
-  'h-11 w-full rounded-xl border border-[#ebe4da] bg-[#fffdf9] px-3.5 text-sm text-[#2e2a27] placeholder:text-[#8e857d] focus:outline-none focus:ring-2 focus:ring-[#b0643f]/20 focus:border-[#c47f5c] transition-colors';
+  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 focus:border-[#7ed957] transition-colors';
 
-const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6a625b] mb-1.5';
+const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5';
 
 const initialsFor = (name: string) =>
   name
@@ -84,26 +84,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   if (!user) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <section className="rounded-3xl border border-dashed border-[#e8c9b4] bg-[#fffdf9] px-6 py-16 text-center">
-          <UserCircle className="w-12 h-12 mx-auto text-[#b0643f]" />
-          <h1 className="mt-4 font-display text-3xl font-semibold text-[#2e2a27]">
+        <section className="rounded-3xl border border-dashed border-[#c6eea0] bg-[#ffffff] px-6 py-16 text-center">
+          <UserCircle className="w-12 h-12 mx-auto text-[#46a302]" />
+          <h1 className="mt-4 font-display text-3xl font-semibold text-[#3c3c3c]">
             Sign in to see your profile
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#6a625b]">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#6b6b6b]">
             Keep your target band, exam date and study goal together on this device.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => onOpenAuth('signin')}
-              className="h-10 px-5 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[#58cc02] hover:bg-[#46a302] text-white text-sm font-bold transition-colors cursor-pointer"
             >
               Sign in
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth('signup')}
-              className="h-10 px-5 rounded-xl border border-[#d3c9bc] text-[#2e2a27] hover:bg-[#2e2a27] hover:text-white text-sm font-bold transition-colors cursor-pointer"
+              className="h-10 px-5 rounded-xl border border-[#cfd4da] text-[#3c3c3c] hover:bg-[#3c3c3c] hover:text-white text-sm font-bold transition-colors cursor-pointer"
             >
               Create account
             </button>
@@ -209,11 +209,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Cover + identity */}
       <section>
-        <div className="h-36 rounded-3xl bg-gradient-to-br from-[#7a4a33] via-[#9a5a3a] to-[#c47f5c]" />
+        <div className="h-36 rounded-3xl bg-gradient-to-br from-[#3e9102] via-[#9a5a3a] to-[#7ed957]" />
         <div className="px-2 sm:px-6">
           <div className="-mt-12 flex items-end gap-4">
             <span
-              className="w-24 h-24 rounded-full ring-4 ring-[#f6f2eb] text-white text-2xl font-bold flex items-center justify-center flex-shrink-0"
+              className="w-24 h-24 rounded-full ring-4 ring-[#f7f9fc] text-white text-2xl font-bold flex items-center justify-center flex-shrink-0"
               style={{ backgroundColor: user.avatarColor }}
             >
               {initialsFor(user.name)}
@@ -221,23 +221,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
 
           <div className="mt-3">
-            <h1 className="font-display text-3xl font-semibold text-[#2e2a27]">{user.name}</h1>
-            <p className="text-sm text-[#8e857d]">{user.email}</p>
-            {memberSince && <p className="mt-1 text-xs text-[#8e857d]">Member since {memberSince}</p>}
+            <h1 className="font-display text-3xl font-semibold text-[#3c3c3c]">{user.name}</h1>
+            <p className="text-sm text-[#8a8a8a]">{user.email}</p>
+            {memberSince && <p className="mt-1 text-xs text-[#8a8a8a]">Member since {memberSince}</p>}
 
             <div className="mt-3 flex flex-wrap gap-2">
               {user.profile.targetBand !== null && (
-                <span className="px-2.5 py-1 rounded-full bg-[#f6ece3] border border-[#e8c9b4] text-[11px] font-bold text-[#8f4f31]">
+                <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-[11px] font-bold text-[#46a302]">
                   Target band {user.profile.targetBand.toFixed(1)}
                 </span>
               )}
               {user.profile.level && (
-                <span className="px-2.5 py-1 rounded-full bg-[#f6ece3] border border-[#e8c9b4] text-[11px] font-bold text-[#8f4f31]">
+                <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-[11px] font-bold text-[#46a302]">
                   Level: {capitalize(user.profile.level)}
                 </span>
               )}
               {user.profile.focus && (
-                <span className="px-2.5 py-1 rounded-full bg-[#f6ece3] border border-[#e8c9b4] text-[11px] font-bold text-[#8f4f31]">
+                <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-[11px] font-bold text-[#46a302]">
                   Focus: {focusLabel(user.profile.focus)}
                 </span>
               )}
@@ -252,44 +252,44 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           user.profile.examDate ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
         }`}
       >
-        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
-          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
+          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
             {readingHistory.length}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
             Reading tests
           </p>
         </div>
-        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
-          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
+          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
             {writingHistory.length}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
             Writing tasks
           </p>
         </div>
-        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
-          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
+          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
             {bestReading === null ? '–' : bestReading.toFixed(1)}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
             Best reading band
           </p>
         </div>
-        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
-          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
+          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
             {bestWriting === null ? '–' : bestWriting.toFixed(1)}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
             Best writing band
           </p>
         </div>
         {user.profile.examDate && daysToExam !== null && (
-          <div className="rounded-2xl border border-[#e8c9b4] bg-[#f6ece3] p-4">
-            <p className="font-display text-3xl font-semibold text-[#8f4f31] tabular-nums">
+          <div className="rounded-2xl border border-[#c6eea0] bg-[#eafbdc] p-4">
+            <p className="font-display text-3xl font-semibold text-[#46a302] tabular-nums">
               {daysToExam >= 0 ? daysToExam : 'Passed'}
             </p>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8f4f31]/70">
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#46a302]/70">
               Days until exam
             </p>
           </div>
@@ -297,11 +297,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </section>
 
       {/* Study plan */}
-      <section className="rounded-3xl border border-[#ebe4da] bg-[#fffdf9] p-6 sm:p-7">
+      <section className="rounded-3xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-[#2e2a27]">Study plan</h2>
-            <p className="mt-1 text-sm text-[#8e857d]">
+            <h2 className="font-display text-2xl font-semibold text-[#3c3c3c]">Study plan</h2>
+            <p className="mt-1 text-sm text-[#8a8a8a]">
               Keep your target and daily rhythm up to date.
             </p>
           </div>
@@ -309,14 +309,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={onGoHistory}
-              className="text-xs font-bold text-[#8e857d] hover:text-[#2e2a27] transition-colors cursor-pointer"
+              className="text-xs font-bold text-[#8a8a8a] hover:text-[#3c3c3c] transition-colors cursor-pointer"
             >
               View records
             </button>
             <button
               type="button"
               onClick={onRestartOnboarding}
-              className="text-xs font-bold text-[#b0643f] hover:underline cursor-pointer whitespace-nowrap"
+              className="text-xs font-bold text-[#46a302] hover:underline cursor-pointer whitespace-nowrap"
             >
               Redo onboarding
             </button>
@@ -432,7 +432,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="sm:col-span-2 flex items-center gap-3">
             <button
               type="submit"
-              className="h-10 px-5 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[#58cc02] hover:bg-[#46a302] text-white text-sm font-bold transition-colors cursor-pointer"
             >
               Save changes
             </button>
@@ -447,9 +447,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </section>
 
       {/* Security */}
-      <section className="rounded-3xl border border-[#ebe4da] bg-[#fffdf9] p-6 sm:p-7">
-        <h2 className="font-display text-2xl font-semibold text-[#2e2a27]">Security</h2>
-        <p className="mt-1 text-sm text-[#8e857d]">Change the password for this local account.</p>
+      <section className="rounded-3xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-7">
+        <h2 className="font-display text-2xl font-semibold text-[#3c3c3c]">Security</h2>
+        <p className="mt-1 text-sm text-[#8a8a8a]">Change the password for this local account.</p>
 
         <form className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3" onSubmit={handleChangePassword}>
           <div>
@@ -505,7 +505,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="submit"
               disabled={passwordSaving}
-              className="h-10 px-5 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="h-10 px-5 rounded-xl bg-[#58cc02] hover:bg-[#46a302] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {passwordSaving ? 'Updating…' : 'Update password'}
             </button>
@@ -520,9 +520,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </section>
 
       {/* Danger zone */}
-      <section className="rounded-3xl border border-rose-200 bg-[#fffdf9] p-6 sm:p-7">
+      <section className="rounded-3xl border border-rose-200 bg-[#ffffff] p-6 sm:p-7">
         <h2 className="font-display text-2xl font-semibold text-rose-800">Danger zone</h2>
-        <p className="mt-1 text-sm text-[#8e857d]">
+        <p className="mt-1 text-sm text-[#8a8a8a]">
           Sign out of this device or remove your local account.
         </p>
 
@@ -530,7 +530,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <button
             type="button"
             onClick={() => signOut()}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[#d3c9bc] text-[#2e2a27] hover:bg-[#2e2a27] hover:text-white text-sm font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[#cfd4da] text-[#3c3c3c] hover:bg-[#3c3c3c] hover:text-white text-sm font-bold transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             Sign out
@@ -600,7 +600,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         )}
       </section>
 
-      <p className="text-center text-[11px] text-[#8e857d]">
+      <p className="text-center text-[11px] text-[#8a8a8a]">
         Accounts are stored locally in this browser.
       </p>
     </div>

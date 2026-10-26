@@ -27,7 +27,7 @@ const EXAM_DATE_KEY = 'ielts_exam_date';
 const AUTH_EVENT = 'ielts-auth-change';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const AVATAR_COLORS = ['#b0643f', '#8f4f31', '#7a4a33', '#c47f5c', '#94a06a', '#6a625b'];
+const AVATAR_COLORS = ['#58cc02', '#46a302', '#3e9102', '#7ed957', '#7ed957', '#6b6b6b'];
 
 const toPublic = (user: UserAccount): PublicUser => ({
   id: user.id,

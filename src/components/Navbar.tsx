@@ -25,11 +25,41 @@ interface NavbarProps {
   hasApiKey: boolean;
 }
 
-const NAV_ITEMS: { id: AppTab; label: string; Icon: typeof BookOpen }[] = [
-  { id: 'reading', label: 'Reading', Icon: BookOpen },
-  { id: 'writing', label: 'Writing', Icon: PenTool },
-  { id: 'vocab', label: 'Vocab', Icon: Layers },
-  { id: 'guides', label: 'Guides', Icon: GraduationCap },
+const NAV_ITEMS: {
+  id: AppTab;
+  label: string;
+  Icon: typeof BookOpen;
+  activeClass: string;
+  iconClass: string;
+}[] = [
+  {
+    id: 'reading',
+    label: 'Reading',
+    Icon: BookOpen,
+    activeClass: 'bg-[#ddf4ff] text-[#1899d6] border-[#84d8ff]',
+    iconClass: 'text-[#1899d6]',
+  },
+  {
+    id: 'writing',
+    label: 'Writing',
+    Icon: PenTool,
+    activeClass: 'bg-[#f8eeff] text-[#a560e8] border-[#e4c4ff]',
+    iconClass: 'text-[#a560e8]',
+  },
+  {
+    id: 'vocab',
+    label: 'Vocab',
+    Icon: Layers,
+    activeClass: 'bg-[#fff3e0] text-[#e08600] border-[#ffd59e]',
+    iconClass: 'text-[#e08600]',
+  },
+  {
+    id: 'guides',
+    label: 'Guides',
+    Icon: GraduationCap,
+    activeClass: 'bg-[#fff9db] text-[#b38600] border-[#ffe680]',
+    iconClass: 'text-[#b38600]',
+  },
 ];
 
 const initialsFor = (name: string) =>
@@ -70,7 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [user]);
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-stone-200">
+    <header className="sticky top-0 z-40 bg-white border-b-2 border-[#e5e7eb]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 gap-2">
           {/* Logo / Home */}
@@ -79,30 +109,30 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setActiveTab('home')}
             className="flex items-center gap-2.5 cursor-pointer text-left flex-shrink-0"
           >
-            <div className="w-8 h-8 rounded-lg bg-stone-900 text-white flex items-center justify-center">
-              <GraduationCap className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-[#58cc02] border-b-4 border-[#46a302] text-white flex items-center justify-center">
+              <GraduationCap className="w-5 h-5" />
             </div>
-            <span className="hidden sm:inline font-semibold text-base text-stone-900 tracking-tight">
+            <span className="hidden sm:inline font-black text-lg text-[#58cc02]">
               IELTS Tutor
             </span>
           </button>
 
           {/* Module navigation */}
           <nav className="flex items-center gap-0 sm:gap-1" aria-label="Modules">
-            {NAV_ITEMS.map(({ id, label, Icon }) => {
+            {NAV_ITEMS.map(({ id, label, Icon, activeClass, iconClass }) => {
               const isActive = activeTab === id;
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1.5 h-10 rounded-xl border-2 px-2 sm:px-3 text-[13px] font-extrabold uppercase tracking-wide transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-stone-100 text-stone-900 font-semibold'
-                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
+                      ? activeClass
+                      : 'border-transparent text-[#8a8a8a] hover:bg-[#f1f4f8]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 text-stone-500" />
+                  <Icon className={`w-4 h-4 ${iconClass}`} />
                   <span className="hidden md:inline">{label}</span>
                   <span className="sr-only md:hidden">{label}</span>
                 </button>
@@ -215,14 +245,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signin')}
-                  className="px-2 sm:px-3 py-1.5 rounded-md text-sm font-medium text-[#6a625b] hover:text-[#2e2a27] hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap"
+                  className="btn-3d h-10 rounded-2xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-3 sm:px-4 text-sm font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer whitespace-nowrap"
                 >
                   Sign in
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signup')}
-                  className="h-9 px-3 sm:px-4 rounded-full bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  className="btn-3d h-10 rounded-2xl border-[#46a302] bg-[#58cc02] px-3 sm:px-4 text-sm font-extrabold uppercase tracking-wide text-white cursor-pointer whitespace-nowrap"
                 >
                   Get started
                 </button>

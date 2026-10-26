@@ -79,11 +79,11 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Banner: Overall Band & Executive Summary */}
-      <div className="bg-[#fffdf9] rounded-2xl border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] p-6 sm:p-8">
+      <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] p-6 sm:p-8">
         <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 pb-6 border-b border-stone-100">
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
             {/* Big Band Score Seal */}
-            <div className="w-24 h-24 rounded-2xl bg-[#7a4a33] border border-stone-800 flex flex-col items-center justify-center text-white shadow-md ring-1 ring-stone-900/10 flex-shrink-0">
+            <div className="w-24 h-24 rounded-2xl bg-[#3e9102] border border-stone-800 flex flex-col items-center justify-center text-white shadow-md ring-1 ring-stone-900/10 flex-shrink-0">
               <span className="text-[10px] uppercase tracking-wider font-bold text-stone-400">Overall</span>
               <span className="text-3xl font-black tracking-tight text-white font-mono tabular-nums">{result.overall_band.toFixed(1)}</span>
               <span className="text-[10px] font-medium text-stone-400">IELTS Band</span>
@@ -203,7 +203,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex border-b border-stone-200 bg-[#fffdf9] rounded-t-xl px-6 pt-3 gap-2 sm:gap-6 overflow-x-auto">
+      <div className="flex border-b border-stone-200 bg-[#ffffff] rounded-t-xl px-6 pt-3 gap-2 sm:gap-6 overflow-x-auto">
         <button
           onClick={() => setActiveTab('highlight')}
           className={`flex items-center gap-2 pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap ${
@@ -269,7 +269,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
 
       {/* Tab Content 0: Highlighted Essay View */}
       {activeTab === 'highlight' && (
-        <div className="bg-[#fffdf9] rounded-b-2xl border-x border-b border-stone-200 p-6">
+        <div className="bg-[#ffffff] rounded-b-2xl border-x border-b border-stone-200 p-6">
           <HighlightedEssayView
             essay={originalEssay}
             highlights={
@@ -290,7 +290,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
 
       {/* Tab Content 1: Detailed Corrections */}
       {activeTab === 'corrections' && (
-        <div className="bg-[#fffdf9] rounded-b-2xl border-x border-b border-stone-200 p-6 space-y-4">
+        <div className="bg-[#ffffff] rounded-b-2xl border-x border-b border-stone-200 p-6 space-y-4">
           {/* Filter options */}
           <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-stone-100">
             <div className="flex items-center gap-2 text-xs font-bold text-stone-600 uppercase">
@@ -332,7 +332,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
                 return (
                   <div
                     key={item.id || idx}
-                    className="p-4 sm:p-5 rounded-xl border border-stone-200 bg-stone-50/40 hover:bg-[#fffdf9] hover:shadow-sm transition-all"
+                    className="p-4 sm:p-5 rounded-xl border border-stone-200 bg-stone-50/40 hover:bg-[#ffffff] hover:shadow-sm transition-all"
                   >
                     <div className="flex items-center justify-between gap-2 mb-2.5">
                       <span className={`px-2.5 py-0.5 text-xs font-bold rounded-lg border ${badge.bg}`}>
@@ -374,7 +374,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
                     </div>
 
                     {/* Explanation */}
-                    <div className="text-xs text-stone-700 bg-[#fffdf9] p-3 rounded-lg border border-stone-200 flex items-start gap-2">
+                    <div className="text-xs text-stone-700 bg-[#ffffff] p-3 rounded-lg border border-stone-200 flex items-start gap-2">
                       <span className="font-bold text-brand-700 flex-shrink-0">Rationale:</span>
                       <p className="leading-relaxed">{item.explanation}</p>
                     </div>
@@ -388,7 +388,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
 
       {/* Tab Content 2: Band 8.5+ Rewrite */}
       {activeTab === 'rewrite' && (
-        <div className="bg-[#fffdf9] rounded-b-2xl border-x border-b border-stone-200 p-6 sm:p-8 space-y-6">
+        <div className="bg-[#ffffff] rounded-b-2xl border-x border-b border-stone-200 p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-stone-100">
             <div>
               <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2">
@@ -440,7 +440,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
 
       {/* Tab Content 3: Action Strategy */}
       {activeTab === 'strategy' && (
-        <div className="bg-[#fffdf9] rounded-b-2xl border-x border-b border-stone-200 p-6 sm:p-8 space-y-6">
+        <div className="bg-[#ffffff] rounded-b-2xl border-x border-b border-stone-200 p-6 sm:p-8 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Strengths */}
             <div className="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-6">
@@ -479,7 +479,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
 
       {/* Tab Content 4: Deep Examiner Reasoning */}
       {activeTab === 'thinking' && result.examiner_thinking && (
-        <div className="bg-[#fffdf9] rounded-b-2xl border-x border-b border-stone-200 p-6 sm:p-8 space-y-4">
+        <div className="bg-[#ffffff] rounded-b-2xl border-x border-b border-stone-200 p-6 sm:p-8 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-stone-100">
             <div>
               <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
@@ -495,7 +495,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
             </span>
           </div>
 
-          <div className="bg-[#7a4a33] text-stone-200 p-5 rounded-xl font-mono text-xs leading-relaxed whitespace-pre-wrap max-h-[600px] overflow-y-auto border border-stone-800 shadow-inner">
+          <div className="bg-[#3e9102] text-stone-200 p-5 rounded-xl font-mono text-xs leading-relaxed whitespace-pre-wrap max-h-[600px] overflow-y-auto border border-stone-800 shadow-inner">
             {result.examiner_thinking}
           </div>
         </div>

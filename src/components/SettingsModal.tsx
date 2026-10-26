@@ -37,7 +37,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-[#fffdf9] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-stone-200">
+      <div className="bg-[#ffffff] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-stone-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
           <div className="flex items-center gap-2">
             <Key className="w-5 h-5 text-brand-600" />

@@ -18,7 +18,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
   }
 
   return (
-    <div className="bg-[#fffdf9] text-stone-800 rounded-xl p-6 mb-6 border border-stone-200 shadow-sm overflow-hidden">
+    <div className="bg-[#ffffff] text-stone-800 rounded-xl p-6 mb-6 border border-stone-200 shadow-sm overflow-hidden">
       {/* Chart Header */}
       <div className="flex items-center justify-between pb-4 border-b border-stone-100 mb-6 flex-wrap gap-2">
         <div className="flex items-center gap-2.5">
@@ -69,7 +69,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                     <text
                       x="40"
                       y={y + 4}
-                      fill="#82776d"
+                      fill="#7a7a7a"
                       fontSize="11"
                       textAnchor="end"
                       fontFamily="monospace"
@@ -93,7 +93,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                 }).join(' ');
 
                 // Palette: deep navy, emerald, amber, crimson
-                const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+                const colors = ['#58cc02', '#58a700', '#ffc800', '#a560e8'];
                 const strokeColor = s.color || colors[seriesIndex % colors.length];
 
                 return (
@@ -134,7 +134,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                                 width="56"
                                 height="22"
                                 rx="4"
-                                fill="#2e2a27"
+                                fill="#3c3c3c"
                               />
                               <text
                                 x={x}
@@ -178,7 +178,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
           {/* Series Legend */}
           <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-stone-100 text-xs">
             {config.series.map((s, idx) => {
-              const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+              const colors = ['#58cc02', '#58a700', '#ffc800', '#a560e8'];
               const color = s.color || colors[idx % colors.length];
               return (
                 <div key={idx} className="flex items-center gap-2">
@@ -205,7 +205,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                 return (
                   <g key={val}>
                     <line x1="50" y1={y} x2="580" y2={y} stroke="#f2ede6" strokeWidth="1.5" />
-                    <text x="40" y={y + 4} fill="#82776d" fontSize="11" textAnchor="end" fontFamily="monospace">
+                    <text x="40" y={y + 4} fill="#7a7a7a" fontSize="11" textAnchor="end" fontFamily="monospace">
                       {val}
                     </text>
                   </g>
@@ -229,7 +229,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                       const barY = 230 - barHeight;
                       const isHovered = activeItem === `${s.label}-${cat}`;
 
-                      const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+                      const colors = ['#58cc02', '#58a700', '#ffc800', '#a560e8'];
                       const fillColor = s.color || colors[seriesIdx % colors.length];
 
                       return (
@@ -250,7 +250,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                             <text
                               x={barX + barWidth / 2}
                               y={barY - 6}
-                              fill="#2e2a27"
+                              fill="#3c3c3c"
                               fontSize="11"
                               fontWeight="bold"
                               textAnchor="middle"
@@ -282,7 +282,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
           {/* Bar Legend */}
           <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-stone-100 text-xs">
             {config.series.map((s, idx) => {
-              const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+              const colors = ['#58cc02', '#58a700', '#ffc800', '#a560e8'];
               const color = s.color || colors[idx % colors.length];
               return (
                 <div key={idx} className="flex items-center gap-2">
@@ -304,7 +304,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
               {(() => {
                 const total = config.pieData.reduce((acc, curr) => acc + curr.value, 0);
                 let currentAngle = 0;
-                const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279', '#a99e92', '#82776d'];
+                const colors = ['#58cc02', '#58a700', '#ffc800', '#a560e8', '#a6a6a6', '#7a7a7a'];
 
                 return config.pieData.map((slice, i) => {
                   const sliceAngle = (slice.value / total) * 360;
@@ -348,7 +348,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
             </div>
             <div className="space-y-1.5">
               {config.pieData.map((slice, i) => {
-                const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279', '#a99e92', '#82776d'];
+                const colors = ['#58cc02', '#58a700', '#ffc800', '#a560e8', '#a6a6a6', '#7a7a7a'];
                 const color = slice.color || colors[i % colors.length];
                 const isHovered = activeItem === slice.label;
 
@@ -384,7 +384,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                 className="bg-stone-50 rounded-xl p-4 border border-stone-200 hover:border-stone-300 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-7 h-7 rounded-lg bg-[#7a4a33] text-white font-bold text-xs flex items-center justify-center mb-2.5 shadow-sm">
+                  <div className="w-7 h-7 rounded-lg bg-[#3e9102] text-white font-bold text-xs flex items-center justify-center mb-2.5 shadow-sm">
                     {step.stepNumber}
                   </div>
                   <h4 className="font-bold text-stone-900 text-xs sm:text-sm mb-1">

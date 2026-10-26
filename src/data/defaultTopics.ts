@@ -30,7 +30,7 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'Rural Population',
-          color: '#7b8752',
+          color: '#58a700',
           data: [
             { label: '1950', value: 70 },
             { label: '1975', value: 62 },
@@ -83,7 +83,7 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'Year 2025 (Projected)',
-          color: '#7b8752',
+          color: '#58a700',
           data: [
             { label: 'Hydro', value: 40 },
             { label: 'Wind', value: 38 },
@@ -122,8 +122,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
       unit: '% of Expenditure',
       pieData: [
         { label: 'Housing & Utilities', value: 35, color: '#6366f1' },
-        { label: 'Food & Groceries', value: 25, color: '#7b8752' },
-        { label: 'Transport', value: 15, color: '#d4a23f' },
+        { label: 'Food & Groceries', value: 25, color: '#58a700' },
+        { label: 'Transport', value: 15, color: '#ffc800' },
         { label: 'Healthcare & Education', value: 15, color: '#ec4899' },
         { label: 'Entertainment & Leisure', value: 10, color: '#8b5cf6' },
       ],

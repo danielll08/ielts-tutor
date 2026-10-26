@@ -12,16 +12,15 @@ import {
   PenTool,
   Target,
   TrendingUp,
+  Trophy,
+  Zap,
   CalendarDays,
   GraduationCap,
   Layers,
 } from 'lucide-react';
 import { SubmissionHistoryItem } from '@/types/ielts';
-import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { ReadingSubmissionHistoryItem } from '@/types/reading';
-import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
 import { useCurrentUser } from '@/lib/useCurrentUser';
-import { EditorialHero } from './EditorialHero';
 
 const TARGET_BAND_KEY = 'ielts_target_band';
 const EXAM_DATE_KEY = 'ielts_exam_date';
@@ -166,8 +165,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
       writingCount: writingHistory.length,
       readingBest: readingBands.length ? Math.max(...readingBands) : null,
       writingBest: writingBands.length ? Math.max(...writingBands) : null,
-      readingRecent,
-      writingRecent,
       estimated,
       activity,
       streak,
@@ -183,16 +180,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
     ? Math.ceil((new Date(examDate + 'T00:00:00').getTime() - new Date(new Date().toDateString()).getTime()) / 86400000)
     : null;
   const plan = planFor(daysLeft);
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const firstName = user?.name.trim().split(' ')[0] || '';
   const todayKey = dayKey(new Date());
   const testsToday = stats.activity.filter((item) => dayKey(item.time) === todayKey).length;
   const dailyGoal = user?.profile.dailyGoal || 2;
   const goalReached = testsToday >= dailyGoal;
-  const ringRadius = 28;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference * (1 - Math.min(1, testsToday / dailyGoal));
+  const xp = stats.readingCount * 10 + stats.writingCount * 20;
   const examDateLabel = examDate
     ? new Date(examDate + 'T00:00:00').toLocaleDateString('en-GB', {
         day: 'numeric',
@@ -224,258 +217,257 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <EditorialHero
-        kicker={user ? `${greeting}, ${firstName}` : 'Your IELTS journey'}
-        title={
-          <>
-            Keep going — every test <em>moves your band.</em>
-          </>
-        }
-        subtitle="Track your progress across skills, follow a simple study path, and convert practice scores into bands."
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={onGoReading}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer"
-            >
-              <BookOpen className="w-4 h-4" />
-              Practise Reading
-            </button>
-            <button
-              type="button"
-              onClick={onGoWriting}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#d3c9bc] text-[#2e2a27] hover:bg-[#2e2a27] hover:text-white text-sm font-bold transition-colors cursor-pointer"
-            >
-              <PenTool className="w-4 h-4" />
-              Practise Writing
-            </button>
-          </>
-        }
-        aside={
-          <div className="w-full lg:w-[320px] space-y-3">
-            <div className="bg-[#fffdf9] border border-[#ebe4da] rounded-xl p-4 flex items-center gap-4">
-              <div className="relative w-20 h-20 flex-shrink-0">
-                <svg viewBox="0 0 72 72" className="w-20 h-20 -rotate-90" aria-hidden="true">
-                  <circle cx="36" cy="36" r="28" fill="none" stroke="#f3eee6" strokeWidth="7" />
-                  <circle
-                    cx="36"
-                    cy="36"
-                    r="28"
-                    fill="none"
-                    stroke="#b0643f"
-                    strokeWidth="7"
-                    strokeLinecap="round"
-                    strokeDasharray={ringCircumference}
-                    strokeDashoffset={ringOffset}
-                  />
-                </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-[#2e2a27] tabular-nums">
-                  {testsToday}/{dailyGoal}
-                </span>
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
-                  <Flame className="w-3.5 h-3.5" />
-                  Today
-                </div>
-                <p className="mt-1 text-sm font-bold text-[#2e2a27]">
+      {/* Stat bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="flex h-10 items-center gap-2 rounded-full border-2 border-[#e5e7eb] bg-white px-3.5 text-sm font-extrabold text-[#3c3c3c]">
+          <Flame className="w-4 h-4 text-[#ff9600]" />
+          {stats.streak} day{stats.streak === 1 ? '' : 's'} streak
+        </span>
+        <span className="flex h-10 items-center gap-2 rounded-full border-2 border-[#e5e7eb] bg-white px-3.5 text-sm font-extrabold text-[#3c3c3c]">
+          <Zap className="w-4 h-4 text-[#ffc800]" />
+          {xp} XP
+        </span>
+        <span className="flex h-10 items-center gap-2 rounded-full border-2 border-[#e5e7eb] bg-white px-3.5 text-sm font-extrabold text-[#3c3c3c]">
+          <Target className="w-4 h-4 text-[#58cc02]" />
+          Band {targetBand.toFixed(1)}
+        </span>
+        {examDate && daysLeft !== null && (
+          <span className="flex h-10 items-center gap-2 rounded-full border-2 border-[#e5e7eb] bg-white px-3.5 text-sm font-extrabold text-[#3c3c3c]">
+            <CalendarDays className="w-4 h-4 text-[#1cb0f6]" />
+            {Math.max(0, daysLeft)} days to exam
+          </span>
+        )}
+      </div>
+
+      {/* Hero */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#58cc02] to-[#46a302] p-7 text-white animate-pop-in sm:p-9">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-24 top-24 h-32 w-32 rounded-full bg-white/10"
+          />
+          <div className="relative">
+            <p className="text-sm font-extrabold text-white/90">
+              {user ? `Hi ${firstName}!` : 'Welcome!'}
+            </p>
+            <h1 className="mt-2 font-black text-3xl leading-tight sm:text-4xl">
+              Ready for today’s practice?
+            </h1>
+
+            <div className="mt-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-extrabold">
                   {testsToday}/{dailyGoal} tests today
-                </p>
-                <p className="mt-0.5 text-xs text-[#8e857d]">
-                  {goalReached ? 'Goal reached — nice work!' : `${dailyGoal - testsToday} to go`}
-                </p>
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenAuth?.('signin')}
-                    className="mt-1.5 text-[11px] font-bold text-[#b0643f] hover:underline cursor-pointer"
-                  >
-                    Sign in to set your own goal
-                  </button>
+                </span>
+                {goalReached && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide">
+                    <Trophy className="w-3.5 h-3.5 text-[#ffc800]" />
+                    Goal reached!
+                  </span>
+                )}
+              </div>
+              <div className="mt-2 h-4 overflow-hidden rounded-full bg-white/25">
+                <div
+                  className="h-full rounded-full bg-[#ffc800] transition-all"
+                  style={{ width: `${Math.min(100, (testsToday / dailyGoal) * 100)}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onGoReading}
+                className="btn-3d flex h-12 items-center gap-2 rounded-2xl border-[#d7f5bd] bg-white px-6 font-extrabold uppercase tracking-wide text-[#46a302] cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" />
+                Start practice
+              </button>
+              <button
+                type="button"
+                onClick={onGoWriting}
+                className="flex h-12 items-center gap-2 rounded-2xl border-2 border-white/40 px-5 font-extrabold uppercase tracking-wide text-white hover:bg-white/10 cursor-pointer"
+              >
+                <PenTool className="w-4 h-4" />
+                Write an essay
+              </button>
+              {!user && (
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth?.('signup')}
+                  className="px-1 text-xs font-extrabold text-white/90 underline-offset-4 hover:underline cursor-pointer"
+                >
+                  Create a free account
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <aside className="flex flex-col rounded-3xl border-2 border-[#e5e7eb] bg-white p-5">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-[#f7f9fc] p-3">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#8a8a8a]">
+                <Target className="w-3.5 h-3.5 text-[#58cc02]" />
+                Target
+              </div>
+              <select
+                value={targetBand}
+                onChange={(e) => handleTargetChange(Number(e.target.value))}
+                className="mt-1 w-full bg-transparent font-black text-4xl text-[#3c3c3c] tabular-nums focus:outline-none cursor-pointer"
+                aria-label="Target band"
+              >
+                {BAND_OPTIONS.map((b) => (
+                  <option key={b} value={b}>
+                    {b.toFixed(1)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="rounded-2xl bg-[#f7f9fc] p-3">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#8a8a8a]">
+                <TrendingUp className="w-3.5 h-3.5 text-[#46a302]" />
+                Estimated
+              </div>
+              <div className="mt-1 font-black text-4xl text-[#46a302] tabular-nums">
+                {fmt(stats.estimated)}
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-3 rounded-2xl bg-[#eafbdc] px-3 py-2.5 text-xs leading-relaxed text-[#6b6b6b]">
+            {gap === null
+              ? 'Complete a Reading or Writing test to get your first estimate.'
+              : gap <= 0
+              ? 'You are at or above your target. Keep practising under timed conditions.'
+              : `About ${gap.toFixed(1)} band${gap === 1 ? '' : 's'} to go. Focus on your weaker skill below.`}
+          </p>
+
+          {examDate && daysLeft !== null && (
+            <div className="mt-auto pt-3">
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-[#c6eea0] bg-[#eafbdc] px-3 py-2.5 text-xs font-extrabold text-[#46a302]">
+                <CalendarDays className="w-4 h-4 flex-shrink-0" />
+                {daysLeft >= 0 ? (
+                  <span>
+                    {daysLeft} day{daysLeft === 1 ? '' : 's'} to your exam · {examDateLabel}
+                  </span>
+                ) : (
+                  <span>Exam date passed — update it in your profile</span>
                 )}
               </div>
             </div>
-
-            <div className="grid grid-cols-2 gap-px bg-[#ebe4da] border border-[#ebe4da] rounded-xl overflow-hidden">
-              <div className="bg-[#fffdf9] p-4">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
-                  <Target className="w-3.5 h-3.5" />
-                  Target
-                </div>
-                <select
-                  value={targetBand}
-                  onChange={(e) => handleTargetChange(Number(e.target.value))}
-                  className="mt-1 w-full bg-transparent font-display text-4xl font-semibold text-[#2e2a27] tabular-nums focus:outline-none cursor-pointer"
-                  aria-label="Target band"
-                >
-                  {BAND_OPTIONS.map((b) => (
-                    <option key={b} value={b}>
-                      {b.toFixed(1)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="bg-[#fffdf9] p-4">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  Estimated
-                </div>
-                <div className="mt-1 font-display text-4xl font-semibold text-[#b0643f] tabular-nums">{fmt(stats.estimated)}</div>
-              </div>
-              <div className="col-span-2 bg-[#f6ece3] px-4 py-3 text-xs text-[#6a625b] leading-relaxed">
-                {gap === null
-                  ? 'Complete a Reading or Writing test to get your first estimate.'
-                  : gap <= 0
-                  ? 'You are at or above your target. Keep practising under timed conditions.'
-                  : `About ${gap.toFixed(1)} band${gap === 1 ? '' : 's'} to go. Focus on your weaker skill below.`}
-              </div>
-            </div>
-          </div>
-        }
-      />
-
-      {examDate && daysLeft !== null && (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-[#e8c9b4] bg-[#f6ece3] px-4 py-2.5 text-xs font-semibold text-[#8f4f31]">
-          <CalendarDays className="w-3.5 h-3.5 flex-shrink-0" />
-          {daysLeft >= 0 ? (
-            <span>
-              {daysLeft} day{daysLeft === 1 ? '' : 's'} to your exam · {examDateLabel}
-            </span>
-          ) : (
-            <span>Exam date passed — update it in your profile</span>
           )}
-        </div>
-      )}
+        </aside>
+      </div>
 
-      {/* Skill cards + activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-px bg-[#ebe4da] border border-[#ebe4da] rounded-2xl overflow-hidden">
+      {/* Skill tiles */}
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           {
             name: 'Reading',
-            icon: BookOpen,
-            count: stats.readingCount,
-            recent: stats.readingRecent,
-            best: stats.readingBest,
-            desc: `${DEFAULT_READING_PASSAGES.length} academic passages, 8 question types`,
+            Icon: BookOpen,
+            stat: `${stats.readingCount} tests · best ${fmt(stats.readingBest)}`,
             onClick: onGoReading,
+            color: 'bg-[#1cb0f6]',
           },
           {
             name: 'Writing',
-            icon: PenTool,
-            count: stats.writingCount,
-            recent: stats.writingRecent,
-            best: stats.writingBest,
-            desc: `${DEFAULT_TOPICS.length} prompts · Task 1 & Task 2 with feedback`,
+            Icon: PenTool,
+            stat: `${stats.writingCount} essays · best ${fmt(stats.writingBest)}`,
             onClick: onGoWriting,
+            color: 'bg-[#ce82ff]',
           },
-        ].map((skill) => {
-          const Icon = skill.icon;
-          const pct = skill.recent === null ? 0 : Math.min(100, (skill.recent / 9) * 100);
-          const targetPct = (targetBand / 9) * 100;
+          {
+            name: 'Vocab',
+            Icon: Layers,
+            stat: 'Flashcards & quizzes',
+            onClick: onGoVocab,
+            color: 'bg-[#ff9600]',
+          },
+          {
+            name: 'Guides',
+            Icon: GraduationCap,
+            stat: 'Methods & traps',
+            onClick: onGoGuides,
+            color: 'bg-[#ffc800]',
+          },
+        ].map((tile) => {
+          const Icon = tile.Icon;
           return (
             <button
-              key={skill.name}
+              key={tile.name}
               type="button"
-              onClick={skill.onClick}
-              className="group text-left bg-[#fffdf9] p-6 hover:bg-[#fbf5ef] transition-colors cursor-pointer"
+              onClick={tile.onClick}
+              className="card-pop rounded-3xl border-2 border-b-4 border-[#e5e7eb] bg-white p-5 text-left cursor-pointer"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#f6ece3] text-[#b0643f] flex items-center justify-center">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-[#2e2a27]">{skill.name}</h3>
-                    <p className="text-xs text-[#8e857d]">{skill.desc}</p>
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#8e857d] group-hover:text-[#b0643f] group-hover:translate-x-0.5 transition-all" />
-              </div>
-
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                {[
-                  { label: 'Tests done', value: String(skill.count) },
-                  { label: 'Recent avg', value: fmt(skill.recent) },
-                  { label: 'Best', value: fmt(skill.best) },
-                ].map((s) => (
-                  <div key={s.label} className="rounded-xl bg-[#f6f2eb] py-2.5">
-                    <div className="text-lg font-bold text-[#2e2a27] tabular-nums">{s.value}</div>
-                    <div className="text-[10px] font-semibold text-[#8e857d]">{s.label}</div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4">
-                <div className="relative h-2 rounded-full bg-[#f3eee6] overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-r from-[#b0643f] to-[#c47f5c]" style={{ width: `${pct}%` }} />
-                </div>
-                <div className="relative h-0">
-                  <span
-                    className="absolute -top-3 w-0.5 h-4 bg-[#7a4a33] rounded-full"
-                    style={{ left: `calc(${targetPct}% - 1px)` }}
-                    title={`Target ${targetBand.toFixed(1)}`}
-                  />
-                </div>
-                <div className="mt-2 flex justify-between text-[10px] font-semibold text-[#8e857d]">
-                  <span>Band 0</span>
-                  <span>Target {targetBand.toFixed(1)}</span>
-                  <span>9.0</span>
-                </div>
-              </div>
+              <span
+                className={`flex h-12 w-12 items-center justify-center rounded-2xl text-white ${tile.color}`}
+              >
+                <Icon className="w-6 h-6" />
+              </span>
+              <span className="mt-3 block font-black text-lg text-[#3c3c3c]">{tile.name}</span>
+              <span className="mt-0.5 block text-sm text-[#6b6b6b]">{tile.stat}</span>
             </button>
           );
         })}
-
-        {/* Streak & weekly activity */}
-        <div className="bg-[#fffdf9] p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <Flame className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-[#2e2a27]">
-                  {stats.streak} day{stats.streak === 1 ? '' : 's'} streak
-                </h3>
-                <p className="text-xs text-[#8e857d]">Practise daily to keep it alive</p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5 flex items-end justify-between gap-2 h-24">
-            {stats.week.map((d, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
-                <div className="w-full flex-1 flex items-end">
-                  <div
-                    className={`w-full rounded-md transition-all ${
-                      d.count ? (d.isToday ? 'bg-[#b0643f]' : 'bg-[#c47f5c]') : 'bg-[#f3eee6]'
-                    }`}
-                    style={{ height: `${d.count ? Math.max(18, (d.count / weekMax) * 100) : 10}%` }}
-                    title={`${d.count} test${d.count === 1 ? '' : 's'}`}
-                  />
-                </div>
-                <span className={`text-[10px] font-bold ${d.isToday ? 'text-[#b0643f]' : 'text-[#8e857d]'}`}>{d.label}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-[#8e857d]">
-            {stats.week.reduce((s, d) => s + d.count, 0)} tests in the last 7 days
-          </p>
-        </div>
       </div>
 
+      {/* Streak & weekly activity */}
+      <section className="bg-[#ffffff] rounded-3xl border-2 border-[#e5e7eb] p-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#ff9600] text-white flex items-center justify-center">
+              <Flame className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-black text-[#3c3c3c]">
+                {stats.streak} day{stats.streak === 1 ? '' : 's'} streak
+              </h3>
+              <p className="text-xs text-[#8a8a8a]">Practise daily to keep it alive</p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-5 flex items-end justify-between gap-2 h-24">
+          {stats.week.map((d, i) => (
+            <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
+              <div className="w-full flex-1 flex items-end">
+                <div
+                  className={`w-full rounded-md transition-all ${
+                    d.count
+                      ? d.isToday
+                        ? 'bg-[#ff9600]'
+                        : 'bg-[#ff9600]/55'
+                      : 'bg-[#f1f4f8]'
+                  }`}
+                  style={{ height: `${d.count ? Math.max(18, (d.count / weekMax) * 100) : 10}%` }}
+                  title={`${d.count} test${d.count === 1 ? '' : 's'}`}
+                />
+              </div>
+              <span className={`text-[10px] font-bold ${d.isToday ? 'text-[#e08600]' : 'text-[#8a8a8a]'}`}>{d.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-[#8a8a8a]">
+          {stats.week.reduce((s, d) => s + d.count, 0)} tests in the last 7 days
+        </p>
+      </section>
+
       {/* Exam countdown & weekly plan */}
-      <section className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-5 sm:p-6">
+      <section className="bg-[#ffffff] rounded-3xl border-2 border-[#e5e7eb] p-5 sm:p-6">
         <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_auto] gap-6 items-center">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#7a4a33] text-white flex flex-col items-center justify-center flex-shrink-0">
-              <span className="text-2xl font-bold tabular-nums leading-none">
+            <div className="w-16 h-16 rounded-2xl bg-[#3e9102] text-white flex flex-col items-center justify-center flex-shrink-0">
+              <span className="text-2xl font-black tabular-nums leading-none">
                 {daysLeft === null ? '–' : Math.max(0, daysLeft)}
               </span>
               <span className="text-[9px] font-bold uppercase tracking-wider text-white/50 mt-1">days</span>
             </div>
             <div className="min-w-0">
-              <label htmlFor="exam-date" className="flex items-center gap-1.5 text-xs font-bold text-[#6a625b]">
+              <label htmlFor="exam-date" className="flex items-center gap-1.5 text-xs font-bold text-[#6b6b6b]">
                 <CalendarDays className="w-3.5 h-3.5" />
                 Exam date
               </label>
@@ -484,15 +476,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="date"
                 value={examDate}
                 onChange={(e) => handleExamDateChange(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#ebe4da] bg-[#fffdf9] px-2.5 py-1.5 text-sm font-semibold text-[#2e2a27] focus:outline-none focus:ring-2 focus:ring-[#b0643f]/20 cursor-pointer"
+                className="mt-1 w-full rounded-xl border-2 border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1.5 text-sm font-semibold text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 cursor-pointer"
               />
             </div>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-[#f6ece3] text-[#b0643f] text-[11px] font-bold">{plan.phase} plan</span>
-              <span className="text-xs text-[#8e857d]">This week&apos;s targets</span>
+              <span className="px-2 py-0.5 rounded-md bg-[#eafbdc] text-[#46a302] text-[11px] font-bold">{plan.phase} plan</span>
+              <span className="text-xs text-[#8a8a8a]">This week&apos;s targets</span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
               {[
@@ -501,28 +493,28 @@ export const Dashboard: React.FC<DashboardProps> = ({
               ].map((g) => (
                 <div key={g.label}>
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-[#6a625b]">{g.label}</span>
-                    <span className="text-[#2e2a27] tabular-nums">
+                    <span className="text-[#6b6b6b]">{g.label}</span>
+                    <span className="text-[#3c3c3c] tabular-nums">
                       {Math.min(g.done, g.goal)}/{g.goal}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 rounded-full bg-[#f3eee6] overflow-hidden">
+                  <div className="mt-1.5 h-2 rounded-full bg-[#f1f4f8] overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${g.done >= g.goal ? 'bg-emerald-500' : 'bg-[#b0643f]'}`}
+                      className={`h-full rounded-full ${g.done >= g.goal ? 'bg-emerald-500' : 'bg-[#58cc02]'}`}
                       style={{ width: `${Math.min(100, (g.done / g.goal) * 100)}%` }}
                     />
                   </div>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs text-[#6a625b]">{plan.tip}</p>
+            <p className="mt-3 text-xs text-[#6b6b6b]">{plan.tip}</p>
           </div>
 
           <div className="flex lg:flex-col gap-2">
             <button
               type="button"
               onClick={onGoVocab}
-              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#ebe4da] bg-[#fffdf9] text-sm font-bold text-[#463f3a] hover:border-[#b0643f]/40 hover:text-[#b0643f] cursor-pointer transition-colors"
+              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#58cc02]/40 hover:text-[#46a302] cursor-pointer transition-colors"
             >
               <Layers className="w-4 h-4" />
               Flashcards
@@ -530,7 +522,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={onGoGuides}
-              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#ebe4da] bg-[#fffdf9] text-sm font-bold text-[#463f3a] hover:border-[#b0643f]/40 hover:text-[#b0643f] cursor-pointer transition-colors"
+              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#58cc02]/40 hover:text-[#46a302] cursor-pointer transition-colors"
             >
               <GraduationCap className="w-4 h-4" />
               Strategy guides
@@ -541,13 +533,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-4 items-start">
         {/* Study journey */}
-        <section className="rule-strong border-t-2 border-[#d3c9bc] pt-5">
+        <section className="rule-strong border-t-2 border-[#cfd4da] pt-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-semibold text-[#2e2a27]">Your study path</h2>
-              <p className="text-xs text-[#8e857d] mt-0.5">Five steps from first practice to exam-ready</p>
+              <h2 className="text-2xl font-black text-[#3c3c3c]">Your study path</h2>
+              <p className="text-xs text-[#8a8a8a] mt-0.5">Five steps from first practice to exam-ready</p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#f6ece3] text-[#b0643f] text-xs font-bold tabular-nums">
+            <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] text-[#46a302] text-xs font-bold tabular-nums">
               {journeyDone}/{journey.length} done
             </span>
           </div>
@@ -562,7 +554,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <span
                       aria-hidden="true"
                       className={`absolute left-[29px] top-12 -bottom-3 z-10 w-0.5 ${
-                        step.done ? 'bg-emerald-300' : 'bg-[#e5ddd2]'
+                        step.done ? 'bg-emerald-300' : 'bg-[#e5e7eb]'
                       }`}
                     />
                   )}
@@ -571,8 +563,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     onClick={step.action}
                     className={`group relative w-full flex items-start gap-3 pl-14 pr-3 py-3 text-left cursor-pointer transition-colors ${
                       isNext
-                        ? 'bg-[#fffdf9] border border-[#e8c9b4] rounded-xl shadow-xs'
-                        : 'rounded-xl hover:bg-[#f6f2eb]'
+                        ? 'bg-[#ffffff] border border-[#c6eea0] rounded-xl shadow-xs'
+                        : 'rounded-xl hover:bg-[#f7f9fc]'
                     }`}
                   >
                     <span
@@ -580,15 +572,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         step.done
                           ? 'bg-emerald-500 text-white'
                           : isNext
-                          ? 'bg-[#b0643f] text-white ring-4 ring-[#f6ece3]'
-                          : 'bg-[#f3eee6] text-[#6a625b]'
+                          ? 'bg-[#58cc02] text-white ring-4 ring-[#eafbdc]'
+                          : 'bg-[#f1f4f8] text-[#6b6b6b]'
                       }`}
                     >
                       {step.done ? <CheckCircle2 className="w-5 h-5" /> : i + 1}
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-2 flex-wrap">
-                        <span className={`text-sm font-bold ${step.done ? 'text-[#6a625b]' : 'text-[#2e2a27]'}`}>
+                        <span className={`text-sm font-bold ${step.done ? 'text-[#6b6b6b]' : 'text-[#3c3c3c]'}`}>
                           {step.title}
                         </span>
                         {step.done && (
@@ -597,19 +589,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           </span>
                         )}
                         {isNext && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#f6ece3] text-[#8f4f31] text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-[#eafbdc] text-[#46a302] text-[10px] font-bold">
                             Up next
                           </span>
                         )}
                       </span>
-                      <span className="mt-1 block text-xs text-[#8e857d]">{step.desc}</span>
+                      <span className="mt-1 block text-xs text-[#8a8a8a]">{step.desc}</span>
                     </span>
                     {isNext ? (
-                      <span className="self-center flex-shrink-0 px-3 py-1.5 rounded-lg bg-[#b0643f] hover:bg-[#8f4f31] text-white text-xs font-bold transition-colors">
+                      <span className="btn-3d self-center flex-shrink-0 rounded-lg border-[#46a302] bg-[#58cc02] px-3 py-1.5 text-xs font-extrabold uppercase text-white">
                         Start
                       </span>
                     ) : (
-                      <ArrowRight className="w-4 h-4 text-[#ddd5cb] group-hover:text-[#b0643f] transition-colors self-center flex-shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-[#dcdfe4] group-hover:text-[#46a302] transition-colors self-center flex-shrink-0" />
                     )}
                   </button>
                 </li>
@@ -619,13 +611,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </section>
 
         {/* Band calculator */}
-        <section className="bg-[#fffdf9] rounded-2xl border border-[#ebe4da] p-5 sm:p-6">
+        <section className="bg-[#ffffff] rounded-3xl border-2 border-[#e5e7eb] p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-[#b0643f]" />
-            <h2 className="text-xl font-semibold text-[#2e2a27]">Band score calculator</h2>
+            <Calculator className="w-4 h-4 text-[#46a302]" />
+            <h2 className="text-xl font-black text-[#3c3c3c]">Band score calculator</h2>
           </div>
 
-          <div className="mt-4 flex rounded-xl bg-[#f3eee6] p-1 text-xs font-bold">
+          <div className="mt-4 flex rounded-xl bg-[#f1f4f8] p-1 text-xs font-bold">
             {[
               { id: 'listening', label: 'Listening' },
               { id: 'reading_ac', label: 'Reading AC' },
@@ -636,7 +628,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="button"
                 onClick={() => setCalcTable(t.id as keyof typeof RAW_SCORE_TABLES)}
                 className={`flex-1 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                  calcTable === t.id ? 'bg-[#fffdf9] text-[#2e2a27] shadow-2xs' : 'text-[#8e857d] hover:text-[#2e2a27]'
+                  calcTable === t.id ? 'bg-[#ffffff] text-[#3c3c3c] shadow-2xs' : 'text-[#8a8a8a] hover:text-[#3c3c3c]'
                 }`}
               >
                 {t.label}
@@ -646,8 +638,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           <div className="mt-4 flex items-center gap-4">
             <div className="flex-1">
-              <label htmlFor="raw-score" className="text-xs font-semibold text-[#6a625b]">
-                Correct answers: <span className="text-[#2e2a27] font-bold tabular-nums">{rawScore}</span> / 40
+              <label htmlFor="raw-score" className="text-xs font-semibold text-[#6b6b6b]">
+                Correct answers: <span className="text-[#3c3c3c] font-bold tabular-nums">{rawScore}</span> / 40
               </label>
               <input
                 id="raw-score"
@@ -656,25 +648,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 max={40}
                 value={rawScore}
                 onChange={(e) => setRawScore(Number(e.target.value))}
-                className="mt-2 w-full accent-[#b0643f] cursor-pointer"
+                className="mt-2 w-full accent-[#58cc02] cursor-pointer"
               />
             </div>
-            <div className="w-20 h-20 rounded-2xl bg-[#7a4a33] text-white flex flex-col items-center justify-center flex-shrink-0">
+            <div className="w-20 h-20 rounded-2xl bg-[#3e9102] text-white flex flex-col items-center justify-center flex-shrink-0">
               <span className="text-[9px] font-bold uppercase tracking-wider text-white/50">Band</span>
-              <span className="text-2xl font-bold tabular-nums text-[#dfb960]">{rawToBand(calcTable, rawScore).toFixed(1)}</span>
+              <span className="text-2xl font-bold tabular-nums text-[#ffd84d]">{rawToBand(calcTable, rawScore).toFixed(1)}</span>
             </div>
           </div>
 
-          <div className="mt-6 pt-5 border-t border-[#f3eee6]">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#8e857d]">Overall band</h3>
+          <div className="mt-6 pt-5 border-t border-[#f1f4f8]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#8a8a8a]">Overall band</h3>
             <div className="mt-3 grid grid-cols-4 gap-2">
               {(Object.keys(skillBands) as (keyof typeof skillBands)[]).map((skill) => (
                 <label key={skill} className="text-center">
-                  <span className="block text-[10px] font-semibold text-[#8e857d] capitalize">{skill}</span>
+                  <span className="block text-[10px] font-semibold text-[#8a8a8a] capitalize">{skill}</span>
                   <select
                     value={skillBands[skill]}
                     onChange={(e) => setSkillBands((prev) => ({ ...prev, [skill]: Number(e.target.value) }))}
-                    className="mt-1 w-full rounded-lg border border-[#ebe4da] bg-[#fffdf9] py-1.5 text-sm font-bold text-[#2e2a27] text-center focus:outline-none focus:ring-2 focus:ring-[#b0643f]/20 cursor-pointer"
+                    className="mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] py-1.5 text-sm font-bold text-[#3c3c3c] text-center focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 cursor-pointer"
                   >
                     {Array.from({ length: 19 }, (_, i) => i * 0.5).map((b) => (
                       <option key={b} value={b}>
@@ -685,23 +677,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </label>
               ))}
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#f6ece3] px-4 py-3">
-              <span className="text-xs font-semibold text-[#6a625b]">Overall (rounded to nearest 0.5)</span>
-              <span className="text-xl font-bold text-[#b0643f] tabular-nums">{overallBand.toFixed(1)}</span>
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#eafbdc] px-4 py-3">
+              <span className="text-xs font-semibold text-[#6b6b6b]">Overall (rounded to nearest 0.5)</span>
+              <span className="text-xl font-bold text-[#46a302] tabular-nums">{overallBand.toFixed(1)}</span>
             </div>
           </div>
         </section>
       </div>
 
       {/* Recent activity */}
-      <section className="rule-strong border-t-2 border-[#d3c9bc] pt-5">
+      <section className="rule-strong border-t-2 border-[#cfd4da] pt-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-2xl font-semibold text-[#2e2a27]">Recent activity</h2>
+          <h2 className="text-2xl font-black text-[#3c3c3c]">Recent activity</h2>
           {stats.activity.length > 0 && (
             <button
               type="button"
               onClick={onGoHistory}
-              className="flex items-center gap-1 text-xs font-bold text-[#b0643f] hover:underline cursor-pointer"
+              className="flex items-center gap-1 text-xs font-bold text-[#46a302] hover:underline cursor-pointer"
             >
               View all records
               <ArrowRight className="w-3.5 h-3.5" />
@@ -709,25 +701,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
         </div>
         {stats.activity.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-[#ddd5cb] py-10 text-center">
-            <History className="w-7 h-7 text-[#ddd5cb] mx-auto" />
-            <p className="mt-2 text-sm font-semibold text-[#6a625b]">No tests yet</p>
-            <p className="text-xs text-[#8e857d]">Your Reading and Writing attempts will appear here.</p>
+          <div className="mt-4 rounded-3xl border-2 border-dashed border-[#dcdfe4] py-10 text-center">
+            <History className="w-7 h-7 text-[#dcdfe4] mx-auto" />
+            <p className="mt-2 text-sm font-semibold text-[#6b6b6b]">No tests yet</p>
+            <p className="text-xs text-[#8a8a8a]">Your Reading and Writing attempts will appear here.</p>
           </div>
         ) : (
-          <ul className="mt-3 divide-y divide-[#f3eee6]">
+          <ul className="mt-3 divide-y divide-[#f1f4f8]">
             {stats.activity.slice(0, 5).map((a) => (
               <li key={a.id} className="flex items-center gap-4 py-3">
                 <span
                   className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                    a.kind === 'Reading' ? 'bg-[#f6ece3] text-[#b0643f]' : 'bg-violet-50 text-violet-600'
+                    a.kind === 'Reading' ? 'bg-[#eafbdc] text-[#46a302]' : 'bg-violet-50 text-violet-600'
                   }`}
                 >
                   {a.kind === 'Reading' ? <BookOpen className="w-4 h-4" /> : <PenTool className="w-4 h-4" />}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-[#2e2a27] truncate">{a.title}</p>
-                  <p className="text-xs text-[#8e857d] flex items-center gap-1.5">
+                  <p className="text-sm font-bold text-[#3c3c3c] truncate">{a.title}</p>
+                  <p className="text-xs text-[#8a8a8a] flex items-center gap-1.5">
                     <span>{a.kind}</span>
                     <span>·</span>
                     <span>{a.detail}</span>
@@ -736,7 +728,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <span>{a.time.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-[#7a4a33] text-white text-sm font-bold tabular-nums">
+                <span className="px-2.5 py-1 rounded-lg bg-[#3e9102] text-white text-sm font-bold tabular-nums">
                   {a.band.toFixed(1)}
                 </span>
               </li>

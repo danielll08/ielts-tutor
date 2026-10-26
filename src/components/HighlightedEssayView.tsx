@@ -103,7 +103,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
             className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${
               filterType === 'all'
                 ? 'bg-brand-600 text-white shadow-sm'
-                : 'bg-[#fffdf9] text-stone-700 border border-stone-200 hover:bg-stone-100'
+                : 'bg-[#ffffff] text-stone-700 border border-stone-200 hover:bg-stone-100'
             }`}
           >
             All Annotations ({highlights.length})
@@ -155,7 +155,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
       {/* Main Annotated Essay Container */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Essay Display */}
-        <div className="lg:col-span-2 bg-[#fffdf9] rounded-2xl border border-stone-200 p-6 sm:p-7 shadow-sm">
+        <div className="lg:col-span-2 bg-[#ffffff] rounded-2xl border border-stone-200 p-6 sm:p-7 shadow-sm">
           <div className="flex items-center justify-between pb-3 mb-4 border-b border-stone-100">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
               Candidate Essay (Click any highlighted item for examiner feedback):
@@ -229,7 +229,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
               )}
 
               {selectedHighlight.suggested_replacement && (
-                <div className="mb-3 p-3 bg-[#fffdf9] rounded-xl border border-emerald-200">
+                <div className="mb-3 p-3 bg-[#ffffff] rounded-xl border border-emerald-200">
                   <span className="text-[11px] font-bold text-emerald-800 uppercase flex items-center gap-1 mb-1">
                     <Check className="w-3.5 h-3.5" /> Suggested Academic Upgrade:
                   </span>

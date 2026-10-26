@@ -19,9 +19,9 @@ const BENEFITS = [
 ];
 
 const inputClass =
-  'h-11 w-full rounded-xl border border-[#ebe4da] bg-[#fffdf9] px-3.5 text-sm text-[#2e2a27] placeholder:text-[#8e857d] focus:outline-none focus:ring-2 focus:ring-[#b0643f]/20 focus:border-[#c47f5c] transition-colors';
+  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 focus:border-[#7ed957] transition-colors';
 
-const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6a625b] mb-1.5';
+const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5';
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   open,
@@ -120,7 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2e2a27]/40 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#3c3c3c]/40 backdrop-blur-sm p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -129,10 +129,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={mode === 'signup' ? 'Create your account' : 'Sign in'}
-        className="max-w-3xl w-full rounded-3xl overflow-hidden bg-[#fffdf9] shadow-2xl grid md:grid-cols-[1fr_1.1fr] max-h-[92vh] overflow-y-auto"
+        className="max-w-3xl w-full rounded-3xl overflow-hidden bg-[#ffffff] shadow-2xl grid md:grid-cols-[1fr_1.1fr] max-h-[92vh] overflow-y-auto"
       >
         {/* Brand panel */}
-        <div className="hidden md:flex flex-col justify-between gap-8 p-8 bg-gradient-to-br from-[#7a4a33] via-[#9a5a3a] to-[#b0643f] text-white">
+        <div className="hidden md:flex flex-col justify-between gap-8 p-8 bg-gradient-to-br from-[#3e9102] via-[#9a5a3a] to-[#58cc02] text-white">
           <div>
             <div className="flex items-center gap-2.5">
               <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -161,14 +161,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Form panel */}
         <div className="p-6 sm:p-8">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-[#f6f2eb] border border-[#ebe4da]">
+            <div className="inline-flex p-1 rounded-xl bg-[#f7f9fc] border border-[#e5e7eb]">
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   mode === 'signin'
-                    ? 'bg-[#fffdf9] text-[#2e2a27] shadow-xs'
-                    : 'text-[#6a625b] hover:text-[#2e2a27]'
+                    ? 'bg-[#ffffff] text-[#3c3c3c] shadow-xs'
+                    : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
                 }`}
               >
                 Sign in
@@ -178,8 +178,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onClick={() => switchMode('signup')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   mode === 'signup'
-                    ? 'bg-[#fffdf9] text-[#2e2a27] shadow-xs'
-                    : 'text-[#6a625b] hover:text-[#2e2a27]'
+                    ? 'bg-[#ffffff] text-[#3c3c3c] shadow-xs'
+                    : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
                 }`}
               >
                 Create account
@@ -189,16 +189,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="p-1.5 rounded-lg text-[#8e857d] hover:text-[#2e2a27] hover:bg-[#f6f2eb] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#8a8a8a] hover:text-[#3c3c3c] hover:bg-[#f7f9fc] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <h3 className="mt-6 font-display text-2xl font-semibold text-[#2e2a27]">
+          <h3 className="mt-6 font-display text-2xl font-semibold text-[#3c3c3c]">
             {mode === 'signup' ? 'Create your account' : 'Welcome back'}
           </h3>
-          <p className="mt-1 text-sm text-[#8e857d]">
+          <p className="mt-1 text-sm text-[#8a8a8a]">
             {mode === 'signup'
               ? 'A local account keeps your progress on this device.'
               : 'Sign in to pick up where you left off.'}
@@ -257,7 +257,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8e857d] hover:text-[#2e2a27] p-1 rounded cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a8a8a] hover:text-[#3c3c3c] p-1 rounded cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -270,12 +270,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <span
                         key={index}
                         className={`h-1 flex-1 rounded-full ${
-                          index < strength ? strengthColor : 'bg-[#ebe4da]'
+                          index < strength ? strengthColor : 'bg-[#e5e7eb]'
                         }`}
                       />
                     ))}
                   </div>
-                  <p className="mt-1 text-[11px] font-semibold text-[#8e857d]">{strengthLabel}</p>
+                  <p className="mt-1 text-[11px] font-semibold text-[#8a8a8a]">{strengthLabel}</p>
                 </div>
               )}
             </div>
@@ -292,7 +292,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-3d w-full h-11 rounded-xl bg-[#58cc02] border-[#46a302] text-white text-sm font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading
                 ? mode === 'signup'
@@ -307,17 +307,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="mt-3 w-full text-center text-xs font-semibold text-[#6a625b] hover:text-[#2e2a27] transition-colors cursor-pointer"
+            className="mt-3 w-full text-center text-xs font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] transition-colors cursor-pointer"
           >
             Continue as guest
           </button>
 
-          <p className="mt-4 text-center text-xs text-[#8e857d]">
+          <p className="mt-4 text-center text-xs text-[#8a8a8a]">
             {mode === 'signin' ? 'New here?' : 'Already have an account?'}{' '}
             <button
               type="button"
               onClick={() => switchMode(mode === 'signin' ? 'signup' : 'signin')}
-              className="font-bold text-[#b0643f] hover:underline cursor-pointer"
+              className="font-bold text-[#46a302] hover:underline cursor-pointer"
             >
               {mode === 'signin' ? 'Create an account' : 'Sign in'}
             </button>

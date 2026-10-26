@@ -33,7 +33,7 @@ export const MORE_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'South Asia',
-          color: '#7b8752',
+          color: '#58a700',
           data: [
             { label: '2000', value: 12 },
             { label: '2005', value: 15 },
@@ -45,7 +45,7 @@ export const MORE_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'Europe',
-          color: '#d4a23f',
+          color: '#ffc800',
           data: [
             { label: '2000', value: 28 },
             { label: '2005', value: 26 },
@@ -114,7 +114,7 @@ export const MORE_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'Public Transport',
-          color: '#7b8752',
+          color: '#58a700',
           data: [
             { label: 'Riverton', value: 21 },
             { label: 'Hallbridge', value: 55 },
@@ -124,7 +124,7 @@ export const MORE_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'Bicycle',
-          color: '#d4a23f',
+          color: '#ffc800',
           data: [
             { label: 'Riverton', value: 5 },
             { label: 'Hallbridge', value: 10 },
@@ -175,8 +175,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
       unit: '% of Annual Budget',
       pieData: [
         { label: 'Education', value: 28, color: '#0ea5e9' },
-        { label: 'Social Care & Health', value: 22, color: '#7b8752' },
-        { label: 'Transport & Roads', value: 18, color: '#d4a23f' },
+        { label: 'Social Care & Health', value: 22, color: '#58a700' },
+        { label: 'Transport & Roads', value: 18, color: '#ffc800' },
         { label: 'Policing & Emergency Services', value: 14, color: '#f43f5e' },
         { label: 'Waste & Environment', value: 10, color: '#8b5cf6' },
         { label: 'Parks, Culture & Leisure', value: 8, color: '#b5a99c' },

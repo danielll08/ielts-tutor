@@ -112,7 +112,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
   }, [isLoading]);
 
   return (
-    <div className="flex-1 min-h-0 bg-[#fffdf9] flex flex-col">
+    <div className="flex-1 min-h-0 bg-[#ffffff] flex flex-col">
       {/* Editor Controls & Timer Bar */}
       <div className="px-6 sm:px-8 py-3 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-4 flex-shrink-0">
         {/* Timer / Stopwatch */}
@@ -121,7 +121,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono tabular-nums text-xs sm:text-sm font-bold border transition-colors ${
               isTimed && timerSeconds < 300
                 ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
-                : 'bg-[#fffdf9] border-stone-200/90 text-stone-800 shadow-sm'
+                : 'bg-[#ffffff] border-stone-200/90 text-stone-800 shadow-sm'
             }`}
           >
             <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-stone-600'}`} />
@@ -152,7 +152,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
           <button
             type="button"
             onClick={resetTimer}
-            className="p-1.5 rounded-lg border border-stone-200/90 bg-[#fffdf9] text-stone-500 hover:bg-stone-100 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
+            className="p-1.5 rounded-lg border border-stone-200/90 bg-[#ffffff] text-stone-500 hover:bg-stone-100 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
             title="Reset Timer"
           >
             <RotateCcw className="w-4 h-4" />
@@ -220,7 +220,7 @@ Exam Writing Tips:
 - Organize your response into distinct, well-paragraphed sections (Introduction, 2–3 Body Paragraphs, Conclusion).
 - Employ diverse, natural cohesive devices without mechanical repetition.
 - Check subject-verb concord and article usage (a/an/the) prior to submission."
-          className="block w-full h-full min-h-[360px] px-6 sm:px-8 py-6 bg-[#fffdf9] border-0 outline-none focus:outline-none focus-visible:outline-none text-stone-900 text-[17px] leading-8 placeholder:text-stone-400 font-normal resize-none disabled:opacity-60"
+          className="block w-full h-full min-h-[360px] px-6 sm:px-8 py-6 bg-[#ffffff] border-0 outline-none focus:outline-none focus-visible:outline-none text-stone-900 text-[17px] leading-8 placeholder:text-stone-400 font-normal resize-none disabled:opacity-60"
         />
 
         {/* Loading Overlay */}
@@ -269,7 +269,7 @@ Exam Writing Tips:
           type="button"
           onClick={onSubmit}
           disabled={isLoading || wordCount === 0}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#7a4a33] hover:bg-[#8f4f31] shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#3e9102] hover:bg-[#46a302] shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           {isLoading ? (
             <>

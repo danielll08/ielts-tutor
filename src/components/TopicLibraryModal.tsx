@@ -34,7 +34,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-[#fffdf9] rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-stone-200">
+      <div className="bg-[#ffffff] rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-stone-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
           <div className="flex items-center gap-2.5">
@@ -50,7 +50,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
         </div>
 
         {/* Filters & Search */}
-        <div className="p-4 bg-[#fffdf9] border-b border-stone-100 flex flex-col sm:flex-row gap-3">
+        <div className="p-4 bg-[#ffffff] border-b border-stone-100 flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input

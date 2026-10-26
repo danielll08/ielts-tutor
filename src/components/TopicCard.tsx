@@ -36,7 +36,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   const badge = getTaskBadge(topic.type);
 
   return (
-    <div className="bg-[#fffdf9] rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-6 transition-all hover:shadow-md">
+    <div className="bg-[#ffffff] rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-6 transition-all hover:shadow-md">
       {/* Header bar */}
       <div className="px-6 py-4 bg-gradient-to-r from-stone-50 via-white to-stone-50 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -115,7 +115,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
                 {showOutline ? <ChevronUp className="w-4 h-4 text-stone-400" /> : <ChevronDown className="w-4 h-4 text-stone-400" />}
               </button>
               {showOutline && (
-                <div className="px-4 pb-3.5 pt-1 text-xs text-stone-600 space-y-1.5 border-t border-stone-100 bg-[#fffdf9]">
+                <div className="px-4 pb-3.5 pt-1 text-xs text-stone-600 space-y-1.5 border-t border-stone-100 bg-[#ffffff]">
                   {topic.sample_outline.map((step, idx) => (
                     <div key={idx} className="flex items-start gap-2">
                       <span className="font-bold text-brand-600 select-none">•</span>
@@ -142,7 +142,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
                 {showVocab ? <ChevronUp className="w-4 h-4 text-stone-400" /> : <ChevronDown className="w-4 h-4 text-stone-400" />}
               </button>
               {showVocab && (
-                <div className="px-4 pb-3.5 pt-1 text-xs text-stone-600 space-y-2 border-t border-stone-100 bg-[#fffdf9]">
+                <div className="px-4 pb-3.5 pt-1 text-xs text-stone-600 space-y-2 border-t border-stone-100 bg-[#ffffff]">
                   {topic.suggested_vocabulary.map((v, idx) => (
                     <div key={idx} className="border-b border-stone-100 pb-1.5 last:border-b-0 last:pb-0">
                       <span className="font-bold text-purple-800">{v.term}: </span>

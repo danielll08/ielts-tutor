@@ -3,18 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --background: #f6f2eb;
-  --foreground: #2e2a27;
-  --primary: #b0643f;
-  --primary-hover: #8f4f31;
-  --primary-light: #f6ece3;
+  --background: #f7f9fc;
+  --foreground: #3c3c3c;
+  --primary: #58cc02;
+  --primary-hover: #46a302;
+  --primary-light: #eafbdc;
   --frozen-connection-highlight: #FFF1B8;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -22,12 +22,12 @@ body {
 
 /* Editorial type: serif display for page and section titles, a geometric sans for smaller headings */
 h1, h2 {
-  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-optical-sizing: auto;
   letter-spacing: -0.015em;
 }
 h3 {
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -56,7 +56,7 @@ html.dark .rule-strong { border-color: #333333; }
 
 /* Distinctive selection styling */
 ::selection {
-  background-color: #f0dccd;
+  background-color: #d7f5bd;
   color: #6f3f29;
 }
 
@@ -78,7 +78,7 @@ html.dark .rule-strong { border-color: #333333; }
 
 /* Accessible focus visible rings */
 :focus-visible {
-  outline: 2px solid #b0643f;
+  outline: 2px solid #58cc02;
   outline-offset: 2px;
 }
 
@@ -108,17 +108,17 @@ button, [role="button"], input[type="submit"] {
   background-color: #ffe94d !important;
   color: #000 !important;
 }
-[data-contrast='wob'] .bg-\[\#b0643f\],
-[data-contrast='wob'] .bg-\[\#b0643f\] * {
+[data-contrast='wob'] .bg-\[\#58cc02\],
+[data-contrast='wob'] .bg-\[\#58cc02\] * {
   background-color: #fff !important;
   color: #000 !important;
 }
-[data-contrast='yob'] .bg-\[\#b0643f\],
-[data-contrast='yob'] .bg-\[\#b0643f\] * {
+[data-contrast='yob'] .bg-\[\#58cc02\],
+[data-contrast='yob'] .bg-\[\#58cc02\] * {
   background-color: #ffe94d !important;
   color: #000 !important;
 }
-[data-contrast] .border-\[\#b0643f\] {
+[data-contrast] .border-\[\#58cc02\] {
   border-color: currentColor !important;
   border-width: 2px !important;
 }
@@ -173,3 +173,13 @@ html.dark .hl-bold-only { box-shadow: inset 0 -0.42em 0 rgba(250, 200, 90, 0.28)
 html.dark .hl-search { background-color: rgba(255, 160, 80, 0.25); }
 html.dark .hl-search-current { background-color: rgba(255, 150, 60, 0.55); box-shadow: 0 0 0 2px #e8893a; }
 html.dark .hl-evidence { background-color: rgba(250, 214, 70, 0.18); box-shadow: 0 0 0 1.5px rgba(233, 194, 90, 0.7); }
+
+/* Playful 3D controls and entrance motion */
+.btn-3d { border-bottom-width: 4px; transition: transform .08s ease, border-bottom-width .08s ease, filter .15s ease; }
+.btn-3d:hover { filter: brightness(1.05); }
+.btn-3d:active { transform: translateY(2px); border-bottom-width: 2px; }
+.card-pop { transition: transform .15s ease, box-shadow .15s ease; }
+.card-pop:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(0,0,0,.18); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.animate-pop-in { animation: pop-in .35s ease both; }
+@media (prefers-reduced-motion: reduce) { .btn-3d, .card-pop, .animate-pop-in { transition: none; animation: none; } .card-pop:hover { transform: none; } }
