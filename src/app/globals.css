@@ -5,9 +5,9 @@
 :root {
   --background: #f7f9fc;
   --foreground: #3c3c3c;
-  --primary: #58cc02;
-  --primary-hover: #46a302;
-  --primary-light: #eafbdc;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
   --frozen-connection-highlight: #FFF1B8;
 }
 
@@ -56,7 +56,7 @@ html.dark .rule-strong { border-color: #333333; }
 
 /* Distinctive selection styling */
 ::selection {
-  background-color: #d7f5bd;
+  background-color: #dbeafe;
   color: #6f3f29;
 }
 
@@ -78,7 +78,7 @@ html.dark .rule-strong { border-color: #333333; }
 
 /* Accessible focus visible rings */
 :focus-visible {
-  outline: 2px solid #58cc02;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
@@ -108,17 +108,17 @@ button, [role="button"], input[type="submit"] {
   background-color: #ffe94d !important;
   color: #000 !important;
 }
-[data-contrast='wob'] .bg-\[\#58cc02\],
-[data-contrast='wob'] .bg-\[\#58cc02\] * {
+[data-contrast='wob'] .bg-\[\#2563eb\],
+[data-contrast='wob'] .bg-\[\#2563eb\] * {
   background-color: #fff !important;
   color: #000 !important;
 }
-[data-contrast='yob'] .bg-\[\#58cc02\],
-[data-contrast='yob'] .bg-\[\#58cc02\] * {
+[data-contrast='yob'] .bg-\[\#2563eb\],
+[data-contrast='yob'] .bg-\[\#2563eb\] * {
   background-color: #ffe94d !important;
   color: #000 !important;
 }
-[data-contrast] .border-\[\#58cc02\] {
+[data-contrast] .border-\[\#2563eb\] {
   border-color: currentColor !important;
   border-width: 2px !important;
 }

@@ -15,8 +15,8 @@ interface EditorialHeroProps {
 }
 
 const TONES: Record<HeroTone, { solid: string; text: string; em: string }> = {
-  green: { solid: '#58cc02', text: 'text-[#46a302]', em: '[&_em]:text-[#46a302]' },
-  blue: { solid: '#1cb0f6', text: 'text-[#1899d6]', em: '[&_em]:text-[#1899d6]' },
+  green: { solid: '#2563eb', text: 'text-[#1d4ed8]', em: '[&_em]:text-[#1d4ed8]' },
+  blue: { solid: '#14b8a6', text: 'text-[#0d9488]', em: '[&_em]:text-[#0d9488]' },
   purple: { solid: '#ce82ff', text: 'text-[#a560e8]', em: '[&_em]:text-[#a560e8]' },
   orange: { solid: '#ff9600', text: 'text-[#e08600]', em: '[&_em]:text-[#e08600]' },
   yellow: { solid: '#ffc800', text: 'text-[#b38600]', em: '[&_em]:text-[#b38600]' },

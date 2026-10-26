@@ -83,7 +83,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
         <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 pb-6 border-b border-stone-100">
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
             {/* Big Band Score Seal */}
-            <div className="w-24 h-24 rounded-2xl bg-[#3e9102] border border-stone-800 flex flex-col items-center justify-center text-white shadow-md ring-1 ring-stone-900/10 flex-shrink-0">
+            <div className="w-24 h-24 rounded-2xl bg-[#1e40af] border border-stone-800 flex flex-col items-center justify-center text-white shadow-md ring-1 ring-stone-900/10 flex-shrink-0">
               <span className="text-[10px] uppercase tracking-wider font-bold text-stone-400">Overall</span>
               <span className="text-3xl font-black tracking-tight text-white font-mono tabular-nums">{result.overall_band.toFixed(1)}</span>
               <span className="text-[10px] font-medium text-stone-400">IELTS Band</span>
@@ -495,7 +495,7 @@ export const GradingResultView: React.FC<GradingResultViewProps> = ({
             </span>
           </div>
 
-          <div className="bg-[#3e9102] text-stone-200 p-5 rounded-xl font-mono text-xs leading-relaxed whitespace-pre-wrap max-h-[600px] overflow-y-auto border border-stone-800 shadow-inner">
+          <div className="bg-[#1e40af] text-stone-200 p-5 rounded-xl font-mono text-xs leading-relaxed whitespace-pre-wrap max-h-[600px] overflow-y-auto border border-stone-800 shadow-inner">
             {result.examiner_thinking}
           </div>
         </div>

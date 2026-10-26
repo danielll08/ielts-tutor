@@ -24,7 +24,7 @@ interface ProfileViewProps {
 const BAND_OPTIONS = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
 
 const inputClass =
-  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 focus:border-[#7ed957] transition-colors';
+  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa] transition-colors';
 
 const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5';
 
@@ -84,8 +84,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   if (!user) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <section className="rounded-3xl border border-dashed border-[#c6eea0] bg-[#ffffff] px-6 py-16 text-center">
-          <UserCircle className="w-12 h-12 mx-auto text-[#46a302]" />
+        <section className="rounded-3xl border border-dashed border-[#bfdbfe] bg-[#ffffff] px-6 py-16 text-center">
+          <UserCircle className="w-12 h-12 mx-auto text-[#1d4ed8]" />
           <h1 className="mt-4 font-display text-3xl font-semibold text-[#3c3c3c]">
             Sign in to see your profile
           </h1>
@@ -96,7 +96,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuth('signin')}
-              className="h-10 px-5 rounded-xl bg-[#58cc02] hover:bg-[#46a302] text-white text-sm font-bold transition-colors cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition-colors cursor-pointer"
             >
               Sign in
             </button>
@@ -209,7 +209,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Cover + identity */}
       <section>
-        <div className="h-36 rounded-3xl bg-gradient-to-br from-[#3e9102] via-[#9a5a3a] to-[#7ed957]" />
+        <div className="h-36 rounded-3xl bg-gradient-to-br from-[#1e40af] via-[#9a5a3a] to-[#60a5fa]" />
         <div className="px-2 sm:px-6">
           <div className="-mt-12 flex items-end gap-4">
             <span
@@ -227,17 +227,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="mt-3 flex flex-wrap gap-2">
               {user.profile.targetBand !== null && (
-                <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-[11px] font-bold text-[#46a302]">
+                <span className="px-2.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-bold text-[#1d4ed8]">
                   Target band {user.profile.targetBand.toFixed(1)}
                 </span>
               )}
               {user.profile.level && (
-                <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-[11px] font-bold text-[#46a302]">
+                <span className="px-2.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-bold text-[#1d4ed8]">
                   Level: {capitalize(user.profile.level)}
                 </span>
               )}
               {user.profile.focus && (
-                <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-[11px] font-bold text-[#46a302]">
+                <span className="px-2.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-bold text-[#1d4ed8]">
                   Focus: {focusLabel(user.profile.focus)}
                 </span>
               )}
@@ -285,11 +285,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </p>
         </div>
         {user.profile.examDate && daysToExam !== null && (
-          <div className="rounded-2xl border border-[#c6eea0] bg-[#eafbdc] p-4">
-            <p className="font-display text-3xl font-semibold text-[#46a302] tabular-nums">
+          <div className="rounded-2xl border border-[#bfdbfe] bg-[#eff6ff] p-4">
+            <p className="font-display text-3xl font-semibold text-[#1d4ed8] tabular-nums">
               {daysToExam >= 0 ? daysToExam : 'Passed'}
             </p>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#46a302]/70">
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#1d4ed8]/70">
               Days until exam
             </p>
           </div>
@@ -316,7 +316,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={onRestartOnboarding}
-              className="text-xs font-bold text-[#46a302] hover:underline cursor-pointer whitespace-nowrap"
+              className="text-xs font-bold text-[#1d4ed8] hover:underline cursor-pointer whitespace-nowrap"
             >
               Redo onboarding
             </button>
@@ -432,7 +432,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="sm:col-span-2 flex items-center gap-3">
             <button
               type="submit"
-              className="h-10 px-5 rounded-xl bg-[#58cc02] hover:bg-[#46a302] text-white text-sm font-bold transition-colors cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition-colors cursor-pointer"
             >
               Save changes
             </button>
@@ -505,7 +505,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="submit"
               disabled={passwordSaving}
-              className="h-10 px-5 rounded-xl bg-[#58cc02] hover:bg-[#46a302] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="h-10 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {passwordSaving ? 'Updating…' : 'Update password'}
             </button>

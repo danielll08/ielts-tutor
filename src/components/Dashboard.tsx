@@ -228,12 +228,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {xp} XP
         </span>
         <span className="flex h-10 items-center gap-2 rounded-full border-2 border-[#e5e7eb] bg-white px-3.5 text-sm font-extrabold text-[#3c3c3c]">
-          <Target className="w-4 h-4 text-[#58cc02]" />
+          <Target className="w-4 h-4 text-[#2563eb]" />
           Band {targetBand.toFixed(1)}
         </span>
         {examDate && daysLeft !== null && (
           <span className="flex h-10 items-center gap-2 rounded-full border-2 border-[#e5e7eb] bg-white px-3.5 text-sm font-extrabold text-[#3c3c3c]">
-            <CalendarDays className="w-4 h-4 text-[#1cb0f6]" />
+            <CalendarDays className="w-4 h-4 text-[#14b8a6]" />
             {Math.max(0, daysLeft)} days to exam
           </span>
         )}
@@ -241,7 +241,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* Hero */}
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#58cc02] to-[#46a302] p-7 text-white animate-pop-in sm:p-9">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] p-7 text-white animate-pop-in sm:p-9">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10"
@@ -282,7 +282,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={onGoReading}
-                className="btn-3d flex h-12 items-center gap-2 rounded-2xl border-[#d7f5bd] bg-white px-6 font-extrabold uppercase tracking-wide text-[#46a302] cursor-pointer"
+                className="btn-3d flex h-12 items-center gap-2 rounded-2xl border-[#dbeafe] bg-white px-6 font-extrabold uppercase tracking-wide text-[#1d4ed8] cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
                 Start practice
@@ -312,7 +312,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-[#f7f9fc] p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#8a8a8a]">
-                <Target className="w-3.5 h-3.5 text-[#58cc02]" />
+                <Target className="w-3.5 h-3.5 text-[#2563eb]" />
                 Target
               </div>
               <select
@@ -330,16 +330,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
             <div className="rounded-2xl bg-[#f7f9fc] p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#8a8a8a]">
-                <TrendingUp className="w-3.5 h-3.5 text-[#46a302]" />
+                <TrendingUp className="w-3.5 h-3.5 text-[#1d4ed8]" />
                 Estimated
               </div>
-              <div className="mt-1 font-black text-4xl text-[#46a302] tabular-nums">
+              <div className="mt-1 font-black text-4xl text-[#1d4ed8] tabular-nums">
                 {fmt(stats.estimated)}
               </div>
             </div>
           </div>
 
-          <p className="mt-3 rounded-2xl bg-[#eafbdc] px-3 py-2.5 text-xs leading-relaxed text-[#6b6b6b]">
+          <p className="mt-3 rounded-2xl bg-[#eff6ff] px-3 py-2.5 text-xs leading-relaxed text-[#6b6b6b]">
             {gap === null
               ? 'Complete a Reading or Writing test to get your first estimate.'
               : gap <= 0
@@ -349,7 +349,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           {examDate && daysLeft !== null && (
             <div className="mt-auto pt-3">
-              <div className="flex items-center gap-2 rounded-2xl border-2 border-[#c6eea0] bg-[#eafbdc] px-3 py-2.5 text-xs font-extrabold text-[#46a302]">
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-[#bfdbfe] bg-[#eff6ff] px-3 py-2.5 text-xs font-extrabold text-[#1d4ed8]">
                 <CalendarDays className="w-4 h-4 flex-shrink-0" />
                 {daysLeft >= 0 ? (
                   <span>
@@ -372,7 +372,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             Icon: BookOpen,
             stat: `${stats.readingCount} tests · best ${fmt(stats.readingBest)}`,
             onClick: onGoReading,
-            color: 'bg-[#1cb0f6]',
+            color: 'bg-[#14b8a6]',
           },
           {
             name: 'Writing',
@@ -460,7 +460,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <section className="bg-[#ffffff] rounded-3xl border-2 border-[#e5e7eb] p-5 sm:p-6">
         <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_auto] gap-6 items-center">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#3e9102] text-white flex flex-col items-center justify-center flex-shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-[#1e40af] text-white flex flex-col items-center justify-center flex-shrink-0">
               <span className="text-2xl font-black tabular-nums leading-none">
                 {daysLeft === null ? '–' : Math.max(0, daysLeft)}
               </span>
@@ -476,14 +476,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="date"
                 value={examDate}
                 onChange={(e) => handleExamDateChange(e.target.value)}
-                className="mt-1 w-full rounded-xl border-2 border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1.5 text-sm font-semibold text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 cursor-pointer"
+                className="mt-1 w-full rounded-xl border-2 border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1.5 text-sm font-semibold text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 cursor-pointer"
               />
             </div>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-[#eafbdc] text-[#46a302] text-[11px] font-bold">{plan.phase} plan</span>
+              <span className="px-2 py-0.5 rounded-md bg-[#eff6ff] text-[#1d4ed8] text-[11px] font-bold">{plan.phase} plan</span>
               <span className="text-xs text-[#8a8a8a]">This week&apos;s targets</span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
@@ -500,7 +500,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </div>
                   <div className="mt-1.5 h-2 rounded-full bg-[#f1f4f8] overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${g.done >= g.goal ? 'bg-emerald-500' : 'bg-[#58cc02]'}`}
+                      className={`h-full rounded-full ${g.done >= g.goal ? 'bg-emerald-500' : 'bg-[#2563eb]'}`}
                       style={{ width: `${Math.min(100, (g.done / g.goal) * 100)}%` }}
                     />
                   </div>
@@ -514,7 +514,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={onGoVocab}
-              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#58cc02]/40 hover:text-[#46a302] cursor-pointer transition-colors"
+              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#2563eb]/40 hover:text-[#1d4ed8] cursor-pointer transition-colors"
             >
               <Layers className="w-4 h-4" />
               Flashcards
@@ -522,7 +522,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={onGoGuides}
-              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#58cc02]/40 hover:text-[#46a302] cursor-pointer transition-colors"
+              className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#2563eb]/40 hover:text-[#1d4ed8] cursor-pointer transition-colors"
             >
               <GraduationCap className="w-4 h-4" />
               Strategy guides
@@ -539,7 +539,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <h2 className="text-2xl font-black text-[#3c3c3c]">Your study path</h2>
               <p className="text-xs text-[#8a8a8a] mt-0.5">Five steps from first practice to exam-ready</p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#eafbdc] text-[#46a302] text-xs font-bold tabular-nums">
+            <span className="px-2.5 py-1 rounded-full bg-[#eff6ff] text-[#1d4ed8] text-xs font-bold tabular-nums">
               {journeyDone}/{journey.length} done
             </span>
           </div>
@@ -563,7 +563,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     onClick={step.action}
                     className={`group relative w-full flex items-start gap-3 pl-14 pr-3 py-3 text-left cursor-pointer transition-colors ${
                       isNext
-                        ? 'bg-[#ffffff] border border-[#c6eea0] rounded-xl shadow-xs'
+                        ? 'bg-[#ffffff] border border-[#bfdbfe] rounded-xl shadow-xs'
                         : 'rounded-xl hover:bg-[#f7f9fc]'
                     }`}
                   >
@@ -572,7 +572,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         step.done
                           ? 'bg-emerald-500 text-white'
                           : isNext
-                          ? 'bg-[#58cc02] text-white ring-4 ring-[#eafbdc]'
+                          ? 'bg-[#2563eb] text-white ring-4 ring-[#eff6ff]'
                           : 'bg-[#f1f4f8] text-[#6b6b6b]'
                       }`}
                     >
@@ -589,7 +589,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           </span>
                         )}
                         {isNext && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#eafbdc] text-[#46a302] text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] text-[10px] font-bold">
                             Up next
                           </span>
                         )}
@@ -597,11 +597,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <span className="mt-1 block text-xs text-[#8a8a8a]">{step.desc}</span>
                     </span>
                     {isNext ? (
-                      <span className="btn-3d self-center flex-shrink-0 rounded-lg border-[#46a302] bg-[#58cc02] px-3 py-1.5 text-xs font-extrabold uppercase text-white">
+                      <span className="btn-3d self-center flex-shrink-0 rounded-lg border-[#1d4ed8] bg-[#2563eb] px-3 py-1.5 text-xs font-extrabold uppercase text-white">
                         Start
                       </span>
                     ) : (
-                      <ArrowRight className="w-4 h-4 text-[#dcdfe4] group-hover:text-[#46a302] transition-colors self-center flex-shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-[#dcdfe4] group-hover:text-[#1d4ed8] transition-colors self-center flex-shrink-0" />
                     )}
                   </button>
                 </li>
@@ -613,7 +613,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         {/* Band calculator */}
         <section className="bg-[#ffffff] rounded-3xl border-2 border-[#e5e7eb] p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-[#46a302]" />
+            <Calculator className="w-4 h-4 text-[#1d4ed8]" />
             <h2 className="text-xl font-black text-[#3c3c3c]">Band score calculator</h2>
           </div>
 
@@ -648,10 +648,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 max={40}
                 value={rawScore}
                 onChange={(e) => setRawScore(Number(e.target.value))}
-                className="mt-2 w-full accent-[#58cc02] cursor-pointer"
+                className="mt-2 w-full accent-[#2563eb] cursor-pointer"
               />
             </div>
-            <div className="w-20 h-20 rounded-2xl bg-[#3e9102] text-white flex flex-col items-center justify-center flex-shrink-0">
+            <div className="w-20 h-20 rounded-2xl bg-[#1e40af] text-white flex flex-col items-center justify-center flex-shrink-0">
               <span className="text-[9px] font-bold uppercase tracking-wider text-white/50">Band</span>
               <span className="text-2xl font-bold tabular-nums text-[#ffd84d]">{rawToBand(calcTable, rawScore).toFixed(1)}</span>
             </div>
@@ -666,7 +666,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <select
                     value={skillBands[skill]}
                     onChange={(e) => setSkillBands((prev) => ({ ...prev, [skill]: Number(e.target.value) }))}
-                    className="mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] py-1.5 text-sm font-bold text-[#3c3c3c] text-center focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 cursor-pointer"
+                    className="mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] py-1.5 text-sm font-bold text-[#3c3c3c] text-center focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 cursor-pointer"
                   >
                     {Array.from({ length: 19 }, (_, i) => i * 0.5).map((b) => (
                       <option key={b} value={b}>
@@ -677,9 +677,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </label>
               ))}
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#eafbdc] px-4 py-3">
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#eff6ff] px-4 py-3">
               <span className="text-xs font-semibold text-[#6b6b6b]">Overall (rounded to nearest 0.5)</span>
-              <span className="text-xl font-bold text-[#46a302] tabular-nums">{overallBand.toFixed(1)}</span>
+              <span className="text-xl font-bold text-[#1d4ed8] tabular-nums">{overallBand.toFixed(1)}</span>
             </div>
           </div>
         </section>
@@ -693,7 +693,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={onGoHistory}
-              className="flex items-center gap-1 text-xs font-bold text-[#46a302] hover:underline cursor-pointer"
+              className="flex items-center gap-1 text-xs font-bold text-[#1d4ed8] hover:underline cursor-pointer"
             >
               View all records
               <ArrowRight className="w-3.5 h-3.5" />
@@ -712,7 +712,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <li key={a.id} className="flex items-center gap-4 py-3">
                 <span
                   className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                    a.kind === 'Reading' ? 'bg-[#eafbdc] text-[#46a302]' : 'bg-violet-50 text-violet-600'
+                    a.kind === 'Reading' ? 'bg-[#eff6ff] text-[#1d4ed8]' : 'bg-violet-50 text-violet-600'
                   }`}
                 >
                   {a.kind === 'Reading' ? <BookOpen className="w-4 h-4" /> : <PenTool className="w-4 h-4" />}
@@ -728,7 +728,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <span>{a.time.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-[#3e9102] text-white text-sm font-bold tabular-nums">
+                <span className="px-2.5 py-1 rounded-lg bg-[#1e40af] text-white text-sm font-bold tabular-nums">
                   {a.band.toFixed(1)}
                 </span>
               </li>

@@ -112,7 +112,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
   ];
 
   const iconBtn =
-    'w-10 h-10 flex items-center justify-center rounded-full bg-[#f7f9fc] text-[#6b6b6b] hover:text-[#46a302] hover:bg-[#eafbdc] transition-colors cursor-pointer';
+    'w-10 h-10 flex items-center justify-center rounded-full bg-[#f7f9fc] text-[#6b6b6b] hover:text-[#1d4ed8] hover:bg-[#eff6ff] transition-colors cursor-pointer';
 
   return (
     <div className="text-left" onClick={(ev) => ev.stopPropagation()}>
@@ -123,7 +123,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#6b6b6b]">
             {card.partOfSpeech && <span className="italic">{card.partOfSpeech}</span>}
             {card.phonetic && <span className="text-[#8a8a8a]">{card.phonetic}</span>}
-            {e?.cefr && <span className="px-2 py-0.5 rounded-full bg-[#eafbdc] text-[#46a302] text-[11px] font-bold">{e.cefr}</span>}
+            {e?.cefr && <span className="px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] text-[11px] font-bold">{e.cefr}</span>}
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -150,7 +150,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className={`-mb-px px-3.5 py-2.5 text-sm border-b-2 transition-colors cursor-pointer ${
-                tab === t.id ? 'border-[#58cc02] text-[#3c3c3c] font-semibold' : 'border-transparent text-[#8a8a8a] font-medium hover:text-[#4b4b4b]'
+                tab === t.id ? 'border-[#2563eb] text-[#3c3c3c] font-semibold' : 'border-transparent text-[#8a8a8a] font-medium hover:text-[#4b4b4b]'
               }`}
             >
               {t.label}
@@ -163,7 +163,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
           <div className="space-y-6">
             <p className="text-[22px] leading-snug font-medium text-[#3c3c3c]">{e?.definition_simple || card.definition}</p>
             {card.contextSentence && (
-              <blockquote className="border-l-2 border-[#c6eea0] pl-4">
+              <blockquote className="border-l-2 border-[#bfdbfe] pl-4">
                 <SectionLabel>From the passage</SectionLabel>
                 <p className="mt-1.5 font-display italic text-[17px] text-[#4b4b4b] leading-relaxed">“{card.contextSentence}”</p>
               </blockquote>
@@ -227,7 +227,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
               <p className="mt-2 text-sm text-[#4b4b4b] leading-relaxed">{e.avoid_when}</p>
             </div>
             {e.ielts_tip && (
-              <div className="md:col-span-2 rounded-xl bg-[#eafbdc] p-4">
+              <div className="md:col-span-2 rounded-xl bg-[#eff6ff] p-4">
                 <SectionLabel>IELTS tip</SectionLabel>
                 <p className="mt-2 text-[15px] text-[#4b4b4b] leading-relaxed">{e.ielts_tip}</p>
               </div>
@@ -477,7 +477,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
       <button
         type="button"
         onClick={nextQuestion}
-        className="mt-6 flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#3e9102] text-white text-sm font-bold hover:bg-[#58cc02] cursor-pointer"
+        className="mt-6 flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1e40af] text-white text-sm font-bold hover:bg-[#2563eb] cursor-pointer"
       >
         Next word <ChevronRight className="w-4 h-4" />
         <span className="text-white/50 text-xs font-medium ml-1">Enter</span>
@@ -511,11 +511,11 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
         <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-2.5 flex flex-col lg:flex-row lg:items-center gap-2.5">
           <label className="relative block lg:w-72 flex-shrink-0">
             <span className="sr-only">Deck</span>
-            <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#46a302] pointer-events-none" />
+            <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1d4ed8] pointer-events-none" />
             <select
               value={deck}
               onChange={(ev) => setDeck(ev.target.value)}
-              className="w-full appearance-none rounded-xl bg-[#f7f9fc] hover:bg-[#f1f4f8] pl-9 pr-9 h-10 text-sm font-semibold text-[#3c3c3c] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20"
+              className="w-full appearance-none rounded-xl bg-[#f7f9fc] hover:bg-[#f1f4f8] pl-9 pr-9 h-10 text-sm font-semibold text-[#3c3c3c] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20"
             >
               {decks.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -539,11 +539,11 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                 onClick={() => setStatusFilter(f.id as typeof statusFilter)}
                 aria-pressed={statusFilter === f.id}
                 className={`flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm whitespace-nowrap transition-colors cursor-pointer ${
-                  statusFilter === f.id ? 'bg-[#eafbdc] text-[#46a302] font-semibold' : 'text-[#6b6b6b] font-medium hover:bg-[#f7f9fc]'
+                  statusFilter === f.id ? 'bg-[#eff6ff] text-[#1d4ed8] font-semibold' : 'text-[#6b6b6b] font-medium hover:bg-[#f7f9fc]'
                 }`}
               >
                 {f.label}
-                <span className={`text-xs tabular-nums ${statusFilter === f.id ? 'text-[#46a302]' : 'text-[#a6a6a6]'}`}>{f.count}</span>
+                <span className={`text-xs tabular-nums ${statusFilter === f.id ? 'text-[#1d4ed8]' : 'text-[#a6a6a6]'}`}>{f.count}</span>
               </button>
             ))}
           </div>
@@ -556,7 +556,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
             <button
               type="button"
               onClick={resetProgress}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-[#a6a6a6] hover:text-[#46a302] hover:bg-[#f7f9fc] cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-[#a6a6a6] hover:text-[#1d4ed8] hover:bg-[#f7f9fc] cursor-pointer"
               title="Reset progress"
               aria-label="Reset progress"
             >
@@ -618,14 +618,14 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                     role="button"
                     tabIndex={0}
                     onClick={() => setFlipped((f) => !f)}
-                    className="w-full rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10 hover:border-[#58cc02]/30 transition-colors cursor-pointer"
+                    className="w-full rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10 hover:border-[#2563eb]/30 transition-colors cursor-pointer"
                     aria-label={flipped ? 'Show word' : 'Show meaning'}
                   >
                     {!flipped ? (
                       <div className="min-h-[300px] flex flex-col items-center justify-center text-center">
                         <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
                           <span>{card.source}</span>
-                          {e?.cefr && <span className="px-2 py-0.5 rounded-full bg-[#eafbdc] text-[#46a302] tracking-normal">{e.cefr}</span>}
+                          {e?.cefr && <span className="px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] tracking-normal">{e.cefr}</span>}
                           {(() => {
                             const p = progress[keyOf(card.term)];
                             const label = !p ? 'New' : p.box >= 4 ? 'Mastered' : 'Learning';
@@ -637,7 +637,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                         <span className="mt-3 text-sm text-[#6b6b6b]">
                           {[card.partOfSpeech, card.phonetic].filter(Boolean).join('  ·  ')}
                         </span>
-                        <span className="mt-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#eafbdc] text-xs font-bold text-[#46a302]">
+                        <span className="mt-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#eff6ff] text-xs font-bold text-[#1d4ed8]">
                           Click or press Space to see meaning and real-life use
                         </span>
                       </div>
@@ -660,7 +660,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                         <X className="w-4 h-4" />
                         Still learning
                       </button>
-                      <button type="button" onClick={() => rateCard(true)} className="flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#3e9102] text-sm font-bold text-white hover:bg-[#58cc02] cursor-pointer">
+                      <button type="button" onClick={() => rateCard(true)} className="flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#1e40af] text-sm font-bold text-white hover:bg-[#2563eb] cursor-pointer">
                         <Check className="w-4 h-4" />
                         I know this
                       </button>
@@ -711,7 +711,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                       <SectionLabel>Complete the sentence · {card.source}</SectionLabel>
                       <p className="mt-4 text-xl font-serif text-[#3c3c3c] leading-relaxed">
                         {gap.before}
-                        <span className="inline-block min-w-[110px] mx-1 border-b-2 border-[#58cc02] text-center font-sans font-bold text-[#46a302]">
+                        <span className="inline-block min-w-[110px] mx-1 border-b-2 border-[#2563eb] text-center font-sans font-bold text-[#1d4ed8]">
                           {result ? gap.answer : ' '}
                         </span>
                         {gap.after}
@@ -728,7 +728,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                         <button
                           type="button"
                           onClick={() => playPronunciation(card.term)}
-                          className="flex items-center gap-2 h-11 px-5 rounded-xl bg-[#3e9102] text-white text-sm font-bold hover:bg-[#58cc02] cursor-pointer"
+                          className="flex items-center gap-2 h-11 px-5 rounded-xl bg-[#1e40af] text-white text-sm font-bold hover:bg-[#2563eb] cursor-pointer"
                         >
                           <Volume2 className="w-4 h-4" />
                           Play word
@@ -751,11 +751,11 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                       disabled={Boolean(result)}
                       autoFocus
                       placeholder="Type the word…"
-                      className="flex-1 rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-4 py-3 text-base font-semibold text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 focus:border-[#58cc02]"
+                      className="flex-1 rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-4 py-3 text-base font-semibold text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb]"
                       aria-label="Your answer"
                     />
                     {!result && (
-                      <button type="submit" className="px-6 rounded-xl bg-[#3e9102] text-white text-sm font-bold hover:bg-[#58cc02] cursor-pointer">
+                      <button type="submit" className="px-6 rounded-xl bg-[#1e40af] text-white text-sm font-bold hover:bg-[#2563eb] cursor-pointer">
                         Check
                       </button>
                     )}
@@ -791,7 +791,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                         setResult(null);
                       }}
                       className={`w-full grid grid-cols-[12px_160px_minmax(0,1fr)] items-center gap-3 px-5 py-3 text-left hover:bg-[#f7f9fc] cursor-pointer ${
-                        card && c.term === card.term ? 'bg-[#eafbdc]' : ''
+                        card && c.term === card.term ? 'bg-[#eff6ff]' : ''
                       }`}
                     >
                       <span className={`w-2 h-2 rounded-full ${p && p.box >= 4 ? 'bg-emerald-500' : p ? 'bg-amber-400' : 'bg-[#dcdfe4]'}`} />

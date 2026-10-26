@@ -55,10 +55,10 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
     const isProcess = topic.chart_type?.toLowerCase().includes('process') || topic.chart_config?.type === 'process';
 
     return (
-      <div className="relative h-36 w-full bg-[#f1f4f8] overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#e5e7eb] group-hover:bg-[#eaf6ff] transition-colors">
+      <div className="relative h-36 w-full bg-[#f1f4f8] overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#e5e7eb] group-hover:bg-[#eff6ff] transition-colors">
         {/* Top Badges */}
         <div className="flex items-center justify-between z-10">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#46a302] bg-[#eafbdc] border border-[#c6eea0] px-2 py-0.5 rounded">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8] bg-[#eff6ff] border border-[#bfdbfe] px-2 py-0.5 rounded">
             TASK 1 VISUAL PROMPT
           </span>
           <span className="text-[10px] font-bold text-[#6b6b6b] bg-[#ffffff] px-2 py-0.5 rounded border border-[#e5e7eb]">
@@ -75,7 +75,7 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
               <line x1="10" y1="50" x2="190" y2="50" stroke="#dcdfe4" strokeDasharray="3 3" strokeWidth="0.8" />
               <polyline
                 fill="none"
-                stroke="#a5e57a"
+                stroke="#93c5fd"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -83,29 +83,29 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
               />
               <polyline
                 fill="none"
-                stroke="#7ed957"
+                stroke="#60a5fa"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 points="15,16 50,22 90,32 130,36 165,42 185,46"
               />
-              <circle cx="90" cy="26" r="3" fill="#a5e57a" />
-              <circle cx="165" cy="15" r="3" fill="#a5e57a" />
-              <circle cx="90" cy="32" r="3" fill="#7ed957" />
-              <circle cx="165" cy="42" r="3" fill="#7ed957" />
+              <circle cx="90" cy="26" r="3" fill="#93c5fd" />
+              <circle cx="165" cy="15" r="3" fill="#93c5fd" />
+              <circle cx="90" cy="32" r="3" fill="#60a5fa" />
+              <circle cx="165" cy="42" r="3" fill="#60a5fa" />
             </svg>
           )}
 
           {isBar && (
             <svg viewBox="0 0 200 60" className="w-full h-full opacity-90">
               <line x1="10" y1="54" x2="190" y2="54" stroke="#a6a6a6" strokeWidth="1" />
-              <rect x="25" y="24" width="12" height="30" rx="2" fill="#a5e57a" />
+              <rect x="25" y="24" width="12" height="30" rx="2" fill="#93c5fd" />
               <rect x="39" y="14" width="12" height="40" rx="2" fill="#ffd84d" />
-              <rect x="70" y="30" width="12" height="24" rx="2" fill="#a5e57a" />
+              <rect x="70" y="30" width="12" height="24" rx="2" fill="#93c5fd" />
               <rect x="84" y="20" width="12" height="34" rx="2" fill="#ffd84d" />
-              <rect x="115" y="18" width="12" height="36" rx="2" fill="#a5e57a" />
+              <rect x="115" y="18" width="12" height="36" rx="2" fill="#93c5fd" />
               <rect x="129" y="8" width="12" height="46" rx="2" fill="#ffd84d" />
-              <rect x="160" y="34" width="12" height="20" rx="2" fill="#a5e57a" />
+              <rect x="160" y="34" width="12" height="20" rx="2" fill="#93c5fd" />
               <rect x="174" y="22" width="12" height="32" rx="2" fill="#ffd84d" />
             </svg>
           )}
@@ -119,7 +119,7 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
                   cy="30"
                   r="22"
                   fill="none"
-                  stroke="#a5e57a"
+                  stroke="#93c5fd"
                   strokeWidth="10"
                   strokeDasharray="42 100"
                   strokeDashoffset="0"
@@ -139,7 +139,7 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
                   cy="30"
                   r="22"
                   fill="none"
-                  stroke="#7ed957"
+                  stroke="#60a5fa"
                   strokeWidth="10"
                   strokeDasharray="26 100"
                   strokeDashoffset="-74"
@@ -163,7 +163,7 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
               ].map((s, idx) => (
                 <React.Fragment key={s.n}>
                   <div className="bg-[#ffffff] border border-[#e5e7eb] rounded-lg p-1.5 text-center flex-1">
-                    <span className="text-[8px] font-bold text-[#46a302] block uppercase">STEP {s.n}</span>
+                    <span className="text-[8px] font-bold text-[#1d4ed8] block uppercase">STEP {s.n}</span>
                     <span className="text-[10px] font-bold text-[#4b4b4b] block truncate">{s.l}</span>
                   </div>
                   {idx < 3 && <span className="text-[#a6a6a6] text-xs font-bold">→</span>}
@@ -176,7 +176,7 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
         {/* Bottom subtle bar */}
         <div className="text-[10px] text-[#8a8a8a] font-mono flex items-center justify-between z-10 pt-1 border-t border-[#e5e7eb]">
           <span>Figure 1 • Source: National Statistics</span>
-          <span className="text-[#46a302] font-semibold">Ready to synthesize</span>
+          <span className="text-[#1d4ed8] font-semibold">Ready to synthesize</span>
         </div>
       </div>
     );
@@ -215,7 +215,7 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
 
   // Task 1 General (Letters)
   return (
-    <div className="relative h-36 w-full bg-gradient-to-br from-[#1cb0f6] to-[#1899d6] overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#e5e7eb] group-hover:from-[#14a3e6] transition-colors">
+    <div className="relative h-36 w-full bg-gradient-to-br from-[#14b8a6] to-[#0d9488] overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#e5e7eb] group-hover:from-[#0fa597] transition-colors">
       <div className="flex items-center justify-between z-10">
         <span className="text-[10px] font-bold uppercase tracking-wider text-white bg-white/20 border border-white/30 px-2 py-0.5 rounded">
           TASK 1 LETTER PROMPT
@@ -660,7 +660,7 @@ export default function Home() {
                       <h2 className="text-xl font-bold text-[#3c3c3c] tracking-tight">
                         Choose your writing challenge
                       </h2>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eafbdc] text-[#46a302] border border-[#c6eea0]">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eff6ff] text-[#1d4ed8] border border-[#bfdbfe]">
                         {searchedTopics.length} Topics Ready
                       </span>
                     </div>
@@ -672,7 +672,7 @@ export default function Home() {
                       <button
                         onClick={handleGenerateAITopic}
                         disabled={isGeneratingAI}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#58cc02] hover:bg-[#46a302] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#2563eb] hover:bg-[#1d4ed8] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer disabled:opacity-50"
                       >
                         <RotateCw className={`w-3.5 h-3.5 ${isGeneratingAI ? 'animate-spin' : ''}`} />
                         <span>{isGeneratingAI ? 'Drafting Topic...' : '+ Draft New Topic'}</span>
@@ -696,7 +696,7 @@ export default function Home() {
                             onClick={() => setCatalogFilter(f.id as any)}
                             className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
                               isActive
-                                ? 'bg-[#3e9102] text-white shadow-xs font-bold'
+                                ? 'bg-[#1e40af] text-white shadow-xs font-bold'
                                 : 'bg-[#ffffff] border border-[#e5e7eb] text-stone-700 hover:bg-stone-50'
                             }`}
                           >
@@ -713,7 +713,7 @@ export default function Home() {
                           value={writingSearch}
                           onChange={(e) => setWritingSearch(e.target.value)}
                           placeholder="Search prompts..."
-                          className="h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-sm pl-9 pr-3 text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 focus:border-[#7ed957]"
+                          className="h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-sm pl-9 pr-3 text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa]"
                         />
                       </div>
                       <span className="text-[11px] text-[#8a8a8a] whitespace-nowrap flex-shrink-0">
@@ -725,14 +725,14 @@ export default function Home() {
 
                 {/* Cards Grid with Timed & Untimed Options */}
                 {searchedTopics.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#c6eea0] bg-[#ffffff] px-6 py-12 text-center">
+                  <div className="rounded-2xl border border-dashed border-[#bfdbfe] bg-[#ffffff] px-6 py-12 text-center">
                     <p className="text-sm font-semibold text-[#6b6b6b]">
                       No prompts match &quot;{writingSearch.trim()}&quot;
                     </p>
                     <button
                       type="button"
                       onClick={() => setWritingSearch('')}
-                      className="mt-2 text-sm font-bold text-[#46a302] hover:underline cursor-pointer"
+                      className="mt-2 text-sm font-bold text-[#1d4ed8] hover:underline cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -757,7 +757,7 @@ export default function Home() {
                             >
                               {/* Category & Stats */}
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-bold text-[#46a302] uppercase tracking-wide">
+                                <span className="text-[11px] font-bold text-[#1d4ed8] uppercase tracking-wide">
                                   {item.category || (item.type === 'task2' ? 'Academic Essay' : 'Visual Task')}
                                 </span>
                                 <div className="flex items-center gap-2 text-xs text-[#8a8a8a] font-mono tabular-nums">
@@ -773,7 +773,7 @@ export default function Home() {
                               {/* Best Band */}
                               {bestBand !== undefined && (
                                 <div>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eafbdc] border border-[#c6eea0] text-[11px] font-bold text-[#46a302]">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-bold text-[#1d4ed8]">
                                     <Award className="w-3 h-3" />
                                     Best · Band {bestBand.toFixed(1)}
                                   </span>
@@ -781,7 +781,7 @@ export default function Home() {
                               )}
 
                               {/* Title */}
-                              <h3 className="font-bold text-[#3c3c3c] text-base leading-snug group-hover:text-[#46a302] transition-colors line-clamp-2">
+                              <h3 className="font-bold text-[#3c3c3c] text-base leading-snug group-hover:text-[#1d4ed8] transition-colors line-clamp-2">
                                 {item.title}
                               </h3>
 
@@ -821,10 +821,10 @@ export default function Home() {
                 )}
 
                 {/* Bottom Callout Banner (Figma Design) */}
-                <div className="bg-[#eafbdc] border border-[#c6eea0] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
+                <div className="bg-[#eff6ff] border border-[#bfdbfe] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
                   <div className="flex items-start sm:items-center gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#ffffff] text-[#46a302] flex items-center justify-center flex-shrink-0">
-                      <Sparkles className="w-5 h-5 text-[#46a302]" />
+                    <div className="w-9 h-9 rounded-xl bg-[#ffffff] text-[#1d4ed8] flex items-center justify-center flex-shrink-0">
+                      <Sparkles className="w-5 h-5 text-[#1d4ed8]" />
                     </div>
                     <div>
                       <h4 className="font-bold text-sm text-[#3c3c3c]">
@@ -838,7 +838,7 @@ export default function Home() {
 
                   <button
                     onClick={() => setActiveTab('history')}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-2 rounded-lg bg-[#58cc02] hover:bg-[#46a302] transition-all flex-shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-2 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] transition-all flex-shrink-0 cursor-pointer"
                   >
                     <span>View practice records</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -851,7 +851,7 @@ export default function Home() {
             {examMode === 'exam' && (
               <div className="min-h-screen lg:h-screen bg-[#ffffff] flex flex-col lg:overflow-hidden">
                 {/* Official Exam Header - CD-IELTS styling */}
-                <div className="bg-[#3e9102] text-white px-6 py-3 flex items-center justify-between z-30 shadow-md border-b border-white/10 flex-wrap gap-3 flex-shrink-0">
+                <div className="bg-[#1e40af] text-white px-6 py-3 flex items-center justify-between z-30 shadow-md border-b border-white/10 flex-wrap gap-3 flex-shrink-0">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={handleExitExam}
@@ -970,7 +970,7 @@ export default function Home() {
                                 <button
                                   type="button"
                                   onClick={() => playPronunciation(v.term)}
-                                  className="p-1 rounded text-stone-400 hover:text-[#46a302] hover:bg-stone-200 transition-colors flex-shrink-0 cursor-pointer"
+                                  className="p-1 rounded text-stone-400 hover:text-[#1d4ed8] hover:bg-stone-200 transition-colors flex-shrink-0 cursor-pointer"
                                   title={`Listen to pronunciation of ${v.term}`}
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />

@@ -100,7 +100,7 @@ const WordChips: React.FC<{ words: string[]; onPick: (w: string) => void }> = ({
         key={w}
         type="button"
         onClick={() => onPick(w)}
-        className="px-2.5 py-1 rounded-full border border-stone-200 text-sm text-stone-700 hover:border-[#58cc02] hover:text-[#46a302] cursor-pointer"
+        className="px-2.5 py-1 rounded-full border border-stone-200 text-sm text-stone-700 hover:border-[#2563eb] hover:text-[#1d4ed8] cursor-pointer"
       >
         {w}
       </button>
@@ -113,8 +113,8 @@ const SenseBlock: React.FC<{ sense: DictionarySense; index: number; showIndex: b
   <li className="py-5 first:pt-2">
     <div className="flex flex-wrap items-center gap-2">
       {showIndex && <span className="text-sm font-bold text-stone-400 tabular-nums">{index + 1}</span>}
-      {sense.guide_word && <span className="text-xs font-bold tracking-[0.08em] text-[#46a302]">{sense.guide_word.toUpperCase()}</span>}
-      {sense.cefr && <span className="px-1.5 py-0.5 rounded bg-[#3e9102] text-white text-[10px] font-bold">{sense.cefr}</span>}
+      {sense.guide_word && <span className="text-xs font-bold tracking-[0.08em] text-[#1d4ed8]">{sense.guide_word.toUpperCase()}</span>}
+      {sense.cefr && <span className="px-1.5 py-0.5 rounded bg-[#1e40af] text-white text-[10px] font-bold">{sense.cefr}</span>}
       {sense.grammar && <span className="text-xs font-semibold text-stone-500">{sense.grammar}</span>}
       {(sense.labels || []).map((l) => (
         <span key={l} className="text-xs italic text-stone-500">
@@ -145,8 +145,8 @@ const SenseBlock: React.FC<{ sense: DictionarySense; index: number; showIndex: b
 
     {/* Real-life context: what the big dictionaries leave out */}
     {sense.real_life?.situations?.length || sense.real_life?.dialogue?.length ? (
-      <div className="mt-4 rounded-xl bg-[#eafbdc]/70 border border-[#d7f5bd] p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#46a302]">
+      <div className="mt-4 rounded-xl bg-[#eff6ff]/70 border border-[#dbeafe] p-4">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1d4ed8]">
           <Sparkles className="w-3.5 h-3.5" />
           In real life
         </div>
@@ -162,7 +162,7 @@ const SenseBlock: React.FC<{ sense: DictionarySense; index: number; showIndex: b
                 </div>
                 <p className="text-sm text-stone-600 leading-relaxed">{s.why}</p>
                 <p className="mt-1 text-[15px] text-stone-900 leading-relaxed">
-                  <span className="text-[#46a302] font-bold mr-1.5">→</span>
+                  <span className="text-[#1d4ed8] font-bold mr-1.5">→</span>
                   <span className="italic">{s.example}</span>
                 </p>
               </li>
@@ -170,7 +170,7 @@ const SenseBlock: React.FC<{ sense: DictionarySense; index: number; showIndex: b
           </ul>
         )}
         {sense.real_life.dialogue && sense.real_life.dialogue.length > 0 && (
-          <div className="mt-4 pt-3 border-t border-[#d7f5bd]">
+          <div className="mt-4 pt-3 border-t border-[#dbeafe]">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
               <MessageCircle className="w-3.5 h-3.5" />
               Conversation
@@ -180,7 +180,7 @@ const SenseBlock: React.FC<{ sense: DictionarySense; index: number; showIndex: b
                 <div key={i} className={`flex ${i % 2 ? 'justify-end' : 'justify-start'}`}>
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-                      i % 2 ? 'bg-[#3e9102] text-white rounded-br-md' : 'bg-[#ffffff] border border-stone-200 text-stone-800 rounded-bl-md'
+                      i % 2 ? 'bg-[#1e40af] text-white rounded-br-md' : 'bg-[#ffffff] border border-stone-200 text-stone-800 rounded-bl-md'
                     }`}
                   >
                     <span className={`block text-[10px] font-bold uppercase tracking-wide ${i % 2 ? 'text-white/50' : 'text-stone-400'}`}>{d.speaker}</span>
@@ -375,10 +375,10 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
               onFocus={() => setShowSuggest(true)}
               onBlur={() => setTimeout(() => setShowSuggest(false), 150)}
               placeholder="Search English dictionary…"
-              className="flex-1 h-12 pl-12 pr-4 rounded-xl bg-stone-50 border border-stone-200 text-lg font-semibold text-stone-900 placeholder:text-stone-400 placeholder:font-normal focus:outline-none focus:bg-[#ffffff] focus:border-[#58cc02] focus:ring-2 focus:ring-[#58cc02]/15"
+              className="flex-1 h-12 pl-12 pr-4 rounded-xl bg-stone-50 border border-stone-200 text-lg font-semibold text-stone-900 placeholder:text-stone-400 placeholder:font-normal focus:outline-none focus:bg-[#ffffff] focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15"
               aria-label="Word to look up"
             />
-            <button type="submit" className="h-12 px-5 rounded-xl bg-[#58cc02] text-white text-sm font-bold hover:bg-[#46a302] cursor-pointer">
+            <button type="submit" className="h-12 px-5 rounded-xl bg-[#2563eb] text-white text-sm font-bold hover:bg-[#1d4ed8] cursor-pointer">
               Search
             </button>
             <button type="button" onClick={onClose} className="h-12 w-12 flex items-center justify-center rounded-xl text-stone-400 hover:text-stone-900 hover:bg-stone-100 cursor-pointer" aria-label="Close">
@@ -396,7 +396,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                       }}
                       className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-stone-800 hover:bg-stone-50 cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#46a302]" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#1d4ed8]" />
                       {s}
                     </button>
                   </li>
@@ -413,7 +413,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                   type="button"
                   onClick={() => lookup(w)}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${
-                    d && d.word.toLowerCase() === w ? 'bg-[#3e9102] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    d && d.word.toLowerCase() === w ? 'bg-[#1e40af] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                   }`}
                 >
                   {w}
@@ -427,7 +427,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
         <div className="flex-1 overflow-y-auto">
           {loading && (
             <div className="py-20 text-center">
-              <Loader2 className="w-7 h-7 text-[#46a302] animate-spin mx-auto" />
+              <Loader2 className="w-7 h-7 text-[#1d4ed8] animate-spin mx-auto" />
               <p className="mt-3 text-sm font-semibold text-stone-700">Looking up “{query}”…</p>
               <p className="text-xs text-stone-400 mt-1">A new word can take up to a minute the first time. After that it opens instantly.</p>
             </div>
@@ -453,7 +453,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
               <p className="mt-1 text-sm text-stone-500">Every meaning comes with real-life situations and a short conversation.</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {['mitigate', 'undermine', 'vulnerable', 'unprecedented', 'complement', 'precarious'].map((w) => (
-                  <button key={w} type="button" onClick={() => lookup(w)} className="px-3 py-1.5 rounded-full border border-stone-200 bg-[#ffffff] text-sm text-stone-700 hover:border-[#58cc02] hover:text-[#46a302] cursor-pointer">
+                  <button key={w} type="button" onClick={() => lookup(w)} className="px-3 py-1.5 rounded-full border border-stone-200 bg-[#ffffff] text-sm text-stone-700 hover:border-[#2563eb] hover:text-[#1d4ed8] cursor-pointer">
                     {w}
                   </button>
                 ))}
@@ -473,12 +473,12 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                     {d.academic_word_list && <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-bold">Academic Word List</span>}
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                    <button type="button" onClick={() => speak(d.word, 'en-GB')} className="flex items-center gap-1.5 text-stone-700 hover:text-[#46a302] cursor-pointer">
+                    <button type="button" onClick={() => speak(d.word, 'en-GB')} className="flex items-center gap-1.5 text-stone-700 hover:text-[#1d4ed8] cursor-pointer">
                       <span className="text-xs font-bold text-stone-400">UK</span>
                       <Volume2 className="w-4 h-4" />
                       {d.phonetic_uk && <span className="font-mono">{d.phonetic_uk}</span>}
                     </button>
-                    <button type="button" onClick={() => speak(d.word, 'en-US')} className="flex items-center gap-1.5 text-stone-700 hover:text-[#46a302] cursor-pointer">
+                    <button type="button" onClick={() => speak(d.word, 'en-US')} className="flex items-center gap-1.5 text-stone-700 hover:text-[#1d4ed8] cursor-pointer">
                       <span className="text-xs font-bold text-stone-400">US</span>
                       <Volume2 className="w-4 h-4" />
                       {d.phonetic_us && <span className="font-mono">{d.phonetic_us}</span>}
@@ -490,7 +490,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                 {d.entries.map((block, bi) => (
                   <section key={bi} className="mt-5 rounded-2xl bg-[#ffffff] border border-stone-200 px-5 sm:px-6 py-4">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-3 border-b border-stone-100">
-                      <span className="text-lg font-bold italic text-[#46a302]">{block.part_of_speech || 'word'}</span>
+                      <span className="text-lg font-bold italic text-[#1d4ed8]">{block.part_of_speech || 'word'}</span>
                       {block.forms && block.forms.length > 0 && <span className="text-sm text-stone-500">{block.forms.join(' · ')}</span>}
                     </div>
                     <ol className="divide-y divide-stone-100">
@@ -512,7 +512,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                   <button
                     type="button"
                     onClick={() => fetchFull(cleanWord(d.word))}
-                    className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#c6eea0] bg-[#ffffff] py-3 text-sm font-bold text-[#46a302] hover:bg-[#eafbdc] cursor-pointer"
+                    className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#bfdbfe] bg-[#ffffff] py-3 text-sm font-bold text-[#1d4ed8] hover:bg-[#eff6ff] cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     Show the full entry — every meaning, part of speech and conversation
@@ -527,7 +527,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                   onClick={saveToVocab}
                   disabled={isSaved}
                   className={`w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-sm font-bold cursor-pointer disabled:cursor-default ${
-                    isSaved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#3e9102] text-white hover:bg-[#58cc02]'
+                    isSaved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#1e40af] text-white hover:bg-[#2563eb]'
                   }`}
                 >
                   {isSaved ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -535,7 +535,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                 </button>
 
                 {d.ielts_tip && (
-                  <section className="rounded-xl bg-[#3e9102] text-white p-4">
+                  <section className="rounded-xl bg-[#1e40af] text-white p-4">
                     <h4 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#ffd84d]">IELTS tip</h4>
                     <p className="mt-2 text-sm leading-relaxed text-white/85">{d.ielts_tip}</p>
                   </section>
@@ -576,10 +576,10 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
                 {links && (
                   <RailCard title="Compare in">
                     <div className="flex flex-col gap-1.5 font-semibold">
-                      <a href={links.cambridge} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-stone-700 hover:text-[#46a302]">
+                      <a href={links.cambridge} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-stone-700 hover:text-[#1d4ed8]">
                         Cambridge Dictionary <ExternalLink className="w-3.5 h-3.5" />
                       </a>
-                      <a href={links.oxford} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-stone-700 hover:text-[#46a302]">
+                      <a href={links.oxford} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-stone-700 hover:text-[#1d4ed8]">
                         Oxford Learner’s Dictionaries <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>

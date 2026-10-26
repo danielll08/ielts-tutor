@@ -111,7 +111,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
         className="w-full max-w-xl rounded-3xl bg-[#ffffff] shadow-2xl border border-[#e5e7eb] p-6 sm:p-8 max-h-[92vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#46a302]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1d4ed8]">
             Step {step} of 3
           </p>
           <button
@@ -128,7 +128,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
             <span
               key={segment}
               className={`h-1.5 flex-1 rounded-full ${
-                segment <= step ? 'bg-[#58cc02]' : 'bg-[#e5e7eb]'
+                segment <= step ? 'bg-[#2563eb]' : 'bg-[#e5e7eb]'
               }`}
             />
           ))}
@@ -151,8 +151,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     onClick={() => setTargetBand(band)}
                     className={`h-11 rounded-xl text-sm font-bold tabular-nums border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#58cc02] text-white border-[#58cc02]'
-                        : 'bg-[#ffffff] text-[#3c3c3c] border-[#e5e7eb] hover:border-[#c6eea0] hover:bg-[#eafbdc]'
+                        ? 'bg-[#2563eb] text-white border-[#2563eb]'
+                        : 'bg-[#ffffff] text-[#3c3c3c] border-[#e5e7eb] hover:border-[#bfdbfe] hover:bg-[#eff6ff]'
                     }`}
                   >
                     {band.toFixed(1)}
@@ -186,7 +186,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                   min={todayInput()}
                   disabled={noExam}
                   onChange={(event) => setExamDate(event.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] pl-9 pr-3 text-sm text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 focus:border-[#7ed957] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] pl-9 pr-3 text-sm text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa] disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
               <label className="mt-2.5 inline-flex items-center gap-2 text-xs font-medium text-[#6b6b6b] cursor-pointer">
@@ -197,7 +197,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     setNoExam(event.target.checked);
                     if (event.target.checked) setExamDate('');
                   }}
-                  className="accent-[#58cc02]"
+                  className="accent-[#2563eb]"
                 />
                 Not booked yet
               </label>
@@ -216,14 +216,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     onClick={() => setLevel(item.id)}
                     className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#58cc02] bg-[#eafbdc]'
-                        : 'border-[#e5e7eb] bg-[#ffffff] hover:border-[#c6eea0]'
+                        ? 'border-[#2563eb] bg-[#eff6ff]'
+                        : 'border-[#e5e7eb] bg-[#ffffff] hover:border-[#bfdbfe]'
                     }`}
                   >
                     <span>
                       <span
                         className={`block text-sm font-bold ${
-                          isSelected ? 'text-[#46a302]' : 'text-[#3c3c3c]'
+                          isSelected ? 'text-[#1d4ed8]' : 'text-[#3c3c3c]'
                         }`}
                       >
                         {item.title}
@@ -233,7 +233,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     <span
                       className={`w-4 h-4 rounded-full border flex-shrink-0 ${
                         isSelected
-                          ? 'bg-[#58cc02] border-[#58cc02]'
+                          ? 'bg-[#2563eb] border-[#2563eb]'
                           : 'border-[#cfd4da] bg-[#ffffff]'
                       }`}
                     />
@@ -261,13 +261,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     onClick={() => setFocus(item.id)}
                     className={`rounded-xl border px-3 py-4 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#58cc02] bg-[#eafbdc]'
-                        : 'border-[#e5e7eb] bg-[#ffffff] hover:border-[#c6eea0]'
+                        ? 'border-[#2563eb] bg-[#eff6ff]'
+                        : 'border-[#e5e7eb] bg-[#ffffff] hover:border-[#bfdbfe]'
                     }`}
                   >
                     <span
                       className={`block text-sm font-bold ${
-                        isSelected ? 'text-[#46a302]' : 'text-[#3c3c3c]'
+                        isSelected ? 'text-[#1d4ed8]' : 'text-[#3c3c3c]'
                       }`}
                     >
                       {item.title}
@@ -291,7 +291,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                   onClick={() => setDailyGoal(goal)}
                   className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     dailyGoal === goal
-                      ? 'bg-[#58cc02] text-white'
+                      ? 'bg-[#2563eb] text-white'
                       : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
                   }`}
                 >
@@ -330,7 +330,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
             type="button"
             onClick={next}
             disabled={!canContinue}
-            className="btn-3d px-5 py-2.5 rounded-xl bg-[#58cc02] border-[#46a302] text-white text-sm font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-3d px-5 py-2.5 rounded-xl bg-[#2563eb] border-[#1d4ed8] text-white text-sm font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {step === 3 ? 'Start practising' : 'Continue'}
           </button>

@@ -57,7 +57,7 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
             }}
             className="w-full text-left p-5 rounded-xl border-2 border-stone-200 hover:border-stone-900 hover:bg-stone-50/70 transition-all flex items-start gap-4 group"
           >
-            <div className="w-12 h-12 rounded-xl bg-[#3e9102] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-xl bg-[#1e40af] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
               <Clock className="w-6 h-6 text-brand-400" />
             </div>
             <div className="space-y-1 flex-1">

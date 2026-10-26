@@ -269,7 +269,7 @@ Exam Writing Tips:
           type="button"
           onClick={onSubmit}
           disabled={isLoading || wordCount === 0}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#3e9102] hover:bg-[#46a302] shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#1e40af] hover:bg-[#1d4ed8] shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           {isLoading ? (
             <>

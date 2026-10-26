@@ -36,8 +36,8 @@ const NAV_ITEMS: {
     id: 'reading',
     label: 'Reading',
     Icon: BookOpen,
-    activeClass: 'bg-[#ddf4ff] text-[#1899d6] border-[#84d8ff]',
-    iconClass: 'text-[#1899d6]',
+    activeClass: 'bg-[#ccfbf1] text-[#0d9488] border-[#5eead4]',
+    iconClass: 'text-[#0d9488]',
   },
   {
     id: 'writing',
@@ -109,10 +109,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setActiveTab('home')}
             className="flex items-center gap-2.5 cursor-pointer text-left flex-shrink-0"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#58cc02] border-b-4 border-[#46a302] text-white flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#2563eb] border-b-4 border-[#1d4ed8] text-white flex items-center justify-center">
               <GraduationCap className="w-5 h-5" />
             </div>
-            <span className="hidden sm:inline font-black text-lg text-[#58cc02]">
+            <span className="hidden sm:inline font-black text-lg text-[#2563eb]">
               IELTS Tutor
             </span>
           </button>
@@ -252,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signup')}
-                  className="btn-3d h-10 rounded-2xl border-[#46a302] bg-[#58cc02] px-3 sm:px-4 text-sm font-extrabold uppercase tracking-wide text-white cursor-pointer whitespace-nowrap"
+                  className="btn-3d h-10 rounded-2xl border-[#1d4ed8] bg-[#2563eb] px-3 sm:px-4 text-sm font-extrabold uppercase tracking-wide text-white cursor-pointer whitespace-nowrap"
                 >
                   Get started
                 </button>
