@@ -193,6 +193,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     { title: 'Review your mistakes', desc: 'Revisit feedback in Records', done: stats.activity.length >= 5, action: onGoHistory },
   ];
   const journeyDone = journey.filter((j) => j.done).length;
+  const nextIdx = journey.findIndex((s) => !s.done);
 
   const fmt = (b: number | null) => (b === null ? '–' : b.toFixed(1));
 
@@ -467,31 +468,70 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {journeyDone}/{journey.length} done
             </span>
           </div>
-          <ol className="mt-5 space-y-2">
-            {journey.map((step, i) => (
-              <li key={step.title}>
-                <button
-                  type="button"
-                  onClick={step.action}
-                  className="group w-full flex items-center gap-4 p-3 rounded-xl hover:bg-[#f6f2eb] transition-colors text-left cursor-pointer"
-                >
-                  <span
-                    className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-                      step.done ? 'bg-emerald-500 text-white' : 'bg-[#f3eee6] text-[#6a625b]'
+          <ol className="mt-5">
+            {journey.map((step, i) => {
+              const isNext = i === nextIdx;
+              const isLast = i === journey.length - 1;
+
+              return (
+                <li key={step.title} className="relative">
+                  {!isLast && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-[29px] top-12 -bottom-3 z-10 w-0.5 ${
+                        step.done ? 'bg-emerald-300' : 'bg-[#e5ddd2]'
+                      }`}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={step.action}
+                    className={`group relative w-full flex items-start gap-3 pl-14 pr-3 py-3 text-left cursor-pointer transition-colors ${
+                      isNext
+                        ? 'bg-[#fffdf9] border border-[#e8c9b4] rounded-xl shadow-xs'
+                        : 'rounded-xl hover:bg-[#f6f2eb]'
                     }`}
                   >
-                    {step.done ? <CheckCircle2 className="w-5 h-5" /> : i + 1}
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className={`block text-sm font-bold ${step.done ? 'text-[#8e857d] line-through' : 'text-[#2e2a27]'}`}>
-                      {step.title}
+                    <span
+                      className={`absolute left-3 top-3 z-20 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
+                        step.done
+                          ? 'bg-emerald-500 text-white'
+                          : isNext
+                          ? 'bg-[#b0643f] text-white ring-4 ring-[#f6ece3]'
+                          : 'bg-[#f3eee6] text-[#6a625b]'
+                      }`}
+                    >
+                      {step.done ? <CheckCircle2 className="w-5 h-5" /> : i + 1}
                     </span>
-                    <span className="block text-xs text-[#8e857d]">{step.desc}</span>
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-[#ddd5cb] group-hover:text-[#b0643f] transition-colors" />
-                </button>
-              </li>
-            ))}
+                    <span className="flex-1 min-w-0">
+                      <span className="flex items-center gap-2 flex-wrap">
+                        <span className={`text-sm font-bold ${step.done ? 'text-[#6a625b]' : 'text-[#2e2a27]'}`}>
+                          {step.title}
+                        </span>
+                        {step.done && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                            Done
+                          </span>
+                        )}
+                        {isNext && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#f6ece3] text-[#8f4f31] text-[10px] font-bold">
+                            Up next
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-1 block text-xs text-[#8e857d]">{step.desc}</span>
+                    </span>
+                    {isNext ? (
+                      <span className="self-center flex-shrink-0 px-3 py-1.5 rounded-lg bg-[#b0643f] hover:bg-[#8f4f31] text-white text-xs font-bold transition-colors">
+                        Start
+                      </span>
+                    ) : (
+                      <ArrowRight className="w-4 h-4 text-[#ddd5cb] group-hover:text-[#b0643f] transition-colors self-center flex-shrink-0" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         </section>
 
