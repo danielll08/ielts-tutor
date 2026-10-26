@@ -34,8 +34,7 @@ export async function POST(req: NextRequest) {
 
     const anthropic = getAnthropicClient(customApiKey);
 
-    const userPrompt = `Look up the exact English definitions for "${cleanWord}" strictly according to Oxford Advanced Learner's Dictionary (OALD) and Cambridge Advanced Learner's Dictionary (CALD). 
-Remember: 100% English only. Absolutely NO Vietnamese. Return valid JSON adhering to the specified schema.`;
+    const userPrompt = `Write the learner-dictionary entry for "${cleanWord}", including real-life context for every sense. English only. Return valid JSON matching the schema.`;
 
     let response: any = null;
     let lastError: any = null;
@@ -45,7 +44,7 @@ Remember: 100% English only. Absolutely NO Vietnamese. Return valid JSON adherin
         const isAdaptive = modelName.includes('sonnet-5');
         const payload: any = {
           model: modelName,
-          max_tokens: 3500,
+          max_tokens: 6000,
           system: DICTIONARY_SYSTEM_PROMPT,
           messages: [{ role: 'user', content: userPrompt }],
         };
@@ -81,16 +80,13 @@ Remember: 100% English only. Absolutely NO Vietnamese. Return valid JSON adherin
 
     const result: DictionaryLookupResult = parseAndRepairJSON<DictionaryLookupResult>(textContent.text);
 
-    // Ensure official URLs are populated
-    const encoded = encodeURIComponent(cleanWord);
-    if (!result.oxford?.official_url) {
-      if (!result.oxford) result.oxford = { source_name: "Oxford Advanced Learner's Dictionary", official_url: '', definitions: [] };
-      result.oxford.official_url = `https://www.oxfordlearnersdictionaries.com/definition/english/${encoded}`;
-    }
-    if (!result.cambridge?.official_url) {
-      if (!result.cambridge) result.cambridge = { source_name: "Cambridge Advanced Learner's Dictionary", official_url: '', definitions: [] };
-      result.cambridge.official_url = `https://dictionary.cambridge.org/dictionary/english/${encoded}`;
-    }
+    // Links to the published dictionaries for comparison
+    const encoded = encodeURIComponent(result.word || cleanWord);
+    result.links = {
+      oxford: `https://www.oxfordlearnersdictionaries.com/definition/english/${encoded}`,
+      cambridge: `https://dictionary.cambridge.org/dictionary/english/${encoded}`,
+    };
+    if (!Array.isArray(result.entries)) result.entries = [];
 
     // Cache the result
     dictionaryCache.set(cleanWord, result);

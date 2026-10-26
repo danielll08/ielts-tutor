@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Navbar } from '@/components/Navbar';
+import { Navbar, AppTab } from '@/components/Navbar';
+import { GuidesView } from '@/components/GuidesView';
+import { VocabTrainer } from '@/components/VocabTrainer';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Dashboard } from '@/components/Dashboard';
+import { EditorialHero } from '@/components/EditorialHero';
 import { TopicCard } from '@/components/TopicCard';
 import { EssayEditor } from '@/components/EssayEditor';
 import { GradingResultView } from '@/components/GradingResultView';
@@ -15,7 +20,7 @@ import { SelectionLookupTooltip } from '@/components/SelectionLookupTooltip';
 import { ExamModeModal } from '@/components/ExamModeModal';
 import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { IELTSTopic, IELTSGradingResult, SubmissionHistoryItem } from '@/types/ielts';
-import { ReadingSubmissionHistoryItem } from '@/types/reading';
+import { ReadingSubmissionHistoryItem, QuestionType } from '@/types/reading';
 import { playPronunciation } from '@/lib/speech';
 import {
   AlertCircle,
@@ -44,13 +49,13 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
     const isProcess = topic.chart_type?.toLowerCase().includes('process') || topic.chart_config?.type === 'process';
 
     return (
-      <div className="relative h-36 w-full bg-slate-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe6df] group-hover:bg-slate-950 transition-colors">
+      <div className="relative h-36 w-full bg-[#f3eee6] overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe4da] group-hover:bg-[#efe8de] transition-colors">
         {/* Top Badges */}
         <div className="flex items-center justify-between z-10">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 bg-sky-950/80 border border-sky-800/80 px-2 py-0.5 rounded">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#8f4f31] bg-[#f6ece3] border border-[#e8c9b4] px-2 py-0.5 rounded">
             TASK 1 VISUAL PROMPT
           </span>
-          <span className="text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">
+          <span className="text-[10px] font-bold text-[#6a625b] bg-[#fffdf9] px-2 py-0.5 rounded border border-[#e6dfd5]">
             {topic.chart_type || 'Academic Visual'}
           </span>
         </div>
@@ -59,12 +64,12 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
         <div className="flex-1 flex items-center justify-center py-1">
           {isLine && (
             <svg viewBox="0 0 200 60" className="w-full h-full opacity-90 stroke-current">
-              <line x1="10" y1="10" x2="190" y2="10" stroke="#334155" strokeDasharray="3 3" strokeWidth="0.8" />
-              <line x1="10" y1="30" x2="190" y2="30" stroke="#334155" strokeDasharray="3 3" strokeWidth="0.8" />
-              <line x1="10" y1="50" x2="190" y2="50" stroke="#334155" strokeDasharray="3 3" strokeWidth="0.8" />
+              <line x1="10" y1="10" x2="190" y2="10" stroke="#ddd5cb" strokeDasharray="3 3" strokeWidth="0.8" />
+              <line x1="10" y1="30" x2="190" y2="30" stroke="#ddd5cb" strokeDasharray="3 3" strokeWidth="0.8" />
+              <line x1="10" y1="50" x2="190" y2="50" stroke="#ddd5cb" strokeDasharray="3 3" strokeWidth="0.8" />
               <polyline
                 fill="none"
-                stroke="#38bdf8"
+                stroke="#d9a588"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -72,43 +77,43 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
               />
               <polyline
                 fill="none"
-                stroke="#34d399"
+                stroke="#94a06a"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 points="15,16 50,22 90,32 130,36 165,42 185,46"
               />
-              <circle cx="90" cy="26" r="3" fill="#38bdf8" />
-              <circle cx="165" cy="15" r="3" fill="#38bdf8" />
-              <circle cx="90" cy="32" r="3" fill="#34d399" />
-              <circle cx="165" cy="42" r="3" fill="#34d399" />
+              <circle cx="90" cy="26" r="3" fill="#d9a588" />
+              <circle cx="165" cy="15" r="3" fill="#d9a588" />
+              <circle cx="90" cy="32" r="3" fill="#94a06a" />
+              <circle cx="165" cy="42" r="3" fill="#94a06a" />
             </svg>
           )}
 
           {isBar && (
             <svg viewBox="0 0 200 60" className="w-full h-full opacity-90">
-              <line x1="10" y1="54" x2="190" y2="54" stroke="#475569" strokeWidth="1" />
-              <rect x="25" y="24" width="12" height="30" rx="2" fill="#38bdf8" />
-              <rect x="39" y="14" width="12" height="40" rx="2" fill="#818cf8" />
-              <rect x="70" y="30" width="12" height="24" rx="2" fill="#38bdf8" />
-              <rect x="84" y="20" width="12" height="34" rx="2" fill="#818cf8" />
-              <rect x="115" y="18" width="12" height="36" rx="2" fill="#38bdf8" />
-              <rect x="129" y="8" width="12" height="46" rx="2" fill="#818cf8" />
-              <rect x="160" y="34" width="12" height="20" rx="2" fill="#38bdf8" />
-              <rect x="174" y="22" width="12" height="32" rx="2" fill="#818cf8" />
+              <line x1="10" y1="54" x2="190" y2="54" stroke="#a99e92" strokeWidth="1" />
+              <rect x="25" y="24" width="12" height="30" rx="2" fill="#d9a588" />
+              <rect x="39" y="14" width="12" height="40" rx="2" fill="#dfb960" />
+              <rect x="70" y="30" width="12" height="24" rx="2" fill="#d9a588" />
+              <rect x="84" y="20" width="12" height="34" rx="2" fill="#dfb960" />
+              <rect x="115" y="18" width="12" height="36" rx="2" fill="#d9a588" />
+              <rect x="129" y="8" width="12" height="46" rx="2" fill="#dfb960" />
+              <rect x="160" y="34" width="12" height="20" rx="2" fill="#d9a588" />
+              <rect x="174" y="22" width="12" height="32" rx="2" fill="#dfb960" />
             </svg>
           )}
 
           {isPie && (
             <div className="flex items-center justify-center gap-6 w-full h-full">
               <svg viewBox="0 0 60 60" className="w-14 h-14 transform -rotate-90 flex-shrink-0">
-                <circle cx="30" cy="30" r="22" fill="none" stroke="#334155" strokeWidth="10" />
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#ddd5cb" strokeWidth="10" />
                 <circle
                   cx="30"
                   cy="30"
                   r="22"
                   fill="none"
-                  stroke="#38bdf8"
+                  stroke="#d9a588"
                   strokeWidth="10"
                   strokeDasharray="42 100"
                   strokeDashoffset="0"
@@ -118,7 +123,7 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
                   cy="30"
                   r="22"
                   fill="none"
-                  stroke="#fbbf24"
+                  stroke="#d4a23f"
                   strokeWidth="10"
                   strokeDasharray="32 100"
                   strokeDashoffset="-42"
@@ -128,14 +133,14 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
                   cy="30"
                   r="22"
                   fill="none"
-                  stroke="#34d399"
+                  stroke="#94a06a"
                   strokeWidth="10"
                   strokeDasharray="26 100"
                   strokeDashoffset="-74"
                 />
               </svg>
-              <div className="space-y-0.5 text-[10px] text-slate-300 font-sans">
-                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-xs bg-sky-400" />Housing (35%)</div>
+              <div className="space-y-0.5 text-[10px] text-[#6a625b] font-sans">
+                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-xs bg-brand-400" />Housing (35%)</div>
                 <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-xs bg-amber-400" />Food & Dining (28%)</div>
                 <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-xs bg-emerald-400" />Transport (22%)</div>
               </div>
@@ -151,11 +156,11 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
                 { n: '4', l: 'Drying' },
               ].map((s, idx) => (
                 <React.Fragment key={s.n}>
-                  <div className="bg-slate-800 border border-slate-700 rounded-lg p-1.5 text-center flex-1">
-                    <span className="text-[8px] font-extrabold text-indigo-400 block uppercase">STEP {s.n}</span>
-                    <span className="text-[10px] font-bold text-slate-200 block truncate">{s.l}</span>
+                  <div className="bg-[#fffdf9] border border-[#e6dfd5] rounded-lg p-1.5 text-center flex-1">
+                    <span className="text-[8px] font-bold text-[#b0643f] block uppercase">STEP {s.n}</span>
+                    <span className="text-[10px] font-bold text-[#463f3a] block truncate">{s.l}</span>
                   </div>
-                  {idx < 3 && <span className="text-slate-500 text-xs font-bold">→</span>}
+                  {idx < 3 && <span className="text-[#a99e92] text-xs font-bold">→</span>}
                 </React.Fragment>
               ))}
             </div>
@@ -163,9 +168,9 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
         </div>
 
         {/* Bottom subtle bar */}
-        <div className="text-[10px] text-slate-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-slate-800/80">
+        <div className="text-[10px] text-[#8e857d] font-mono flex items-center justify-between z-10 pt-1 border-t border-[#e6dfd5]">
           <span>Figure 1 • Source: National Statistics</span>
-          <span className="text-sky-400 font-semibold">Ready to synthesize</span>
+          <span className="text-[#b0643f] font-semibold">Ready to synthesize</span>
         </div>
       </div>
     );
@@ -173,12 +178,12 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
 
   if (topic.type === 'task2') {
     return (
-      <div className="relative h-36 w-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe6df] group-hover:from-slate-950 group-hover:to-slate-950 transition-colors">
+      <div className="relative h-36 w-full bg-gradient-to-br from-stone-900 via-brand-950 to-stone-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe4da] group-hover:from-stone-950 group-hover:to-stone-950 transition-colors">
         <div className="flex items-center justify-between z-10">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300 bg-purple-950/80 border border-purple-800/80 px-2 py-0.5 rounded">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300 bg-purple-950/80 border border-purple-800/80 px-2 py-0.5 rounded">
             TASK 2 ESSAY PROMPT
           </span>
-          <span className="text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">
+          <span className="text-[10px] font-bold text-stone-300 bg-stone-800/80 px-2 py-0.5 rounded border border-stone-700/60">
             {topic.category || 'Discursive Essay'}
           </span>
         </div>
@@ -189,12 +194,12 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
             <PenTool className="w-5 h-5" />
           </div>
           <div className="space-y-0.5">
-            <span className="text-xs font-bold text-slate-100 block">Structured Academic Argument</span>
-            <span className="text-[10px] text-slate-400 block">Introduction • Body Arguments • Balanced Conclusion</span>
+            <span className="text-xs font-bold text-stone-100 block">Structured Academic Argument</span>
+            <span className="text-[10px] text-stone-400 block">Introduction • Body Arguments • Balanced Conclusion</span>
           </div>
         </div>
 
-        <div className="text-[10px] text-slate-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-slate-800/80">
+        <div className="text-[10px] text-stone-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-stone-800/80">
           <span>Minimum 250 Words</span>
           <span className="text-purple-400 font-semibold">40 Minutes Target</span>
         </div>
@@ -204,12 +209,12 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
 
   // Task 1 General (Letters)
   return (
-    <div className="relative h-36 w-full bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe6df] group-hover:from-slate-950 group-hover:to-slate-950 transition-colors">
+    <div className="relative h-36 w-full bg-gradient-to-br from-stone-900 via-emerald-950 to-stone-900 overflow-hidden flex flex-col justify-between p-3.5 border-b border-[#ebe4da] group-hover:from-stone-950 group-hover:to-stone-950 transition-colors">
       <div className="flex items-center justify-between z-10">
-        <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded">
           TASK 1 LETTER PROMPT
         </span>
-        <span className="text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">
+        <span className="text-[10px] font-bold text-stone-300 bg-stone-800/80 px-2 py-0.5 rounded border border-stone-700/60">
           General Training
         </span>
       </div>
@@ -219,18 +224,39 @@ function TopicPromptVisual({ topic }: { topic: IELTSTopic }) {
           <Mail className="w-5 h-5" />
         </div>
         <div className="space-y-0.5">
-          <span className="text-xs font-bold text-slate-100 block">Formal / Semi-formal Correspondence</span>
-          <span className="text-[10px] text-slate-400 block">Purpose • Specific Details • Requested Resolution</span>
+          <span className="text-xs font-bold text-stone-100 block">Formal / Semi-formal Correspondence</span>
+          <span className="text-[10px] text-stone-400 block">Purpose • Specific Details • Requested Resolution</span>
         </div>
       </div>
 
-      <div className="text-[10px] text-slate-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-slate-800/80">
+      <div className="text-[10px] text-stone-400 font-mono flex items-center justify-between z-10 pt-1 border-t border-stone-800/80">
         <span>Minimum 150 Words</span>
         <span className="text-emerald-400 font-semibold">20 Minutes Target</span>
       </div>
     </div>
   );
 }
+
+const WRITING_DRAFTS_KEY = 'ielts_writing_drafts';
+
+const loadWritingDrafts = (): Record<string, string> => {
+  try {
+    return JSON.parse(localStorage.getItem(WRITING_DRAFTS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const saveWritingDraft = (topicId: string, text: string) => {
+  try {
+    const drafts = loadWritingDrafts();
+    if (text.trim()) drafts[topicId] = text;
+    else delete drafts[topicId];
+    localStorage.setItem(WRITING_DRAFTS_KEY, JSON.stringify(drafts));
+  } catch (e) {
+    console.error('Failed to save writing draft:', e);
+  }
+};
 
 export default function Home() {
   const [selectedTopic, setSelectedTopic] = useState<IELTSTopic>(DEFAULT_TOPICS[0]);
@@ -239,8 +265,9 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGeneratingAI, setIsGeneratingAI] = useState<boolean>(false);
 
-  // Global Navigation: 'writing' | 'reading' | 'history'
-  const [activeTab, setActiveTab] = useState<'writing' | 'reading' | 'history'>('writing');
+  // Global Navigation: 'home' | 'writing' | 'reading' | 'history'
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [readingPreset, setReadingPreset] = useState<{ type: QuestionType; nonce: number } | null>(null);
 
   // Exam Workflow State: 'catalog' | 'exam' | 'results'
   const [examMode, setExamMode] = useState<'catalog' | 'exam' | 'results'>('catalog');
@@ -305,6 +332,23 @@ export default function Home() {
     }
   }, []);
 
+  // Autosave the essay draft for the open task, and warn before closing the tab mid-exam
+  useEffect(() => {
+    if (examMode !== 'exam') return;
+    const id = setTimeout(() => saveWritingDraft(selectedTopic.id, essay), 400);
+    return () => clearTimeout(id);
+  }, [essay, examMode, selectedTopic.id]);
+
+  useEffect(() => {
+    if (examMode !== 'exam' || !essay.trim()) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [examMode, essay]);
+
   const handleSaveApiKey = (newKey: string) => {
     setApiKey(newKey);
     try {
@@ -317,7 +361,7 @@ export default function Home() {
   const handleStartExamWithMode = (topic: IELTSTopic, isTimed: boolean) => {
     setSelectedTopic(topic);
     setIsTimedMode(isTimed);
-    setEssay('');
+    setEssay(loadWritingDrafts()[topic.id] || '');
     setGradingResult(null);
     setExamMode('exam');
   };
@@ -329,7 +373,7 @@ export default function Home() {
 
   const handleExitExam = () => {
     if (essay.trim().length > 0) {
-      const confirmed = window.confirm('Are you sure you want to quit the current exam? Any unsaved progress will be lost.');
+      const confirmed = window.confirm('Leave this task? Your draft is saved — open the same task again to continue writing.');
       if (!confirmed) return;
     }
     setExamMode('catalog');
@@ -400,6 +444,7 @@ export default function Home() {
 
       const data: IELTSGradingResult = await res.json();
       setGradingResult(data);
+      saveWritingDraft(selectedTopic.id, '');
       setExamMode('results');
 
       // Save to submission history
@@ -462,7 +507,7 @@ export default function Home() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#faf8f5] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#f6f2eb] text-stone-900">
       {/* Navbar: only rendered when not in live exam mode to keep exam distraction-free */}
       {examMode !== 'exam' && !isReadingExam && (
         <Navbar
@@ -470,6 +515,7 @@ export default function Home() {
           setActiveTab={(tab) => {
             setActiveTab(tab);
             if (tab === 'writing') setExamMode('catalog');
+            if (tab === 'reading') setReadingPreset(null);
           }}
           onOpenSettings={() => setIsSettingsOpen(true)}
           hasApiKey={Boolean(apiKey)}
@@ -499,6 +545,39 @@ export default function Home() {
           </div>
         )}
 
+        {activeTab === 'home' && (
+          <Dashboard
+            readingHistory={readingHistory}
+            writingHistory={history}
+            onGoReading={() => {
+              setReadingPreset(null);
+              setActiveTab('reading');
+            }}
+            onGoWriting={() => {
+              setActiveTab('writing');
+              setExamMode('catalog');
+            }}
+            onGoHistory={() => setActiveTab('history')}
+            onGoVocab={() => setActiveTab('vocab')}
+            onGoGuides={() => setActiveTab('guides')}
+          />
+        )}
+
+        {activeTab === 'guides' && (
+          <GuidesView
+            onPractiseType={(type) => {
+              setReadingPreset({ type, nonce: Date.now() });
+              setActiveTab('reading');
+            }}
+            onGoWriting={() => {
+              setActiveTab('writing');
+              setExamMode('catalog');
+            }}
+          />
+        )}
+
+        {activeTab === 'vocab' && <VocabTrainer onOpenDictionary={(w) => handleOpenDictionary(w)} />}
+
         {/* ======================================================== */}
         {/* VIEW 1: WRITING MODULE                                  */}
         {/* ======================================================== */}
@@ -506,81 +585,47 @@ export default function Home() {
           <>
             {/* 1A. CATALOG VIEW: Browse & Select Test Prompt */}
             {examMode === 'catalog' && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
-                {/* Editorial Hero Header (Figma Design) */}
-                <div className="flex flex-col lg:flex-row items-start justify-between gap-8 pt-2 pb-2">
-                  <div className="max-w-2xl">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="w-5 h-[2px] bg-[#2563eb] inline-block" />
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
-                        Official Item Pool
-                      </span>
-                    </div>
-                    <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#181c22] tracking-tight leading-[1.15]">
-                      IELTS Writing<br />Examination
-                    </h1>
-                    <p className="text-xs sm:text-sm text-[#575e6d] mt-3.5 max-w-xl leading-relaxed">
-                      Choose an authentic exam task below. You can take it under <strong>Timed Exam</strong> conditions (countdown timer) or as <strong>Untimed Practice</strong> at your own pace.
-                    </p>
-                  </div>
-
-                  {/* Right Floating Card: "Make every word count." */}
-                  <div className="bg-white rounded-2xl border border-[#ebe6df] p-5 sm:p-6 shadow-xs max-w-sm w-full space-y-4 flex-shrink-0">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-sm sm:text-base text-[#181c22]">
-                        Make every word count.
-                      </h3>
-                      <PenTool className="w-4 h-4 text-[#2563eb]" />
-                    </div>
-
-                    <div className="space-y-3.5 pt-1">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#e8effe] text-[#2563eb] flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <Clock className="w-4 h-4 text-[#2563eb]" />
-                        </div>
-                        <div>
-                          <h4 className="font-bold text-xs text-[#181c22]">Timed Exam</h4>
-                          <p className="text-[11px] text-[#575e6d] leading-snug">
-                            Build speed and stamina under test conditions.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <BookOpen className="w-4 h-4 text-emerald-600" />
-                        </div>
-                        <div>
-                          <h4 className="font-bold text-xs text-[#181c22]">Untimed Practice</h4>
-                          <p className="text-[11px] text-[#575e6d] leading-snug">
-                            Focus on cohesion, vocabulary, and structure.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div className="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+                <EditorialHero
+                  kicker="Academic & General Writing"
+                  title={
+                    <>
+                      Write with an <em>examiner’s eye.</em>
+                    </>
+                  }
+                  subtitle="Write under real exam conditions or at your own pace, then get band scores for all four criteria, line-by-line corrections and an upgraded model answer."
+                  stats={[
+                    { value: DEFAULT_TOPICS.length, label: 'Prompts' },
+                    { value: history.length, label: 'Submitted' },
+                    {
+                      value: history.length
+                        ? (Math.round((history.reduce((s, h) => s + h.result.overall_band, 0) / history.length) * 2) / 2).toFixed(1)
+                        : '–',
+                      label: 'Average band',
+                    },
+                  ]}
+                />
 
                 {/* Section Toolbar: "Choose your writing challenge" + "+ Draft New Topic" */}
                 <div className="space-y-4 pt-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <h2 className="text-xl font-bold text-[#181c22] tracking-tight">
+                      <h2 className="text-xl font-bold text-[#2e2a27] tracking-tight">
                         Choose your writing challenge
                       </h2>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e8effe] text-[#2563eb] border border-[#dbe4fc]">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f6ece3] text-[#b0643f] border border-[#e8c9b4]">
                         {filteredTopics.length} Topics Ready
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="text-xs text-[#8c94a4] font-medium hidden md:inline">
+                      <span className="text-xs text-[#8e857d] font-medium hidden md:inline">
                         One task. A little more mastery.
                       </span>
                       <button
                         onClick={handleGenerateAITopic}
                         disabled={isGeneratingAI}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#2563eb] hover:bg-[#1d4ed8] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#b0643f] hover:bg-[#8f4f31] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer disabled:opacity-50"
                       >
                         <RotateCw className={`w-3.5 h-3.5 ${isGeneratingAI ? 'animate-spin' : ''}`} />
                         <span>{isGeneratingAI ? 'Drafting Topic...' : '+ Draft New Topic'}</span>
@@ -592,9 +637,9 @@ export default function Home() {
                   <div className="flex items-center gap-2 overflow-x-auto pb-1">
                     {[
                       { id: 'all', label: `All Tasks (${DEFAULT_TOPICS.length})` },
-                      { id: 'task2', label: 'Task 2 (Essay)' },
-                      { id: 'task1_academic', label: 'Task 1 Academic (Charts & Graphs)' },
-                      { id: 'task1_general', label: 'Task 1 General (Letters)' },
+                      { id: 'task2', label: `Task 2 Essay (${DEFAULT_TOPICS.filter((x) => x.type === 'task2').length})` },
+                      { id: 'task1_academic', label: `Task 1 Academic (${DEFAULT_TOPICS.filter((x) => x.type === 'task1_academic').length})` },
+                      { id: 'task1_general', label: `Task 1 General (${DEFAULT_TOPICS.filter((x) => x.type === 'task1_general').length})` },
                     ].map((f) => {
                       const isActive = catalogFilter === f.id;
                       return (
@@ -603,8 +648,8 @@ export default function Home() {
                           onClick={() => setCatalogFilter(f.id as any)}
                           className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ease-out whitespace-nowrap active:scale-[0.98] cursor-pointer ${
                             isActive
-                              ? 'bg-[#181c22] text-white shadow-xs font-bold'
-                              : 'bg-white border border-[#ebe6df] text-slate-700 hover:bg-slate-50'
+                              ? 'bg-[#7a4a33] text-white shadow-xs font-bold'
+                              : 'bg-[#fffdf9] border border-[#ebe4da] text-stone-700 hover:bg-stone-50'
                           }`}
                         >
                           {f.label}
@@ -619,7 +664,7 @@ export default function Home() {
                   {filteredTopics.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-white border border-[#ebe6df] rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-slate-350 transition-all duration-200 flex flex-col justify-between group"
+                      className="bg-[#fffdf9] border border-[#ebe4da] rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-stone-350 transition-all duration-200 flex flex-col justify-between group"
                     >
                       {/* Top Visual Box */}
                       <TopicPromptVisual topic={item} />
@@ -632,12 +677,12 @@ export default function Home() {
                         >
                           {/* Category & Stats */}
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold text-teal-700 uppercase tracking-wide">
+                            <span className="text-[11px] font-bold text-[#b0643f] uppercase tracking-wide">
                               {item.category || (item.type === 'task2' ? 'Academic Essay' : 'Visual Task')}
                             </span>
-                            <div className="flex items-center gap-2 text-xs text-[#8c94a4] font-mono tabular-nums">
+                            <div className="flex items-center gap-2 text-xs text-[#8e857d] font-mono tabular-nums">
                               <span className="flex items-center gap-1">
-                                <Clock className="w-3 h-3 text-slate-400" />
+                                <Clock className="w-3 h-3 text-stone-400" />
                                 {item.time_limit_minutes}m
                               </span>
                               <span>•</span>
@@ -646,22 +691,22 @@ export default function Home() {
                           </div>
 
                           {/* Title */}
-                          <h3 className="font-extrabold text-[#181c22] text-base leading-snug group-hover:text-[#2563eb] transition-colors line-clamp-2">
+                          <h3 className="font-bold text-[#2e2a27] text-base leading-snug group-hover:text-[#b0643f] transition-colors line-clamp-2">
                             {item.title}
                           </h3>
 
                           {/* Prompt Excerpt */}
-                          <p className="text-xs text-[#575e6d] line-clamp-3 leading-relaxed">
+                          <p className="text-xs text-[#6a625b] line-clamp-3 leading-relaxed">
                             {item.prompt}
                           </p>
                         </div>
 
                         {/* 2 Options Direct on Each Card */}
-                        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+                        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-stone-100">
                           <button
                             type="button"
                             onClick={() => handleStartExamWithMode(item, true)}
-                            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#2563eb] hover:bg-[#1d4ed8] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-[#7a4a33] hover:bg-[#b0643f] shadow-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                             title="Simulate official exam with countdown timer"
                           >
                             <Clock className="w-3.5 h-3.5 text-white/90" />
@@ -671,10 +716,10 @@ export default function Home() {
                           <button
                             type="button"
                             onClick={() => handleStartExamWithMode(item, false)}
-                            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-[#ebe6df] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-stone-700 bg-[#fffdf9] hover:bg-stone-50 border border-[#ebe4da] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                             title="Self-paced practice without time limits"
                           >
-                            <BookOpen className="w-3.5 h-3.5 text-slate-600" />
+                            <BookOpen className="w-3.5 h-3.5 text-stone-600" />
                             <span>Untimed</span>
                           </button>
                         </div>
@@ -684,16 +729,16 @@ export default function Home() {
                 </div>
 
                 {/* Bottom Callout Banner (Figma Design) */}
-                <div className="bg-[#edf7f2] border border-[#cbe4d6] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
+                <div className="bg-[#f6ece3] border border-[#e8c9b4] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
                   <div className="flex items-start sm:items-center gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
-                      <Sparkles className="w-5 h-5 text-emerald-700" />
+                    <div className="w-9 h-9 rounded-xl bg-[#fffdf9] text-[#b0643f] flex items-center justify-center flex-shrink-0">
+                      <Sparkles className="w-5 h-5 text-[#b0643f]" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-sm text-[#181c22]">
+                      <h4 className="font-bold text-sm text-[#2e2a27]">
                         A little planning goes a long way.
                       </h4>
-                      <p className="text-xs text-[#575e6d] mt-0.5">
+                      <p className="text-xs text-[#6a625b] mt-0.5">
                         Use Untimed Practice to organize your ideas before you challenge yourself against the clock.
                       </p>
                     </div>
@@ -701,7 +746,7 @@ export default function Home() {
 
                   <button
                     onClick={() => setActiveTab('history')}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950 px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all flex-shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-2 rounded-lg bg-[#b0643f] hover:bg-[#8f4f31] transition-all flex-shrink-0 cursor-pointer"
                   >
                     <span>View practice records</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -712,13 +757,13 @@ export default function Home() {
 
             {/* 1B. REAL EXAM ROOM: ONLY THIS TEST APPEARS ON SCREEN */}
             {examMode === 'exam' && (
-              <div className="min-h-screen bg-[#f1f5f9] flex flex-col">
-                {/* Official Exam Header - Authentic British Council / IDP CD-IELTS styling */}
-                <div className="bg-[#0c2340] text-white px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md border-b border-white/10 flex-wrap gap-3">
+              <div className="min-h-screen lg:h-screen bg-[#fffdf9] flex flex-col lg:overflow-hidden">
+                {/* Official Exam Header - CD-IELTS styling */}
+                <div className="bg-[#7a4a33] text-white px-6 py-3 flex items-center justify-between z-30 shadow-md border-b border-white/10 flex-wrap gap-3 flex-shrink-0">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={handleExitExam}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Quit Exam</span>
@@ -731,11 +776,11 @@ export default function Home() {
                         <span className="text-xs font-bold text-white tracking-wide uppercase">
                           IELTS on Computer
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-sky-300 font-mono tabular-nums">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-brand-300 font-mono tabular-nums">
                           Candidate ID: 041832
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-300 font-medium line-clamp-1">
+                      <p className="text-[11px] text-stone-300 font-medium line-clamp-1">
                         {selectedTopic.title}
                       </p>
                     </div>
@@ -749,7 +794,7 @@ export default function Home() {
                         type="button"
                         onClick={() => setIsTimedMode(true)}
                         className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
-                          isTimedMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
+                          isTimedMode ? 'bg-[#fffdf9] text-stone-900 shadow-sm' : 'text-stone-300 hover:text-white'
                         }`}
                         title="Countdown timer mode"
                       >
@@ -761,7 +806,7 @@ export default function Home() {
                         type="button"
                         onClick={() => setIsTimedMode(false)}
                         className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
-                          !isTimedMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white'
+                          !isTimedMode ? 'bg-[#fffdf9] text-stone-900 shadow-sm' : 'text-stone-300 hover:text-white'
                         }`}
                         title="Untimed practice mode"
                       >
@@ -772,36 +817,38 @@ export default function Home() {
 
                     <button
                       onClick={() => handleOpenDictionary()}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-900/70 hover:bg-sky-800 rounded-lg border border-sky-700/60 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-brand-200 bg-brand-900/70 hover:bg-brand-800 rounded-lg border border-brand-700/60 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
                       title="Look up words in Oxford & Cambridge Dictionaries"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-sky-300" />
+                      <BookOpen className="w-3.5 h-3.5 text-brand-300" />
                       <span>Lexicon (OALD / CALD)</span>
                     </button>
+
+                    <ThemeToggle className="!w-8 !h-8 !bg-white/10 !border-white/20 !text-stone-200 hover:!text-white" />
                   </div>
                 </div>
 
-                {/* Exam Split Screen */}
-                <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    {/* Left Panel: Examination Task Prompt & Chart */}
-                    <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 sm:p-7 shadow-sm space-y-4 max-h-[85vh] overflow-y-auto">
-                      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                          <FileText className="w-4 h-4 text-slate-700" />
+                {/* Exam Split Screen: one full-height workspace, task on the left, writing on the right */}
+                <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
+                  {/* Left Panel: Examination Task Prompt & Chart */}
+                  <section className="lg:w-[44%] lg:min-h-0 lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-stone-200 bg-[#fffdf9]">
+                    <div className="max-w-2xl mx-auto px-6 sm:px-8 py-6 space-y-4">
+                      <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+                        <span className="text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                          <FileText className="w-4 h-4 text-stone-700" />
                           Task Instructions
                         </span>
-                        <span className="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                        <span className="text-xs font-mono font-semibold text-stone-600 bg-stone-100 px-2 py-0.5 rounded">
                           Minimum {selectedTopic.min_words} words
                         </span>
                       </div>
 
-                      <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+                      <h2 className="text-lg font-bold text-stone-900 tracking-tight">
                         {selectedTopic.title}
                       </h2>
 
                       {/* Prompt wording styled like real paper booklet */}
-                      <div className="bg-slate-50 border-l-4 border-slate-800 rounded-r-lg p-4 text-slate-800 text-sm leading-relaxed whitespace-pre-line font-serif">
+                      <div className="bg-stone-50 border-l-4 border-stone-800 rounded-r-lg p-4 text-stone-800 text-sm leading-relaxed whitespace-pre-line font-serif">
                         {selectedTopic.prompt}
                       </div>
 
@@ -818,20 +865,20 @@ export default function Home() {
 
                       {/* Outline and Vocab tips */}
                       {selectedTopic.suggested_vocabulary && selectedTopic.suggested_vocabulary.length > 0 && (
-                        <div className="mt-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                          <span className="font-bold text-slate-800 block mb-2">
+                        <div className="mt-4 p-4 rounded-lg bg-stone-50 border border-stone-200 text-xs">
+                          <span className="font-bold text-stone-800 block mb-2">
                             Academic Vocabulary Reference:
                           </span>
                           <div className="space-y-1.5">
                             {selectedTopic.suggested_vocabulary.map((v, i) => (
-                              <div key={i} className="text-slate-600 flex items-start justify-between gap-2">
+                              <div key={i} className="text-stone-600 flex items-start justify-between gap-2">
                                 <div>
-                                  <strong className="text-slate-900">{v.term}:</strong> {v.definition}
+                                  <strong className="text-stone-900">{v.term}:</strong> {v.definition}
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => playPronunciation(v.term)}
-                                  className="p-1 rounded text-slate-400 hover:text-[#2b52d4] hover:bg-slate-200 transition-colors flex-shrink-0 cursor-pointer"
+                                  className="p-1 rounded text-stone-400 hover:text-[#b0643f] hover:bg-stone-200 transition-colors flex-shrink-0 cursor-pointer"
                                   title={`Listen to pronunciation of ${v.term}`}
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />
@@ -842,9 +889,10 @@ export default function Home() {
                         </div>
                       )}
                     </div>
+                  </section>
 
-                    {/* Right Panel: Clean Exam Writing Area */}
-                    <div className="lg:col-span-7">
+                  {/* Right Panel: Clean Exam Writing Area */}
+                  <section className="flex-1 min-h-0 flex flex-col">
                       <EssayEditor
                         topic={selectedTopic}
                         essay={essay}
@@ -855,8 +903,7 @@ export default function Home() {
                         onOpenSettings={() => setIsSettingsOpen(true)}
                         isTimed={isTimedMode}
                       />
-                    </div>
-                  </div>
+                  </section>
                 </div>
               </div>
             )}
@@ -864,16 +911,16 @@ export default function Home() {
             {/* 1C. RESULT REPORT VIEW: Deep Feedback & Band Descriptors */}
             {examMode === 'results' && gradingResult && (
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+                <div className="flex items-center justify-between pb-4 border-b border-stone-200">
                   <button
                     onClick={() => setExamMode('catalog')}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 transition-colors border border-slate-200 shadow-sm"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-stone-700 bg-[#fffdf9] hover:bg-stone-100 transition-colors border border-stone-200 shadow-sm"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Return to Test Bank</span>
                   </button>
 
-                  <span className="text-xs font-mono font-medium text-slate-500">
+                  <span className="text-xs font-mono font-medium text-stone-500">
                     Official Rubric Assessment Complete
                   </span>
                 </div>
@@ -904,6 +951,7 @@ export default function Home() {
                 setReadingHistory((prev) => [item, ...prev]);
               }}
               onNavigateHistory={() => setActiveTab('history')}
+              presetQuestionType={readingPreset}
             />
           </div>
         )}
@@ -932,11 +980,11 @@ export default function Home() {
 
       {/* Footer (Figma Style) */}
       {examMode !== 'exam' && !isReadingExam && (
-        <footer className="border-t border-[#ebe6df] bg-white py-6 mt-12 text-xs text-[#8c94a4]">
+        <footer className="border-t border-[#ebe4da] bg-[#fffdf9] py-6 mt-12 text-xs text-[#8e857d]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans">
             <div className="flex items-center gap-2">
-              <strong className="text-[#181c22]">IELTS™ Portal</strong>
-              <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+              <strong className="text-[#2e2a27]">IELTS™ Portal</strong>
+              <span className="text-[10px] font-bold tracking-wider uppercase text-stone-400">
                 OFFICIAL STANDARD
               </span>
             </div>

@@ -1,20 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  BookOpen,
-  Search,
-  Volume2,
-  ExternalLink,
-  X,
-  Copy,
-  Check,
-  History,
-  GraduationCap,
-  Loader2,
-  AlertCircle
-} from 'lucide-react';
-import { DictionaryLookupResult } from '@/types/dictionary';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, BookOpen, Check, Clock, ExternalLink, Loader2, MessageCircle, Plus, Search, Sparkles, Volume2, X } from 'lucide-react';
+import { DictionaryLookupResult, DictionarySense } from '@/types/dictionary';
+import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
+import { VOCAB_ENRICHMENT } from '@/data/vocabEnrichment';
+import { SavedVocabWord } from '@/types/reading';
 
 interface DictionaryModalProps {
   isOpen: boolean;
@@ -23,75 +14,229 @@ interface DictionaryModalProps {
   customApiKey?: string;
 }
 
-const QUICK_ACADEMIC_WORDS = [
-  'mitigate',
-  'ubiquitous',
-  'deteriorate',
-  'counterpart',
-  'phenomenon',
-  'unprecedented',
-  'disseminate',
-  'plausible'
-];
+const HISTORY_KEY = 'ielts_dict_history';
+const CACHE_KEY = 'ielts_dict_cache_v3';
+const NOTEBOOK_KEY = 'ielts_saved_vocabulary';
+const CACHE_LIMIT = 60;
 
-export const DictionaryModal: React.FC<DictionaryModalProps> = ({
-  isOpen,
-  onClose,
-  initialWord = '',
-  customApiKey = '',
-}) => {
-  const [searchTerm, setSearchTerm] = useState(initialWord);
+const PASSAGE_VOCAB = DEFAULT_READING_PASSAGES.flatMap((p) => (p.vocabularyList || []).map((v) => ({ ...v, source: p.title })));
+const KNOWN_WORDS = Array.from(new Set([...Object.keys(VOCAB_ENRICHMENT), ...PASSAGE_VOCAB.map((v) => v.term.toLowerCase())])).sort();
+
+const cleanWord = (w: string) => w.trim().toLowerCase().replace(/[^a-z\s-]/g, '').replace(/\s+/g, ' ');
+
+interface ShownEntry {
+  data: DictionaryLookupResult;
+  isFull: boolean; // false = instant entry from the built-in word bank
+  contextSentence?: string;
+  source?: string;
+}
+
+// Instant entry from the built-in word bank, shaped like a full entry
+const localEntry = (word: string): ShownEntry | null => {
+  const e = VOCAB_ENRICHMENT[word];
+  const v = PASSAGE_VOCAB.find((x) => x.term.toLowerCase() === word);
+  if (!e && !v) return null;
+  const sense: DictionarySense = {
+    guide_word: '',
+    cefr: e?.cefr,
+    definition: e?.definition_simple || v?.definition || '',
+    examples: e ? e.usage.slice(0, 2).map((u) => u.example) : [],
+    collocations: e?.collocations || [],
+    real_life: {
+      situations: (e?.usage || []).map((u) => ({ setting: u.situation, register: u.register, why: u.why, example: u.example })),
+    },
+  };
+  return {
+    data: {
+      word: v?.term || word,
+      phonetic_uk: v?.phonetic,
+      entries: [{ part_of_speech: v?.partOfSpeech || '', senses: [sense] }],
+      word_family: e?.word_family || [],
+      common_mistakes: e?.common_mistake ? [e.common_mistake] : [],
+      ielts_tip: e?.ielts_tip,
+    },
+    isFull: false,
+    contextSentence: v?.contextSentence,
+    source: v?.source,
+  };
+};
+
+const readJSON = <T,>(key: string, fallback: T): T => {
+  try {
+    return JSON.parse(localStorage.getItem(key) || '') as T;
+  } catch {
+    return fallback;
+  }
+};
+
+const speak = (text: string, lang: 'en-GB' | 'en-US') => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = 0.9;
+  const voice = window.speechSynthesis.getVoices().find((x) => x.lang === lang);
+  if (voice) u.voice = voice;
+  window.speechSynthesis.speak(u);
+};
+
+const REGISTER_STYLE: Record<string, string> = {
+  formal: 'text-violet-700 bg-violet-50',
+  neutral: 'text-stone-600 bg-stone-100',
+  informal: 'text-amber-700 bg-amber-50',
+};
+
+const RailCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <section className="rounded-xl border border-stone-200 bg-[#fffdf9] p-4">
+    <h4 className="text-[11px] font-bold uppercase tracking-[0.08em] text-stone-400">{title}</h4>
+    <div className="mt-2 text-sm text-stone-700 leading-relaxed">{children}</div>
+  </section>
+);
+
+const WordChips: React.FC<{ words: string[]; onPick: (w: string) => void }> = ({ words, onPick }) => (
+  <div className="flex flex-wrap gap-1.5">
+    {words.map((w) => (
+      <button
+        key={w}
+        type="button"
+        onClick={() => onPick(w)}
+        className="px-2.5 py-1 rounded-full border border-stone-200 text-sm text-stone-700 hover:border-[#b0643f] hover:text-[#b0643f] cursor-pointer"
+      >
+        {w}
+      </button>
+    ))}
+  </div>
+);
+
+/** One sense: Cambridge-style guide word + definition + examples, then the real-life context block */
+const SenseBlock: React.FC<{ sense: DictionarySense; index: number; showIndex: boolean }> = ({ sense, index, showIndex }) => (
+  <li className="py-5 first:pt-2">
+    <div className="flex flex-wrap items-center gap-2">
+      {showIndex && <span className="text-sm font-bold text-stone-400 tabular-nums">{index + 1}</span>}
+      {sense.guide_word && <span className="text-xs font-bold tracking-[0.08em] text-[#b0643f]">{sense.guide_word.toUpperCase()}</span>}
+      {sense.cefr && <span className="px-1.5 py-0.5 rounded bg-[#7a4a33] text-white text-[10px] font-bold">{sense.cefr}</span>}
+      {sense.grammar && <span className="text-xs font-semibold text-stone-500">{sense.grammar}</span>}
+      {(sense.labels || []).map((l) => (
+        <span key={l} className="text-xs italic text-stone-500">
+          {l}
+        </span>
+      ))}
+    </div>
+
+    <p className="mt-2 text-[17px] font-semibold text-stone-900 leading-snug">{sense.definition}</p>
+
+    {sense.examples.length > 0 && (
+      <ul className="mt-2.5 space-y-1.5">
+        {sense.examples.map((ex, i) => (
+          <li key={i} className="flex gap-2 text-[15px] text-stone-600 leading-relaxed">
+            <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-stone-300 flex-shrink-0" />
+            <span className="italic">{ex}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {sense.collocations && sense.collocations.length > 0 && (
+      <p className="mt-2.5 text-sm text-stone-500">
+        <span className="font-semibold text-stone-600">Collocations: </span>
+        {sense.collocations.join(' · ')}
+      </p>
+    )}
+
+    {/* Real-life context: what the big dictionaries leave out */}
+    {sense.real_life?.situations?.length || sense.real_life?.dialogue?.length ? (
+      <div className="mt-4 rounded-xl bg-[#f6ece3]/70 border border-[#f0dccd] p-4">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#b0643f]">
+          <Sparkles className="w-3.5 h-3.5" />
+          In real life
+        </div>
+        {sense.real_life.situations.length > 0 && (
+          <ul className="mt-3 space-y-3">
+            {sense.real_life.situations.map((s, i) => (
+              <li key={i}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[15px] font-bold text-stone-900">{s.setting}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${REGISTER_STYLE[s.register] || REGISTER_STYLE.neutral}`}>
+                    {s.register}
+                  </span>
+                </div>
+                <p className="text-sm text-stone-600 leading-relaxed">{s.why}</p>
+                <p className="mt-1 text-[15px] text-stone-900 leading-relaxed">
+                  <span className="text-[#b0643f] font-bold mr-1.5">→</span>
+                  <span className="italic">{s.example}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {sense.real_life.dialogue && sense.real_life.dialogue.length > 0 && (
+          <div className="mt-4 pt-3 border-t border-[#f0dccd]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
+              <MessageCircle className="w-3.5 h-3.5" />
+              Conversation
+            </div>
+            <div className="mt-2 space-y-1.5">
+              {sense.real_life.dialogue.map((d, i) => (
+                <div key={i} className={`flex ${i % 2 ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                      i % 2 ? 'bg-[#7a4a33] text-white rounded-br-md' : 'bg-[#fffdf9] border border-stone-200 text-stone-800 rounded-bl-md'
+                    }`}
+                  >
+                    <span className={`block text-[10px] font-bold uppercase tracking-wide ${i % 2 ? 'text-white/50' : 'text-stone-400'}`}>{d.speaker}</span>
+                    {d.line}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    ) : null}
+  </li>
+);
+
+export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClose, initialWord = '', customApiKey = '' }) => {
+  const [query, setQuery] = useState(initialWord);
+  const [shown, setShown] = useState<ShownEntry | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<DictionaryLookupResult | null>(null);
-  // Default to Oxford tab so the layout is spacious, full-width, and easy to read
-  const [activeTab, setActiveTab] = useState<'oxford' | 'cambridge' | 'stacked'>('oxford');
-  const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
+  const [showSuggest, setShowSuggest] = useState(false);
+  const [savedTerms, setSavedTerms] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const requestRef = useRef(0);
 
-  // Load history from localStorage
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('ielts_dict_history');
-      if (saved) {
-        setHistory(JSON.parse(saved));
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
+    setHistory(readJSON<string[]>(HISTORY_KEY, []));
+    setSavedTerms(readJSON<SavedVocabWord[]>(NOTEBOOK_KEY, []).map((w) => w.term.toLowerCase()));
+  }, [isOpen]);
 
-  // Update searchTerm when initialWord changes and auto-lookup
   useEffect(() => {
-    if (isOpen) {
-      if (initialWord && initialWord.trim()) {
-        const clean = initialWord.trim().replace(/[^a-zA-Z\s-]/g, '');
-        setSearchTerm(clean);
-        handleLookup(clean);
-      } else {
-        setTimeout(() => inputRef.current?.focus(), 100);
-      }
+    if (!isOpen) return;
+    const w = cleanWord(initialWord || '');
+    if (w) {
+      setQuery(w);
+      lookup(w);
+    } else {
+      setTimeout(() => inputRef.current?.focus(), 80);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialWord]);
 
-  // Handle ESC key to close
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) onClose();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  const saveToHistory = (word: string) => {
-    const clean = word.toLowerCase().trim();
+  const remember = (word: string) => {
     setHistory((prev) => {
-      const next = [clean, ...prev.filter((w) => w !== clean)].slice(0, 10);
+      const next = [word, ...prev.filter((w) => w !== word)].slice(0, 8);
       try {
-        localStorage.setItem('ielts_dict_history', JSON.stringify(next));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
       } catch {
         // ignore
       }
@@ -99,561 +244,350 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({
     });
   };
 
-  const handleLookup = async (wordToSearch?: string) => {
-    const query = (wordToSearch || searchTerm || '').trim();
-    if (!query) return;
-
+  // Full entry from the AI dictionary, cached in the browser so repeat lookups are instant
+  const fetchFull = async (word: string) => {
+    const cache = readJSON<Record<string, DictionaryLookupResult>>(CACHE_KEY, {});
+    if (cache[word]) {
+      setShown((prev) => ({ data: cache[word], isFull: true, contextSentence: prev?.contextSentence, source: prev?.source }));
+      return;
+    }
+    const id = ++requestRef.current;
     setLoading(true);
     setError(null);
-
     try {
       const res = await fetch('/api/dictionary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          word: query,
-          customApiKey: customApiKey || undefined,
-        }),
+        body: JSON.stringify({ word, customApiKey: customApiKey || undefined }),
       });
-
       if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to fetch definition (HTTP ${res.status})`);
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `Lookup failed (HTTP ${res.status})`);
       }
-
       const data: DictionaryLookupResult = await res.json();
-      setResult(data);
-      saveToHistory(query);
+      if (id !== requestRef.current) return; // a newer search replaced this one
+      if (!data.entries?.length) throw new Error('No entry was returned for this word.');
+      const local = localEntry(word);
+      setShown({ data, isFull: true, contextSentence: local?.contextSentence, source: local?.source });
+      try {
+        const keys = Object.keys(cache);
+        if (keys.length >= CACHE_LIMIT) delete cache[keys[0]];
+        cache[word] = data;
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+      } catch {
+        // storage full — skip caching
+      }
     } catch (err: any) {
-      setError(err?.message || 'Unable to retrieve definitions at this time.');
-      setResult(null);
+      if (id === requestRef.current) setError(err?.message || 'Unable to look up this word right now.');
     } finally {
-      setLoading(false);
+      if (id === requestRef.current) setLoading(false);
     }
   };
 
-  const playPronunciation = (accent: 'uk' | 'us') => {
-    if (!result?.word) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(result.word);
-    utterance.rate = 0.9;
-    utterance.lang = accent === 'uk' ? 'en-GB' : 'en-US';
-
-    const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find((v) =>
-      accent === 'uk' ? v.lang.includes('GB') || v.name.includes('UK') : v.lang.includes('US') || v.name.includes('US')
-    );
-    if (preferredVoice) utterance.voice = preferredVoice;
-
-    window.speechSynthesis.speak(utterance);
+  const lookup = (raw?: string) => {
+    const word = cleanWord(raw ?? query);
+    if (!word || word.length < 2) return;
+    setQuery(word);
+    setShowSuggest(false);
+    setError(null);
+    remember(word);
+    const cached = readJSON<Record<string, DictionaryLookupResult>>(CACHE_KEY, {})[word];
+    const local = localEntry(word);
+    if (cached) {
+      requestRef.current++;
+      setLoading(false);
+      setShown({ data: cached, isFull: true, contextSentence: local?.contextSentence, source: local?.source });
+    } else if (local) {
+      requestRef.current++; // cancel any in-flight request
+      setLoading(false);
+      setShown(local);
+    } else {
+      setShown(null);
+      fetchFull(word);
+    }
   };
 
-  const copyDefinition = () => {
-    if (!result) return;
-    const oxfordDefs = result.oxford.definitions.map((d, i) => `${i + 1}. ${d.definition}`).join('\n');
-    const cambridgeDefs = result.cambridge.definitions.map((d, i) => `${i + 1}. ${d.definition}`).join('\n');
-    const text = `Word: ${result.word} (${result.part_of_speech})
-UK: ${result.phonetic_uk || ''} | US: ${result.phonetic_us || ''}
+  const suggestions = useMemo(() => {
+    const q = cleanWord(query);
+    if (!q) return [];
+    return KNOWN_WORDS.filter((w) => w.startsWith(q) && w !== q).slice(0, 6);
+  }, [query]);
 
-[Oxford Advanced Learner's Dictionary]:
-${oxfordDefs}
-
-[Cambridge Advanced Learner's Dictionary]:
-${cambridgeDefs}`;
-
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const saveToVocab = () => {
+    if (!shown) return;
+    const d = shown.data;
+    const list = readJSON<SavedVocabWord[]>(NOTEBOOK_KEY, []);
+    if (list.some((w) => w.term.toLowerCase() === d.word.toLowerCase())) return;
+    const first = d.entries[0]?.senses[0];
+    const item: SavedVocabWord = {
+      id: `dict-${Date.now()}`,
+      term: d.word,
+      partOfSpeech: d.entries[0]?.part_of_speech,
+      phonetic: d.phonetic_uk,
+      definition: first?.definition,
+      contextSentence: first?.examples[0] || shown.contextSentence,
+      passageTitle: 'Dictionary',
+      savedAt: new Date().toISOString(),
+    };
+    try {
+      localStorage.setItem(NOTEBOOK_KEY, JSON.stringify([item, ...list]));
+      setSavedTerms((prev) => [...prev, d.word.toLowerCase()]);
+    } catch (e) {
+      console.error('Failed to save word:', e);
+    }
   };
 
   if (!isOpen) return null;
+  const d = shown?.data;
+  const isSaved = Boolean(d && savedTerms.includes(d.word.toLowerCase()));
+  const links = d
+    ? d.links || {
+        oxford: `https://www.oxfordlearnersdictionaries.com/definition/english/${encodeURIComponent(d.word)}`,
+        cambridge: `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(d.word)}`,
+      }
+    : undefined;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 bg-stone-950/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="w-full max-w-4xl bg-white border border-slate-200/90 rounded-2xl shadow-[0_25px_50px_-12px_rgba(15,23,42,0.25)] flex flex-col max-h-[92vh] overflow-hidden"
+        className="w-full max-w-5xl bg-[#f6f2eb] rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label="Dictionary"
       >
-        {/* Modal Header - Institutional British Navy */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0c2340] text-white border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-sky-300 ring-1 ring-white/10">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white tracking-tight">Academic Lexicon</h2>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 text-sky-200 border border-white/20">
-                  Oxford & Cambridge Only
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 font-medium">
-                Full-width definitions, CEFR proficiency levels & authentic usage examples
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {result && (
-              <button
-                onClick={copyDefinition}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
-                title="Copy definitions"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
-              </button>
-            )}
-            <button
-              onClick={onClose}
-              className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
-              title="Close (Esc)"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Search Bar & Academic Quick Chips */}
-        <div className="p-5 border-b border-slate-200 bg-slate-50 space-y-3.5">
+        {/* Search bar */}
+        <div className="px-4 sm:px-6 py-4 bg-[#fffdf9] border-b border-stone-200">
           <form
+            className="relative flex items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              handleLookup();
+              lookup();
             }}
-            className="relative flex items-center gap-2"
           >
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search any word or phrase (e.g. mitigate, ubiquitous, deteriorate)..."
-                className="w-full pl-10 pr-10 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm sm:text-base transition-all shadow-sm"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            <button
-              type="submit"
-              disabled={loading || !searchTerm.trim()}
-              className="px-6 py-3 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition-colors flex items-center gap-2 shadow-sm"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Searching...</span>
-                </>
-              ) : (
-                <>
-                  <Search className="w-4 h-4" />
-                  <span>Search</span>
-                </>
-              )}
+            <Search className="w-5 h-5 text-stone-400 absolute left-4 pointer-events-none" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setShowSuggest(true);
+              }}
+              onFocus={() => setShowSuggest(true)}
+              onBlur={() => setTimeout(() => setShowSuggest(false), 150)}
+              placeholder="Search English dictionary…"
+              className="flex-1 h-12 pl-12 pr-4 rounded-xl bg-stone-50 border border-stone-200 text-lg font-semibold text-stone-900 placeholder:text-stone-400 placeholder:font-normal focus:outline-none focus:bg-[#fffdf9] focus:border-[#b0643f] focus:ring-2 focus:ring-[#b0643f]/15"
+              aria-label="Word to look up"
+            />
+            <button type="submit" className="h-12 px-5 rounded-xl bg-[#b0643f] text-white text-sm font-bold hover:bg-[#8f4f31] cursor-pointer">
+              Search
             </button>
+            <button type="button" onClick={onClose} className="h-12 w-12 flex items-center justify-center rounded-xl text-stone-400 hover:text-stone-900 hover:bg-stone-100 cursor-pointer" aria-label="Close">
+              <X className="w-5 h-5" />
+            </button>
+            {showSuggest && suggestions.length > 0 && (
+              <ul className="absolute left-0 right-[120px] top-full mt-1 z-10 bg-[#fffdf9] border border-stone-200 rounded-xl shadow-lg overflow-hidden">
+                {suggestions.map((s) => (
+                  <li key={s}>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        lookup(s);
+                      }}
+                      className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-stone-800 hover:bg-stone-50 cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#b0643f]" />
+                      {s}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </form>
+          {history.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-stone-400" />
+              {history.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => lookup(w)}
+                  className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                    d && d.word.toLowerCase() === w ? 'bg-[#7a4a33] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  }`}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
-          {/* Academic Word List Quick Chips */}
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-slate-500 font-semibold mr-1">
-              Academic Vocabulary:
-            </span>
-            {QUICK_ACADEMIC_WORDS.map((w) => (
-              <button
-                key={w}
-                type="button"
-                onClick={() => {
-                  setSearchTerm(w);
-                  handleLookup(w);
-                }}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  searchTerm.toLowerCase() === w
-                    ? 'bg-sky-100 text-sky-800 border border-sky-300 shadow-sm'
-                    : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
-                }`}
-              >
-                {w}
-              </button>
-            ))}
-          </div>
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto">
+          {loading && (
+            <div className="py-20 text-center">
+              <Loader2 className="w-7 h-7 text-[#b0643f] animate-spin mx-auto" />
+              <p className="mt-3 text-sm font-semibold text-stone-700">Looking up “{query}”…</p>
+              <p className="text-xs text-stone-400 mt-1">A new word can take up to a minute the first time. After that it opens instantly.</p>
+            </div>
+          )}
 
-          {/* Recent History */}
-          {history.length > 0 && !result && (
-            <div className="flex items-center gap-2 pt-1 text-xs text-slate-500">
-              <History className="w-3.5 h-3.5 text-slate-400" />
-              <span className="font-medium">Recent:</span>
-              <div className="flex flex-wrap gap-2">
-                {history.slice(0, 6).map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => {
-                      setSearchTerm(item);
-                      handleLookup(item);
-                    }}
-                    className="text-slate-600 hover:text-slate-900 underline underline-offset-2"
-                  >
-                    {item}
+          {error && !loading && (
+            <div className="m-6 rounded-xl bg-rose-50 border border-rose-200 p-4 flex gap-3 text-sm text-rose-800">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <div>
+                <p className="font-bold">Couldn’t look this word up</p>
+                <p className="mt-0.5">{error}</p>
+                <button type="button" onClick={() => fetchFull(cleanWord(query))} className="mt-2 font-bold underline cursor-pointer">
+                  Try again
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!d && !loading && !error && (
+            <div className="py-16 px-6 text-center">
+              <BookOpen className="w-10 h-10 text-stone-300 mx-auto" />
+              <h3 className="mt-3 text-lg font-bold text-stone-900">Look up a word — see what it means and how it is really used</h3>
+              <p className="mt-1 text-sm text-stone-500">Every meaning comes with real-life situations and a short conversation.</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {['mitigate', 'undermine', 'vulnerable', 'unprecedented', 'complement', 'precarious'].map((w) => (
+                  <button key={w} type="button" onClick={() => lookup(w)} className="px-3 py-1.5 rounded-full border border-stone-200 bg-[#fffdf9] text-sm text-stone-700 hover:border-[#b0643f] hover:text-[#b0643f] cursor-pointer">
+                    {w}
                   </button>
                 ))}
               </div>
             </div>
           )}
-        </div>
 
-        {/* Modal Body / Results */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
-          {loading && (
-            <div className="flex flex-col items-center justify-center py-16 space-y-3 text-center">
-              <Loader2 className="w-9 h-9 animate-spin text-sky-700" />
-              <div>
-                <p className="text-base font-bold text-slate-800">
-                  Retrieving authoritative definitions...
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Consulting Oxford Advanced Learner's and Cambridge Dictionaries
-                </p>
-              </div>
-            </div>
-          )}
-
-          {error && !loading && (
-            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3 text-rose-800 text-sm">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600" />
-              <div>
-                <p className="font-bold">Lookup Error</p>
-                <p className="mt-0.5 text-rose-700">{error}</p>
-              </div>
-            </div>
-          )}
-
-          {!result && !loading && !error && (
-            <div className="text-center py-14 space-y-3">
-              <div className="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto text-slate-600">
-                <BookOpen className="w-8 h-8" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">Look Up Official Academic Definitions</h3>
-              <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-                Type any English word above or select high-yield academic vocabulary. Full definitions, CEFR indicators, and authentic examples are presented in a roomy full-width layout with zero translation.
-              </p>
-            </div>
-          )}
-
-          {result && !loading && (
-            <div className="space-y-6 animate-in fade-in duration-200">
-              {/* Word Header Card - Spacious & Clear */}
-              <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                      {result.word}
-                    </h1>
-                    <span className="px-3 py-1 rounded-md text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-200 font-serif italic">
-                      {result.part_of_speech}
-                    </span>
-                    {result.academic_word_list && (
-                      <span className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
-                        <GraduationCap className="w-4 h-4 text-amber-700" />
-                        AWL (Academic Word List)
-                      </span>
-                    )}
+          {d && !loading && (
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 p-5 sm:p-7">
+              {/* Main column */}
+              <article className="min-w-0">
+                {/* Headword block */}
+                <header className="rounded-2xl bg-[#fffdf9] border border-stone-200 p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-3xl sm:text-4xl font-bold text-stone-900 tracking-tight">{d.word}</h2>
+                    {d.oxford_list && <span className="px-2 py-0.5 rounded-md border border-[#d3c9bc] text-[11px] font-bold text-[#2e2a27]">{d.oxford_list}</span>}
+                    {d.academic_word_list && <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-bold">Academic Word List</span>}
                   </div>
-
-                  {/* Phonetics & Audio Pronunciation */}
-                  <div className="flex flex-wrap items-center gap-6 pt-1 text-sm sm:text-base">
-                    {result.phonetic_uk && (
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-500 text-xs uppercase tracking-wide">UK:</span>
-                        <span className="font-mono text-slate-900 font-semibold bg-white px-2.5 py-0.5 rounded border border-slate-200">
-                          {result.phonetic_uk}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => playPronunciation('uk')}
-                          className="p-1.5 rounded-lg text-sky-800 hover:bg-slate-200 transition-colors"
-                          title="Listen to British UK pronunciation"
-                        >
-                          <Volume2 className="w-5 h-5" />
-                        </button>
-                      </div>
-                    )}
-
-                    {result.phonetic_us && (
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-500 text-xs uppercase tracking-wide">US:</span>
-                        <span className="font-mono text-slate-900 font-semibold bg-white px-2.5 py-0.5 rounded border border-slate-200">
-                          {result.phonetic_us}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => playPronunciation('us')}
-                          className="p-1.5 rounded-lg text-sky-800 hover:bg-slate-200 transition-colors"
-                          title="Listen to American US pronunciation"
-                        >
-                          <Volume2 className="w-5 h-5" />
-                        </button>
-                      </div>
-                    )}
+                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    <button type="button" onClick={() => speak(d.word, 'en-GB')} className="flex items-center gap-1.5 text-stone-700 hover:text-[#b0643f] cursor-pointer">
+                      <span className="text-xs font-bold text-stone-400">UK</span>
+                      <Volume2 className="w-4 h-4" />
+                      {d.phonetic_uk && <span className="font-mono">{d.phonetic_uk}</span>}
+                    </button>
+                    <button type="button" onClick={() => speak(d.word, 'en-US')} className="flex items-center gap-1.5 text-stone-700 hover:text-[#b0643f] cursor-pointer">
+                      <span className="text-xs font-bold text-stone-400">US</span>
+                      <Volume2 className="w-4 h-4" />
+                      {d.phonetic_us && <span className="font-mono">{d.phonetic_us}</span>}
+                    </button>
                   </div>
-                </div>
+                </header>
 
-                {/* Full-Width Source Tabs Switcher */}
-                <div className="flex items-center bg-white rounded-xl p-1.5 border border-slate-200 text-xs sm:text-sm font-bold shadow-sm self-start md:self-auto">
-                  <button
-                    onClick={() => setActiveTab('oxford')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
-                      activeTab === 'oxford'
-                        ? 'bg-blue-800 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span>Oxford (OALD)</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('cambridge')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
-                      activeTab === 'cambridge'
-                        ? 'bg-rose-800 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span>Cambridge (CALD)</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('stacked')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
-                      activeTab === 'stacked'
-                        ? 'bg-slate-900 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span>View Both</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Full-Width Dictionary Entry Display */}
-              <div className="space-y-6">
-                {/* 1. Oxford Section (Full Width) */}
-                {(activeTab === 'oxford' || activeTab === 'stacked') && (
-                  <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                    {/* Source Header */}
-                    <div className="px-6 py-4 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-blue-800 text-white font-black text-xs flex items-center justify-center">
-                          OX
-                        </div>
-                        <div>
-                          <h3 className="text-base font-bold text-slate-900">Oxford Advanced Learner's Dictionary</h3>
-                          <span className="text-xs text-blue-800 font-mono font-semibold">OALD • Standard British & Global Reference</span>
-                        </div>
-                      </div>
-                      {result.oxford.official_url && (
-                        <a
-                          href={result.oxford.official_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 text-xs font-bold text-blue-800 hover:text-blue-950 underline underline-offset-2"
-                        >
-                          <span>Open on Oxford ↗</span>
-                        </a>
-                      )}
+                {/* Part-of-speech blocks */}
+                {d.entries.map((block, bi) => (
+                  <section key={bi} className="mt-5 rounded-2xl bg-[#fffdf9] border border-stone-200 px-5 sm:px-6 py-4">
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-3 border-b border-stone-100">
+                      <span className="text-lg font-bold italic text-[#b0643f]">{block.part_of_speech || 'word'}</span>
+                      {block.forms && block.forms.length > 0 && <span className="text-sm text-stone-500">{block.forms.join(' · ')}</span>}
                     </div>
+                    <ol className="divide-y divide-stone-100">
+                      {block.senses.map((s, si) => (
+                        <SenseBlock key={si} sense={s} index={si} showIndex={block.senses.length > 1} />
+                      ))}
+                    </ol>
+                  </section>
+                ))}
 
-                    {/* Full-Width Senses */}
-                    <div className="p-6 sm:p-7 space-y-6">
-                      {result.oxford.definitions.length === 0 ? (
-                        <p className="text-sm text-slate-500 italic">No definitions listed for this term.</p>
-                      ) : (
-                        result.oxford.definitions.map((item, idx) => (
-                          <div key={idx} className="space-y-3 border-b border-slate-100 pb-6 last:border-0 last:pb-0">
-                            {/* Badges */}
-                            <div className="flex items-center gap-2.5 flex-wrap">
-                              <span className="text-xs font-extrabold text-blue-900 bg-blue-100/80 px-2.5 py-1 rounded-md border border-blue-200">
-                                Sense #{item.sense_number || idx + 1}
-                              </span>
-                              {item.cefr && (
-                                <span className="text-xs font-extrabold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-300">
-                                  CEFR {item.cefr}
-                                </span>
-                              )}
-                              {item.grammar_code && (
-                                <span className="text-xs font-mono font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
-                                  {item.grammar_code}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Prominent Large Definition Text */}
-                            <p className="text-base sm:text-lg text-slate-900 font-serif leading-relaxed font-normal">
-                              {item.definition}
-                            </p>
-
-                            {/* Prominent Example Sentences */}
-                            {item.examples && item.examples.length > 0 && (
-                              <div className="pl-4 border-l-4 border-blue-300 space-y-2 py-1">
-                                {item.examples.map((ex, exIdx) => (
-                                  <p key={exIdx} className="text-sm sm:text-base text-slate-700 italic font-serif leading-relaxed">
-                                    “{ex}”
-                                  </p>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Collocations */}
-                            {item.collocations && item.collocations.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-1.5 pt-2 text-xs sm:text-sm">
-                                <span className="text-slate-500 font-bold">Collocations:</span>
-                                {item.collocations.map((col, cIdx) => (
-                                  <span
-                                    key={cIdx}
-                                    className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 border border-slate-200 font-semibold"
-                                  >
-                                    {col}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
+                {shown?.contextSentence && (
+                  <p className="mt-4 text-sm text-stone-500">
+                    <span className="font-semibold">In the passage{shown.source ? ` “${shown.source}”` : ''}: </span>
+                    <span className="italic">“{shown.contextSentence}”</span>
+                  </p>
                 )}
 
-                {/* 2. Cambridge Section (Full Width) */}
-                {(activeTab === 'cambridge' || activeTab === 'stacked') && (
-                  <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                    {/* Source Header */}
-                    <div className="px-6 py-4 bg-rose-50/70 border-b border-rose-100 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-rose-800 text-white font-black text-xs flex items-center justify-center">
-                          CA
-                        </div>
-                        <div>
-                          <h3 className="text-base font-bold text-slate-900">Cambridge Advanced Learner's Dictionary</h3>
-                          <span className="text-xs text-rose-800 font-mono font-semibold">CALD • Cambridge University Press</span>
-                        </div>
-                      </div>
-                      {result.cambridge.official_url && (
-                        <a
-                          href={result.cambridge.official_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 text-xs font-bold text-rose-800 hover:text-rose-950 underline underline-offset-2"
-                        >
-                          <span>Open on Cambridge ↗</span>
-                        </a>
-                      )}
-                    </div>
-
-                    {/* Full-Width Senses */}
-                    <div className="p-6 sm:p-7 space-y-6">
-                      {result.cambridge.definitions.length === 0 ? (
-                        <p className="text-sm text-slate-500 italic">No definitions listed for this term.</p>
-                      ) : (
-                        result.cambridge.definitions.map((item, idx) => (
-                          <div key={idx} className="space-y-3 border-b border-slate-100 pb-6 last:border-0 last:pb-0">
-                            {/* Badges */}
-                            <div className="flex items-center gap-2.5 flex-wrap">
-                              <span className="text-xs font-extrabold text-rose-900 bg-rose-100/80 px-2.5 py-1 rounded-md border border-rose-200">
-                                Sense #{item.sense_number || idx + 1}
-                              </span>
-                              {item.cefr && (
-                                <span className="text-xs font-extrabold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-300">
-                                  CEFR {item.cefr}
-                                </span>
-                              )}
-                              {item.grammar_code && (
-                                <span className="text-xs font-mono font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
-                                  {item.grammar_code}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Prominent Large Definition Text */}
-                            <p className="text-base sm:text-lg text-slate-900 font-serif leading-relaxed font-normal">
-                              {item.definition}
-                            </p>
-
-                            {/* Prominent Example Sentences */}
-                            {item.examples && item.examples.length > 0 && (
-                              <div className="pl-4 border-l-4 border-rose-300 space-y-2 py-1">
-                                {item.examples.map((ex, exIdx) => (
-                                  <p key={exIdx} className="text-sm sm:text-base text-slate-700 italic font-serif leading-relaxed">
-                                    “{ex}”
-                                  </p>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Collocations */}
-                            {item.collocations && item.collocations.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-1.5 pt-2 text-xs sm:text-sm">
-                                <span className="text-slate-500 font-bold">Collocations:</span>
-                                {item.collocations.map((col, cIdx) => (
-                                  <span
-                                    key={cIdx}
-                                    className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 border border-slate-200 font-semibold"
-                                  >
-                                    {col}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
+                {!shown?.isFull && (
+                  <button
+                    type="button"
+                    onClick={() => fetchFull(cleanWord(d.word))}
+                    className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#e8c9b4] bg-[#fffdf9] py-3 text-sm font-bold text-[#b0643f] hover:bg-[#f6ece3] cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Show the full entry — every meaning, part of speech and conversation
+                  </button>
                 )}
-              </div>
+              </article>
 
-              {/* Synonyms if available */}
-              {result.synonyms && result.synonyms.length > 0 && (
-                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex items-center gap-3 flex-wrap">
-                  <span className="text-sm font-bold text-slate-700">Academic Synonyms:</span>
-                  <div className="flex flex-wrap gap-2">
-                    {result.synonyms.map((syn, sIdx) => (
-                      <button
-                        key={sIdx}
-                        type="button"
-                        onClick={() => {
-                          setSearchTerm(syn);
-                          handleLookup(syn);
-                        }}
-                        className="px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm transition-colors"
-                      >
-                        {syn}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {/* Side rail (Oxford-style boxes) */}
+              <aside className="space-y-3">
+                <button
+                  type="button"
+                  onClick={saveToVocab}
+                  disabled={isSaved}
+                  className={`w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-sm font-bold cursor-pointer disabled:cursor-default ${
+                    isSaved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#7a4a33] text-white hover:bg-[#b0643f]'
+                  }`}
+                >
+                  {isSaved ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  {isSaved ? 'Saved to Vocab' : 'Save to Vocab'}
+                </button>
+
+                {d.ielts_tip && (
+                  <section className="rounded-xl bg-[#7a4a33] text-white p-4">
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#dfb960]">IELTS tip</h4>
+                    <p className="mt-2 text-sm leading-relaxed text-white/85">{d.ielts_tip}</p>
+                  </section>
+                )}
+                {d.common_mistakes && d.common_mistakes.length > 0 && (
+                  <RailCard title="Common mistakes">
+                    <ul className="space-y-2.5">
+                      {d.common_mistakes.map((m, i) => (
+                        <li key={i}>
+                          <div className="text-rose-600 line-through decoration-rose-300">{m.wrong}</div>
+                          <div className="text-emerald-700 font-semibold">{m.right}</div>
+                          <div className="text-stone-500 text-[13px]">{m.why}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </RailCard>
+                )}
+                {d.word_family && d.word_family.length > 0 && (
+                  <RailCard title="Word family">
+                    <ul className="space-y-0.5">
+                      {d.word_family.map((w) => (
+                        <li key={w}>{w}</li>
+                      ))}
+                    </ul>
+                  </RailCard>
+                )}
+                {d.synonyms && d.synonyms.length > 0 && (
+                  <RailCard title="Synonyms">
+                    <WordChips words={d.synonyms} onPick={lookup} />
+                  </RailCard>
+                )}
+                {d.opposites && d.opposites.length > 0 && (
+                  <RailCard title="Opposites">
+                    <WordChips words={d.opposites} onPick={lookup} />
+                  </RailCard>
+                )}
+                {d.word_origin && <RailCard title="Word origin">{d.word_origin}</RailCard>}
+                {links && (
+                  <RailCard title="Compare in">
+                    <div className="flex flex-col gap-1.5 font-semibold">
+                      <a href={links.cambridge} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-stone-700 hover:text-[#b0643f]">
+                        Cambridge Dictionary <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      <a href={links.oxford} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-stone-700 hover:text-[#b0643f]">
+                        Oxford Learner’s Dictionaries <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </RailCard>
+                )}
+              </aside>
             </div>
           )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
-          <div className="flex items-center gap-2">
-            <span>Primary Lexicons:</span>
-            <span className="text-slate-900 font-bold">Oxford Advanced Learner's (OALD)</span>
-            <span>•</span>
-            <span className="text-slate-900 font-bold">Cambridge Advanced Learner's (CALD)</span>
-          </div>
-          <p className="text-slate-400">Press Esc to close • English definitions only</p>
         </div>
       </div>
     </div>

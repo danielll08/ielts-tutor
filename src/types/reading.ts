@@ -50,6 +50,7 @@ export interface QuestionGroup {
   instructions: string;
   type: QuestionType;
   groupTitle?: string;
+  note?: string;
   optionsPool?: OptionsPoolItem[]; // for matching headings or matching features
   summaryHeading?: string; // for fill_in_blank summary title
   summaryTemplate?: string; // for fill_in_blank with placeholders like [BLANK_12]

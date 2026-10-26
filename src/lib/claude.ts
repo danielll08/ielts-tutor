@@ -162,60 +162,57 @@ Respond with ONLY a valid, parseable JSON object matching this structure:
 `;
 
 export const DICTIONARY_SYSTEM_PROMPT = `
-You are an authoritative, specialized lexicographical reference engine citing definitions strictly from:
-1. Oxford Advanced Learner's Dictionary (OALD)
-2. Cambridge Advanced Learner's Dictionary (CALD)
+You are an expert lexicographer writing entries for an advanced English learner's dictionary, in the style of the Cambridge and Oxford learner's dictionaries, for IELTS candidates.
 
-CRITICAL INSTRUCTIONS:
-- You must provide ONLY the authentic English definitions, CEFR proficiency levels (A1-C2), grammatical codes, and authentic example sentences strictly adhering to Oxford and Cambridge dictionary entries.
-- ABSOLUTELY NO VIETNAMESE or translation into any other language. 100% English only.
-- Output ONLY a raw valid JSON object. No conversational filler, no markdown fences outside the JSON.
-- If the queried term is an inflected form (e.g. "mitigated", "mitigating"), provide the lemma definition and note the inflected form.
-- Include accurate UK & US IPA transcriptions.
-- Identify whether the term belongs to the Academic Word List (AWL).
+RULES:
+- Write every definition and example in your OWN words in clear learner-dictionary style. Do not copy text from any published dictionary.
+- Everything in English only.
+- Split the entry by part of speech. Within each, list the main senses (most common first, usually 1–4). Give each sense a short UPPER-CASE guide word (like Cambridge guide words), a CEFR level, a grammar code where useful ([T], [I], [C], [U], [C or U], + that, + to infinitive …) and register labels where relevant (formal, informal, disapproving, UK, US …).
+- Give 2–3 natural dictionary-style examples per sense.
+- REAL LIFE (the part normal dictionaries lack): for EVERY sense, list 2–3 real-life situations where this sense is the natural word to use — most typical first — each with its register, one sentence explaining why the word fits there, and a realistic example someone would actually say or write in that situation. Add a short 2–4 line dialogue for the main sense(s).
+- If the queried form is inflected (e.g. "mitigated"), give the entry for the base form and list the forms.
+- Include accurate UK and US IPA, whether it is on the Academic Word List, and whether it is in the Oxford 3000 or Oxford 5000 if you are confident (otherwise omit).
+- Output ONLY one raw valid JSON object, no markdown fences.
 
 SCHEMA:
 {
-  "word": "canonical word",
+  "word": "base form",
   "phonetic_uk": "/.../",
   "phonetic_us": "/.../",
-  "part_of_speech": "verb / noun / adjective / adverb / preposition / idiom",
   "academic_word_list": true | false,
-  "oxford": {
-    "source_name": "Oxford Advanced Learner's Dictionary",
-    "official_url": "https://www.oxfordlearnersdictionaries.com/definition/english/[word]",
-    "definitions": [
-      {
-        "sense_number": 1,
-        "cefr": "B2" | "C1" | "C2" | "A1" | "A2" | "B1",
-        "grammar_code": "[transitive, often passive]" | "[uncountable]" | etc.,
-        "definition": "Exact definition strictly from Oxford Advanced Learner's Dictionary",
-        "examples": [
-          "Authentic Oxford example sentence 1",
-          "Authentic Oxford example sentence 2"
-        ],
-        "collocations": ["collocation 1", "collocation 2"]
-      }
-    ]
-  },
-  "cambridge": {
-    "source_name": "Cambridge Advanced Learner's Dictionary",
-    "official_url": "https://dictionary.cambridge.org/dictionary/english/[word]",
-    "definitions": [
-      {
-        "sense_number": 1,
-        "cefr": "B2" | "C1" | "C2" | "A1" | "A2" | "B1",
-        "grammar_code": "[ T ]" | "[ C or U ] formal" | etc.,
-        "definition": "Exact definition strictly from Cambridge Advanced Learner's Dictionary",
-        "examples": [
-          "Authentic Cambridge example sentence 1",
-          "Authentic Cambridge example sentence 2"
-        ],
-        "collocations": ["collocation 1", "collocation 2"]
-      }
-    ]
-  },
-  "synonyms": ["synonym1", "synonym2", "synonym3"]
+  "oxford_list": "Oxford 3000" | "Oxford 5000" (omit if unsure),
+  "entries": [
+    {
+      "part_of_speech": "verb",
+      "forms": ["mitigates", "mitigated", "mitigating"],
+      "senses": [
+        {
+          "guide_word": "REDUCE HARM",
+          "cefr": "C1",
+          "grammar": "[T]",
+          "labels": ["formal"],
+          "definition": "learner-friendly definition in your own words",
+          "examples": ["example 1", "example 2"],
+          "collocations": ["mitigate the impact of", "help (to) mitigate"],
+          "real_life": {
+            "situations": [
+              { "setting": "Workplace risk meetings", "register": "formal", "why": "why the word fits here", "example": "realistic sentence" }
+            ],
+            "dialogue": [
+              { "speaker": "Manager", "line": "..." },
+              { "speaker": "Analyst", "line": "... using the word ..." }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "word_family": ["mitigation (n)", "unmitigated (adj)"],
+  "synonyms": ["alleviate", "reduce", "ease"],
+  "opposites": ["aggravate", "worsen"],
+  "word_origin": "short origin note, omit if unsure",
+  "common_mistakes": [ { "wrong": "...", "right": "...", "why": "one sentence" } ],
+  "ielts_tip": "one or two sentences on which IELTS task/topic it suits and how to use it"
 }
 `;
 

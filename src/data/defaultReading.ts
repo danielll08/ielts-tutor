@@ -1,4 +1,6 @@
 import { ReadingPassage } from '@/types/reading';
+import { MORE_READING_PASSAGES } from './moreReading';
+import { MORE_READING_PASSAGES_2 } from './moreReading2';
 
 export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   {
@@ -491,6 +493,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
         type: 'matching_information',
         instructions: 'The Reading Passage has nine paragraphs, A–I. Which paragraph contains the following information? Choose the correct letter, A–I.',
         groupTitle: 'Questions 14–19: Matching Information',
+        note: 'You may use any letter more than once.',
         questions: [
           {
             id: 'pah-q14',
@@ -811,7 +814,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
             type: 'true_false_not_given',
             prompt: 'System 2 operates automatically without requiring voluntary mental effort or glucose.',
             correctAnswer: 'FALSE',
-            evidenceParagraph: 'Paragraph B and C',
+            evidenceParagraph: 'Paragraph B',
             evidenceSentence: 'System 1 operates automatically... Conversely, System 2 allocates deliberate attention to demanding mental computations... requires substantial glucose consumption and mental exertion...',
             explanation: 'System 1 is automatic; System 2 requires deliberate attention, glucose, and mental exertion (FALSE).'
           },
@@ -1346,5 +1349,7 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
         ]
       }
     ]
-  }
+  },
+  ...MORE_READING_PASSAGES,
+  ...MORE_READING_PASSAGES_2
 ];

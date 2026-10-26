@@ -1,4 +1,5 @@
 import { IELTSTopic } from '@/types/ielts';
+import { MORE_TOPICS } from './moreTopics';
 
 export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Line Graph
@@ -29,7 +30,7 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'Rural Population',
-          color: '#10b981',
+          color: '#7b8752',
           data: [
             { label: '1950', value: 70 },
             { label: '1975', value: 62 },
@@ -82,7 +83,7 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
         },
         {
           label: 'Year 2025 (Projected)',
-          color: '#10b981',
+          color: '#7b8752',
           data: [
             { label: 'Hydro', value: 40 },
             { label: 'Wind', value: 38 },
@@ -121,8 +122,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
       unit: '% of Expenditure',
       pieData: [
         { label: 'Housing & Utilities', value: 35, color: '#6366f1' },
-        { label: 'Food & Groceries', value: 25, color: '#10b981' },
-        { label: 'Transport', value: 15, color: '#f59e0b' },
+        { label: 'Food & Groceries', value: 25, color: '#7b8752' },
+        { label: 'Transport', value: 15, color: '#d4a23f' },
         { label: 'Healthcare & Education', value: 15, color: '#ec4899' },
         { label: 'Entertainment & Leisure', value: 10, color: '#8b5cf6' },
       ],
@@ -262,5 +263,6 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
       { term: 'safety hazard', definition: 'A condition likely to cause injury', example: 'Rusted playground chains pose an imminent safety hazard to toddlers.' },
       { term: 'prompt intervention', definition: 'Quick corrective action', example: 'We earnestly request the council’s prompt intervention to restore the amenities.' }
     ]
-  }
+  },
+  ...MORE_TOPICS
 ];

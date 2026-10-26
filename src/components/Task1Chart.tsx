@@ -18,28 +18,28 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
   }
 
   return (
-    <div className="bg-white text-slate-800 rounded-xl p-6 mb-6 border border-slate-200 shadow-sm overflow-hidden">
+    <div className="bg-[#fffdf9] text-stone-800 rounded-xl p-6 mb-6 border border-stone-200 shadow-sm overflow-hidden">
       {/* Chart Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6 flex-wrap gap-2">
+      <div className="flex items-center justify-between pb-4 border-b border-stone-100 mb-6 flex-wrap gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
+          <div className="w-8 h-8 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-700">
             {config.type === 'line' && <LineIcon className="w-4 h-4 text-sky-700" />}
             {config.type === 'bar' && <BarChart3 className="w-4 h-4 text-emerald-700" />}
             {config.type === 'pie' && <PieIcon className="w-4 h-4 text-amber-700" />}
             {config.type === 'process' && <Workflow className="w-4 h-4 text-indigo-700" />}
           </div>
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
               Figure 1 • {chartType || config.type.toUpperCase()}
             </span>
-            <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+            <h3 className="font-bold text-sm sm:text-base text-stone-900 tracking-tight">
               {title}
             </h3>
           </div>
         </div>
 
         {config.unit && (
-          <span className="px-2.5 py-1 text-xs font-mono font-medium bg-slate-50 text-slate-600 rounded-md border border-slate-200">
+          <span className="px-2.5 py-1 text-xs font-mono font-medium bg-stone-50 text-stone-600 rounded-md border border-stone-200">
             Unit: {config.unit}
           </span>
         )}
@@ -63,13 +63,13 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                       y1={y}
                       x2="580"
                       y2={y}
-                      stroke="#f1f5f9"
+                      stroke="#f2ede6"
                       strokeWidth="1.5"
                     />
                     <text
                       x="40"
                       y={y + 4}
-                      fill="#64748b"
+                      fill="#82776d"
                       fontSize="11"
                       textAnchor="end"
                       fontFamily="monospace"
@@ -82,7 +82,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
               })}
 
               {/* X Axis Base Line */}
-              <line x1="50" y1="230" x2="580" y2="230" stroke="#cbd5e1" strokeWidth="1.5" />
+              <line x1="50" y1="230" x2="580" y2="230" stroke="#d9cfc4" strokeWidth="1.5" />
 
               {/* Series Lines */}
               {config.series.map((s, seriesIndex) => {
@@ -93,8 +93,8 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                 }).join(' ');
 
                 // Palette: deep navy, emerald, amber, crimson
-                const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
-                const strokeColor = colors[seriesIndex % colors.length];
+                const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+                const strokeColor = s.color || colors[seriesIndex % colors.length];
 
                 return (
                   <g key={seriesIndex}>
@@ -134,7 +134,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                                 width="56"
                                 height="22"
                                 rx="4"
-                                fill="#0f172a"
+                                fill="#2e2a27"
                               />
                               <text
                                 x={x}
@@ -163,7 +163,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                     key={i}
                     x={x}
                     y="255"
-                    fill="#334155"
+                    fill="#534a43"
                     fontSize="11"
                     fontWeight="600"
                     textAnchor="middle"
@@ -176,14 +176,14 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
           </div>
 
           {/* Series Legend */}
-          <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-stone-100 text-xs">
             {config.series.map((s, idx) => {
-              const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
-              const color = colors[idx % colors.length];
+              const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+              const color = s.color || colors[idx % colors.length];
               return (
                 <div key={idx} className="flex items-center gap-2">
                   <span className="w-3.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
-                  <span className="font-semibold text-slate-700">{s.label}</span>
+                  <span className="font-semibold text-stone-700">{s.label}</span>
                 </div>
               );
             })}
@@ -204,14 +204,14 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                 const y = 230 - (val / 100) * 190;
                 return (
                   <g key={val}>
-                    <line x1="50" y1={y} x2="580" y2={y} stroke="#f1f5f9" strokeWidth="1.5" />
-                    <text x="40" y={y + 4} fill="#64748b" fontSize="11" textAnchor="end" fontFamily="monospace">
+                    <line x1="50" y1={y} x2="580" y2={y} stroke="#f2ede6" strokeWidth="1.5" />
+                    <text x="40" y={y + 4} fill="#82776d" fontSize="11" textAnchor="end" fontFamily="monospace">
                       {val}
                     </text>
                   </g>
                 );
               })}
-              <line x1="50" y1="230" x2="580" y2="230" stroke="#cbd5e1" strokeWidth="1.5" />
+              <line x1="50" y1="230" x2="580" y2="230" stroke="#d9cfc4" strokeWidth="1.5" />
 
               {/* Bars grouped by category */}
               {config.categories.map((cat, catIdx) => {
@@ -229,8 +229,8 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                       const barY = 230 - barHeight;
                       const isHovered = activeItem === `${s.label}-${cat}`;
 
-                      const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
-                      const fillColor = colors[seriesIdx % colors.length];
+                      const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+                      const fillColor = s.color || colors[seriesIdx % colors.length];
 
                       return (
                         <g key={seriesIdx}>
@@ -250,7 +250,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                             <text
                               x={barX + barWidth / 2}
                               y={barY - 6}
-                              fill="#0f172a"
+                              fill="#2e2a27"
                               fontSize="11"
                               fontWeight="bold"
                               textAnchor="middle"
@@ -266,7 +266,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                     <text
                       x={groupStartX + (numSeries * (barWidth + 4)) / 2}
                       y="255"
-                      fill="#334155"
+                      fill="#534a43"
                       fontSize="11"
                       fontWeight="600"
                       textAnchor="middle"
@@ -280,14 +280,14 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
           </div>
 
           {/* Bar Legend */}
-          <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-stone-100 text-xs">
             {config.series.map((s, idx) => {
-              const colors = ['#0f3966', '#047857', '#b45309', '#be123c'];
-              const color = colors[idx % colors.length];
+              const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279'];
+              const color = s.color || colors[idx % colors.length];
               return (
                 <div key={idx} className="flex items-center gap-2">
                   <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: color }} />
-                  <span className="font-semibold text-slate-700">{s.label}</span>
+                  <span className="font-semibold text-stone-700">{s.label}</span>
                 </div>
               );
             })}
@@ -304,7 +304,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
               {(() => {
                 const total = config.pieData.reduce((acc, curr) => acc + curr.value, 0);
                 let currentAngle = 0;
-                const colors = ['#0f3966', '#0284c7', '#047857', '#d97706', '#be123c', '#64748b'];
+                const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279', '#a99e92', '#82776d'];
 
                 return config.pieData.map((slice, i) => {
                   const sliceAngle = (slice.value / total) * 360;
@@ -320,7 +320,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                   const pathData = `M 100 100 L ${x1} ${y1} A 80 80 0 ${largeArc} 1 ${x2} ${y2} Z`;
 
                   currentAngle += sliceAngle;
-                  const sliceColor = colors[i % colors.length];
+                  const sliceColor = slice.color || colors[i % colors.length];
                   const isHovered = activeItem === slice.label;
 
                   return (
@@ -343,13 +343,13 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
 
           {/* Pie Legend Table */}
           <div className="md:col-span-6 space-y-2">
-            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+            <div className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">
               Distribution Breakdown
             </div>
             <div className="space-y-1.5">
               {config.pieData.map((slice, i) => {
-                const colors = ['#0f3966', '#0284c7', '#047857', '#d97706', '#be123c', '#64748b'];
-                const color = colors[i % colors.length];
+                const colors = ['#b0643f', '#7b8752', '#d4a23f', '#926279', '#a99e92', '#82776d'];
+                const color = slice.color || colors[i % colors.length];
                 const isHovered = activeItem === slice.label;
 
                 return (
@@ -358,14 +358,14 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                     onMouseEnter={() => setActiveItem(slice.label)}
                     onMouseLeave={() => setActiveItem(null)}
                     className={`flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
-                      isHovered ? 'bg-slate-50 border-slate-300 font-bold' : 'border-slate-100 hover:bg-slate-50'
+                      isHovered ? 'bg-stone-50 border-stone-300 font-bold' : 'border-stone-100 hover:bg-stone-50'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: color }} />
-                      <span className="text-xs text-slate-700">{slice.label}</span>
+                      <span className="text-xs text-stone-700">{slice.label}</span>
                     </div>
-                    <span className="text-xs font-mono font-bold text-slate-900">{slice.value}%</span>
+                    <span className="text-xs font-mono font-bold text-stone-900">{slice.value}%</span>
                   </div>
                 );
               })}
@@ -381,16 +381,16 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
             {config.processSteps.map((step) => (
               <div
                 key={step.stepNumber}
-                className="bg-slate-50 rounded-xl p-4 border border-slate-200 hover:border-slate-300 transition-all flex flex-col justify-between"
+                className="bg-stone-50 rounded-xl p-4 border border-stone-200 hover:border-stone-300 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center mb-2.5 shadow-sm">
+                  <div className="w-7 h-7 rounded-lg bg-[#7a4a33] text-white font-bold text-xs flex items-center justify-center mb-2.5 shadow-sm">
                     {step.stepNumber}
                   </div>
-                  <h4 className="font-bold text-slate-900 text-xs sm:text-sm mb-1">
+                  <h4 className="font-bold text-stone-900 text-xs sm:text-sm mb-1">
                     {step.title}
                   </h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-stone-600 leading-relaxed">
                     {step.description}
                   </p>
                 </div>

@@ -29,12 +29,18 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
   const initialSeconds = isTimed ? (topic.time_limit_minutes || 40) * 60 : 0;
   const [timerSeconds, setTimerSeconds] = useState(initialSeconds);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [hasStartedTimer, setHasStartedTimer] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (isTimerRunning) setHasStartedTimer(true);
+  }, [isTimerRunning]);
 
   // Sync timer when topic or timing mode changes
   useEffect(() => {
     setTimerSeconds(isTimed ? (topic.time_limit_minutes || 40) * 60 : 0);
     setIsTimerRunning(false);
+    setHasStartedTimer(false);
     if (timerRef.current) clearInterval(timerRef.current);
   }, [topic, isTimed]);
 
@@ -71,6 +77,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
 
   const resetTimer = () => {
     setIsTimerRunning(false);
+    setHasStartedTimer(false);
     setTimerSeconds(isTimed ? (topic.time_limit_minutes || 40) * 60 : 0);
   };
 
@@ -105,25 +112,25 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
   }, [isLoading]);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+    <div className="flex-1 min-h-0 bg-[#fffdf9] flex flex-col">
       {/* Editor Controls & Timer Bar */}
-      <div className="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div className="px-6 sm:px-8 py-3 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-4 flex-shrink-0">
         {/* Timer / Stopwatch */}
         <div className="flex items-center gap-2">
           <div
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono tabular-nums text-xs sm:text-sm font-bold border transition-colors ${
               isTimed && timerSeconds < 300
                 ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
-                : 'bg-white border-slate-200/90 text-slate-800 shadow-sm'
+                : 'bg-[#fffdf9] border-stone-200/90 text-stone-800 shadow-sm'
             }`}
           >
-            <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-slate-600'}`} />
-            <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-500">
+            <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-stone-600'}`} />
+            <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-stone-500">
               {isTimed ? 'Remaining:' : 'Elapsed:'}
             </span>
             <span>{formatTime(timerSeconds)}</span>
             {!isTimed && (
-              <span className="text-[10px] font-sans font-bold uppercase bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">
+              <span className="text-[10px] font-sans font-bold uppercase bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded border border-stone-200">
                 Untimed
               </span>
             )}
@@ -135,7 +142,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
             className={`p-1.5 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm ${
               isTimerRunning
                 ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
-                : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+                : 'bg-stone-100 border-stone-200 text-stone-700 hover:bg-stone-200'
             }`}
             title={isTimerRunning ? 'Pause Timer' : 'Start Timer'}
           >
@@ -145,7 +152,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
           <button
             type="button"
             onClick={resetTimer}
-            className="p-1.5 rounded-lg border border-slate-200/90 bg-white text-slate-500 hover:bg-slate-100 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
+            className="p-1.5 rounded-lg border border-stone-200/90 bg-[#fffdf9] text-stone-500 hover:bg-stone-100 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
             title="Reset Timer"
           >
             <RotateCcw className="w-4 h-4" />
@@ -155,7 +162,7 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
         {/* Word count meter */}
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <div className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
               <span className="font-mono tabular-nums">{wordCount} / {targetWords} words</span>
               {isUnderlength ? (
                 <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-mono tabular-nums">
@@ -167,51 +174,68 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
                 </span>
               )}
             </div>
-            <div className="w-32 h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
+            <div className="w-32 h-1.5 bg-stone-200 rounded-full mt-1.5 overflow-hidden">
               <div
                 className={`h-full transition-all duration-300 ease-out ${
-                  wordCount >= targetWords ? 'bg-emerald-600' : 'bg-sky-600'
+                  wordCount >= targetWords ? 'bg-emerald-600' : 'bg-brand-600'
                 }`}
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
           </div>
 
-          <div className="text-xs text-slate-500 hidden sm:block border-l border-slate-200 pl-3 font-mono tabular-nums">
+          <div className="text-xs text-stone-500 hidden sm:block border-l border-stone-200 pl-3 font-mono tabular-nums">
             <span>{paragraphCount} paragraphs</span>
           </div>
+          {essay.trim() && (
+            <span className="hidden md:flex items-center gap-1 text-[11px] font-semibold text-emerald-600" title="Your draft is saved in this browser">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Draft saved
+            </span>
+          )}
         </div>
       </div>
 
       {/* Writing Area */}
-      <div className="p-6 relative">
+      <div className="flex-1 min-h-0 relative">
+        {isTimed && timerSeconds === 0 && hasStartedTimer && (
+          <div className="absolute top-0 inset-x-0 z-10 bg-rose-600 text-white text-xs font-bold px-6 sm:px-8 py-2 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4" />
+            Time&apos;s up — in the real exam writing stops now. Finish your sentence and submit.
+          </div>
+        )}
         <textarea
           value={essay}
-          onChange={(e) => onChangeEssay(e.target.value)}
+          onChange={(e) => {
+            // Start the clock on the first keystroke so candidates don't forget to press play
+            if (!isTimerRunning && !hasStartedTimer && e.target.value.trim()) {
+              setIsTimerRunning(true);
+            }
+            onChangeEssay(e.target.value);
+          }}
           disabled={isLoading}
-          rows={16}
           placeholder="Type your IELTS candidate response here...
 
 Exam Writing Tips:
 - Organize your response into distinct, well-paragraphed sections (Introduction, 2–3 Body Paragraphs, Conclusion).
 - Employ diverse, natural cohesive devices without mechanical repetition.
 - Check subject-verb concord and article usage (a/an/the) prior to submission."
-          className="w-full p-4 rounded-xl border border-slate-200/90 focus:border-slate-800 focus:ring-4 focus:ring-slate-100 text-slate-900 text-base leading-relaxed placeholder:text-slate-400 font-normal resize-y transition-all disabled:opacity-60 disabled:bg-slate-50 shadow-inner"
+          className="block w-full h-full min-h-[360px] px-6 sm:px-8 py-6 bg-[#fffdf9] border-0 outline-none focus:outline-none focus-visible:outline-none text-stone-900 text-[17px] leading-8 placeholder:text-stone-400 font-normal resize-none disabled:opacity-60"
         />
 
         {/* Loading Overlay */}
         {isLoading && (
-          <div className="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-b-xl flex flex-col items-center justify-center p-6 text-center z-20">
-            <div className="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 mb-4 shadow-sm">
-              <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
+          <div className="absolute inset-0 bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+            <div className="w-14 h-14 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-800 mb-4 shadow-sm">
+              <Loader2 className="w-7 h-7 animate-spin text-stone-800" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-1">
+            <h3 className="text-lg font-bold text-stone-900 mb-1">
               Cambridge Rubric Assessment in Progress
             </h3>
-            <p className="text-sm text-slate-700 font-semibold mb-2">
+            <p className="text-sm text-stone-700 font-semibold mb-2">
               {loadingSteps[loadingStep]}
             </p>
-            <p className="text-xs text-slate-500 max-w-sm">
+            <p className="text-xs text-stone-500 max-w-sm">
               Evaluating Task Achievement, Coherence & Cohesion, Lexical Resource, and Grammatical Accuracy against official band descriptors.
             </p>
           </div>
@@ -219,7 +243,7 @@ Exam Writing Tips:
       </div>
 
       {/* Footer bar with Submit button & Warnings */}
-      <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div className="px-6 sm:px-8 py-3.5 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4 flex-shrink-0">
         <div>
           {!hasApiKey && (
             <p className="text-xs text-amber-700 flex items-center gap-1.5 font-medium">
@@ -235,7 +259,7 @@ Exam Writing Tips:
             </p>
           )}
           {hasApiKey && isUnderlength && wordCount > 0 && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-stone-500">
               * Note: In official IELTS scoring, responses under the minimum word limit receive an automatic penalty on Task Response.
             </p>
           )}
@@ -245,7 +269,7 @@ Exam Writing Tips:
           type="button"
           onClick={onSubmit}
           disabled={isLoading || wordCount === 0}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#7a4a33] hover:bg-[#8f4f31] shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           {isLoading ? (
             <>

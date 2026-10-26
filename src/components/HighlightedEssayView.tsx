@@ -20,7 +20,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
   // Render essay with highlighted spans
   const renderAnnotatedText = () => {
     if (!highlights || highlights.length === 0) {
-      return <p className="whitespace-pre-line text-slate-800 leading-relaxed font-serif text-base">{essay}</p>;
+      return <p className="whitespace-pre-line text-stone-800 leading-relaxed font-serif text-base">{essay}</p>;
     }
 
     const activeHighlights = highlights.filter(
@@ -31,7 +31,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
 
     const phrases = activeHighlights.map((h) => escapeRegExp(h.phrase.trim())).filter(Boolean);
     if (phrases.length === 0) {
-      return <p className="whitespace-pre-line text-slate-800 leading-relaxed font-serif text-base">{essay}</p>;
+      return <p className="whitespace-pre-line text-stone-800 leading-relaxed font-serif text-base">{essay}</p>;
     }
 
     phrases.sort((a, b) => b.length - a.length);
@@ -40,7 +40,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
     const parts = essay.split(regex);
 
     return (
-      <div className="whitespace-pre-line text-slate-800 leading-relaxed font-serif text-base select-text">
+      <div className="whitespace-pre-line text-stone-800 leading-relaxed font-serif text-base select-text">
         {parts.map((part, index) => {
           const matchItem = activeHighlights.find(
             (h) => h.phrase.trim().toLowerCase() === part.trim().toLowerCase()
@@ -91,8 +91,8 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
   return (
     <div className="space-y-4">
       {/* Legend & Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wide">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-stone-50 border border-stone-200 rounded-xl">
+        <div className="flex items-center gap-2 text-xs font-bold text-stone-700 uppercase tracking-wide">
           <span>Annotation Filter:</span>
         </div>
 
@@ -102,8 +102,8 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
             onClick={() => setFilterType('all')}
             className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${
               filterType === 'all'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                ? 'bg-brand-600 text-white shadow-sm'
+                : 'bg-[#fffdf9] text-stone-700 border border-stone-200 hover:bg-stone-100'
             }`}
           >
             All Annotations ({highlights.length})
@@ -155,17 +155,17 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
       {/* Main Annotated Essay Container */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Essay Display */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm">
-          <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="lg:col-span-2 bg-[#fffdf9] rounded-2xl border border-stone-200 p-6 sm:p-7 shadow-sm">
+          <div className="flex items-center justify-between pb-3 mb-4 border-b border-stone-100">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
               Candidate Essay (Click any highlighted item for examiner feedback):
             </span>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-stone-400 font-mono">
               {highlights.length} elements annotated
             </span>
           </div>
 
-          <div className="bg-slate-50/50 p-5 rounded-xl border border-slate-100 min-h-[300px]">
+          <div className="bg-stone-50/50 p-5 rounded-xl border border-stone-100 min-h-[300px]">
             {renderAnnotatedText()}
           </div>
         </div>
@@ -182,7 +182,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
                   : 'bg-amber-50/70 border-amber-300 ring-2 ring-amber-200'
               }`}
             >
-              <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-200/60">
+              <div className="flex items-center justify-between mb-3 pb-2 border-b border-stone-200/60">
                 <span
                   className={`px-2.5 py-1 text-xs font-black rounded-lg uppercase tracking-wide flex items-center gap-1.5 ${
                     selectedHighlight.type === 'score_booster'
@@ -205,31 +205,31 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
 
                 <button
                   onClick={() => setSelectedHighlight(null)}
-                  className="text-slate-400 hover:text-slate-600 p-1"
+                  className="text-stone-400 hover:text-stone-600 p-1"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div className="mb-3">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-1">
+                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wide block mb-1">
                   Candidate Phrase:
                 </span>
-                <p className="font-mono text-sm font-bold text-slate-900 bg-white/90 p-2.5 rounded-lg border border-slate-200">
+                <p className="font-mono text-sm font-bold text-stone-900 bg-white/90 p-2.5 rounded-lg border border-stone-200">
                   "{selectedHighlight.phrase}"
                 </p>
               </div>
 
               {selectedHighlight.tag && (
                 <div className="mb-3">
-                  <span className="inline-block px-2 py-0.5 text-xs font-bold rounded bg-slate-100 text-slate-700 border border-slate-200">
+                  <span className="inline-block px-2 py-0.5 text-xs font-bold rounded bg-stone-100 text-stone-700 border border-stone-200">
                     Category: {selectedHighlight.tag}
                   </span>
                 </div>
               )}
 
               {selectedHighlight.suggested_replacement && (
-                <div className="mb-3 p-3 bg-white rounded-xl border border-emerald-200">
+                <div className="mb-3 p-3 bg-[#fffdf9] rounded-xl border border-emerald-200">
                   <span className="text-[11px] font-bold text-emerald-800 uppercase flex items-center gap-1 mb-1">
                     <Check className="w-3.5 h-3.5" /> Suggested Academic Upgrade:
                   </span>
@@ -239,16 +239,16 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
                 </div>
               )}
 
-              <div className="text-xs text-slate-700 bg-white/80 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
-                <span className="font-bold block mb-1 text-slate-900">Examiner Analysis:</span>
+              <div className="text-xs text-stone-700 bg-white/80 p-3.5 rounded-xl border border-stone-200 leading-relaxed">
+                <span className="font-bold block mb-1 text-stone-900">Examiner Analysis:</span>
                 <p>{selectedHighlight.comment}</p>
               </div>
             </div>
           ) : (
-            <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center text-slate-500">
-              <Sparkles className="w-8 h-8 mx-auto mb-2 text-indigo-400 opacity-60" />
-              <h4 className="text-sm font-bold text-slate-800 mb-1">Annotation Inspector</h4>
-              <p className="text-xs text-slate-500 leading-relaxed">
+            <div className="bg-stone-50 border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-stone-500">
+              <Sparkles className="w-8 h-8 mx-auto mb-2 text-brand-400 opacity-60" />
+              <h4 className="text-sm font-bold text-stone-800 mb-1">Annotation Inspector</h4>
+              <p className="text-xs text-stone-500 leading-relaxed">
                 Click any highlighted text on the left to inspect why that expression earned credit or how it can be upgraded to Band 8+.
               </p>
             </div>

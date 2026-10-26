@@ -24,7 +24,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   const getTaskBadge = (type: IELTSTopic['type']) => {
     switch (type) {
       case 'task1_academic':
-        return { label: 'Task 1 Academic', color: 'bg-blue-50 text-blue-700 border-blue-200' };
+        return { label: 'Task 1 Academic', color: 'bg-brand-50 text-brand-700 border-brand-200' };
       case 'task1_general':
         return { label: 'Task 1 General Training', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
       case 'task2':
@@ -36,33 +36,33 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   const badge = getTaskBadge(topic.type);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6 transition-all hover:shadow-md">
+    <div className="bg-[#fffdf9] rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-6 transition-all hover:shadow-md">
       {/* Header bar */}
-      <div className="px-6 py-4 bg-gradient-to-r from-slate-50 via-white to-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-6 py-4 bg-gradient-to-r from-stone-50 via-white to-stone-50 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className={`px-2.5 py-1 text-xs font-bold rounded-lg border ${badge.color}`}>
             {badge.label}
           </span>
-          <span className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 bg-slate-100 rounded-lg">
-            <Tag className="w-3 h-3 text-slate-500" />
+          <span className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-stone-600 bg-stone-100 rounded-lg">
+            <Tag className="w-3 h-3 text-stone-500" />
             {topic.category}
           </span>
           {topic.chart_type && (
-            <span className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg">
-              <BarChart2 className="w-3.5 h-3.5 text-blue-600" />
+            <span className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-lg">
+              <BarChart2 className="w-3.5 h-3.5 text-brand-600" />
               {topic.chart_type}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-slate-500 font-mono">
-          <span className="flex items-center gap-1 font-semibold text-slate-700">
-            <Clock className="w-3.5 h-3.5 text-indigo-500" />
+        <div className="flex items-center gap-3 text-xs text-stone-500 font-mono">
+          <span className="flex items-center gap-1 font-semibold text-stone-700">
+            <Clock className="w-3.5 h-3.5 text-brand-500" />
             {topic.time_limit_minutes} mins
           </span>
           <span>•</span>
-          <span className="flex items-center gap-1 font-semibold text-slate-700">
-            <FileText className="w-3.5 h-3.5 text-indigo-500" />
+          <span className="flex items-center gap-1 font-semibold text-stone-700">
+            <FileText className="w-3.5 h-3.5 text-brand-500" />
             Min. {topic.min_words} words
           </span>
         </div>
@@ -70,11 +70,11 @@ export const TopicCard: React.FC<TopicCardProps> = ({
 
       {/* Main Topic Question */}
       <div className="p-6">
-        <h2 className="text-xl font-bold text-slate-900 mb-3 tracking-tight">
+        <h2 className="text-xl font-bold text-stone-900 mb-3 tracking-tight">
           {topic.title}
         </h2>
         
-        <div className="bg-indigo-50/50 border-l-4 border-indigo-600 rounded-r-xl p-4.5 mb-4 text-slate-800 text-base leading-relaxed whitespace-pre-line font-medium">
+        <div className="bg-brand-50/50 border-l-4 border-brand-600 rounded-r-xl p-4.5 mb-4 text-stone-800 text-base leading-relaxed whitespace-pre-line font-medium">
           {topic.prompt}
         </div>
 
@@ -89,9 +89,9 @@ export const TopicCard: React.FC<TopicCardProps> = ({
 
         {/* Data description for Task 1 Academic */}
         {topic.data_description && !topic.chart_config && (
-          <div className="mb-4 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 leading-relaxed">
-            <div className="font-semibold text-slate-900 mb-1 flex items-center gap-1.5">
-              <BarChart2 className="w-4 h-4 text-indigo-600" />
+          <div className="mb-4 bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm text-stone-700 leading-relaxed">
+            <div className="font-semibold text-stone-900 mb-1 flex items-center gap-1.5">
+              <BarChart2 className="w-4 h-4 text-brand-600" />
               Chart Data Summary:
             </div>
             {topic.data_description}
@@ -102,23 +102,23 @@ export const TopicCard: React.FC<TopicCardProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           {/* Outline Helper */}
           {topic.sample_outline && topic.sample_outline.length > 0 && (
-            <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+            <div className="border border-stone-200 rounded-xl overflow-hidden bg-stone-50/50">
               <button
                 type="button"
                 onClick={() => setShowOutline(!showOutline)}
-                className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-700 flex items-center justify-between hover:bg-slate-100/70 transition-colors"
+                className="w-full px-4 py-2.5 text-left text-xs font-bold text-stone-700 flex items-center justify-between hover:bg-stone-100/70 transition-colors"
               >
-                <span className="flex items-center gap-1.5 text-indigo-700">
+                <span className="flex items-center gap-1.5 text-brand-700">
                   <HelpCircle className="w-3.5 h-3.5" />
                   Suggested Structural Outline
                 </span>
-                {showOutline ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                {showOutline ? <ChevronUp className="w-4 h-4 text-stone-400" /> : <ChevronDown className="w-4 h-4 text-stone-400" />}
               </button>
               {showOutline && (
-                <div className="px-4 pb-3.5 pt-1 text-xs text-slate-600 space-y-1.5 border-t border-slate-100 bg-white">
+                <div className="px-4 pb-3.5 pt-1 text-xs text-stone-600 space-y-1.5 border-t border-stone-100 bg-[#fffdf9]">
                   {topic.sample_outline.map((step, idx) => (
                     <div key={idx} className="flex items-start gap-2">
-                      <span className="font-bold text-indigo-600 select-none">•</span>
+                      <span className="font-bold text-brand-600 select-none">•</span>
                       <span>{step}</span>
                     </div>
                   ))}
@@ -129,25 +129,25 @@ export const TopicCard: React.FC<TopicCardProps> = ({
 
           {/* Vocabulary Helper */}
           {topic.suggested_vocabulary && topic.suggested_vocabulary.length > 0 && (
-            <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+            <div className="border border-stone-200 rounded-xl overflow-hidden bg-stone-50/50">
               <button
                 type="button"
                 onClick={() => setShowVocab(!showVocab)}
-                className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-700 flex items-center justify-between hover:bg-slate-100/70 transition-colors"
+                className="w-full px-4 py-2.5 text-left text-xs font-bold text-stone-700 flex items-center justify-between hover:bg-stone-100/70 transition-colors"
               >
                 <span className="flex items-center gap-1.5 text-purple-700">
                   <Sparkles className="w-3.5 h-3.5" />
                   Band 7.5+ Lexical Collocations
                 </span>
-                {showVocab ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                {showVocab ? <ChevronUp className="w-4 h-4 text-stone-400" /> : <ChevronDown className="w-4 h-4 text-stone-400" />}
               </button>
               {showVocab && (
-                <div className="px-4 pb-3.5 pt-1 text-xs text-slate-600 space-y-2 border-t border-slate-100 bg-white">
+                <div className="px-4 pb-3.5 pt-1 text-xs text-stone-600 space-y-2 border-t border-stone-100 bg-[#fffdf9]">
                   {topic.suggested_vocabulary.map((v, idx) => (
-                    <div key={idx} className="border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0">
+                    <div key={idx} className="border-b border-stone-100 pb-1.5 last:border-b-0 last:pb-0">
                       <span className="font-bold text-purple-800">{v.term}: </span>
-                      <span className="text-slate-700">{v.definition}</span>
-                      <p className="text-[11px] text-slate-500 italic mt-0.5">"{v.example}"</p>
+                      <span className="text-stone-700">{v.definition}</span>
+                      <p className="text-[11px] text-stone-500 italic mt-0.5">"{v.example}"</p>
                     </div>
                   ))}
                 </div>
@@ -157,19 +157,19 @@ export const TopicCard: React.FC<TopicCardProps> = ({
         </div>
 
         {/* Action Buttons to Switch / Generate Topic */}
-        <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={onOpenLibrary}
-            className="flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors"
           >
-            <BookOpen className="w-4 h-4 text-slate-600" />
+            <BookOpen className="w-4 h-4 text-stone-600" />
             Choose From Official Test Bank
           </button>
 
           <button
             onClick={onGenerateAITopic}
             disabled={isGeneratingAI}
-            className="flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl shadow-sm hover:shadow transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-brand-600 hover:from-purple-700 hover:to-brand-700 rounded-xl shadow-sm hover:shadow transition-all disabled:opacity-50"
           >
             {isGeneratingAI ? (
               <>

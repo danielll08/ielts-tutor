@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #1e293b;
-  --primary: #2b52d4;
-  --primary-hover: #1e40af;
-  --primary-light: #edf2fd;
-  --frozen-connection-highlight: #ECF2BF;
+  --background: #f6f2eb;
+  --foreground: #2e2a27;
+  --primary: #b0643f;
+  --primary-hover: #8f4f31;
+  --primary-light: #f6ece3;
+  --frozen-connection-highlight: #FFF1B8;
 }
 
 body {
@@ -20,6 +20,35 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Editorial type: serif display for page and section titles, a geometric sans for smaller headings */
+h1, h2 {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Strong editorial rule under page headers */
+html.dark .rule-strong { border-color: #333333; }
+
+/* One orchestrated entrance per page: children rise in sequence */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.reveal > * { animation: rise-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.reveal > *:nth-child(2) { animation-delay: 0.06s; }
+.reveal > *:nth-child(3) { animation-delay: 0.12s; }
+.reveal > *:nth-child(4) { animation-delay: 0.18s; }
+.reveal > *:nth-child(5) { animation-delay: 0.24s; }
+.reveal > *:nth-child(n + 6) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal > * { animation: none; }
+}
+
 /* Tabular numbers for clocks, word counts, and scores */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
@@ -27,8 +56,8 @@ body {
 
 /* Distinctive selection styling */
 ::selection {
-  background-color: #dbeafe;
-  color: #1e3a8a;
+  background-color: #f0dccd;
+  color: #6f3f29;
 }
 
 /* Custom refined scrollbars */
@@ -40,16 +69,16 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d9cfc4;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #b5a99c;
 }
 
 /* Accessible focus visible rings */
 :focus-visible {
-  outline: 2px solid #2b52d4;
+  outline: 2px solid #b0643f;
   outline-offset: 2px;
 }
 
@@ -57,3 +86,90 @@ body {
 button, [role="button"], input[type="submit"] {
   touch-action: manipulation;
 }
+
+/* Test-room colour contrast options (Settings → Colour contrast), as in the computer-delivered exam */
+[data-contrast='wob'],
+[data-contrast='wob'] * {
+  background-color: #000 !important;
+  color: #fff !important;
+  border-color: #6b6b6b !important;
+  box-shadow: none !important;
+}
+[data-contrast='yob'],
+[data-contrast='yob'] * {
+  background-color: #000 !important;
+  color: #ffe94d !important;
+  border-color: #7a6d1f !important;
+  box-shadow: none !important;
+}
+/* Highlights and chosen answers must stay distinguishable */
+[data-contrast] mark,
+[data-contrast] mark * {
+  background-color: #ffe94d !important;
+  color: #000 !important;
+}
+[data-contrast='wob'] .bg-\[\#b0643f\],
+[data-contrast='wob'] .bg-\[\#b0643f\] * {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+[data-contrast='yob'] .bg-\[\#b0643f\],
+[data-contrast='yob'] .bg-\[\#b0643f\] * {
+  background-color: #ffe94d !important;
+  color: #000 !important;
+}
+[data-contrast] .border-\[\#b0643f\] {
+  border-color: currentColor !important;
+  border-width: 2px !important;
+}
+
+/* Gentle reading comfort: warm paper tones, slightly looser text, soft shadows instead of hard edges */
+body { line-height: 1.6; }
+p { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+.shadow-xs, .shadow-2xs { box-shadow: 0 1px 2px rgba(74, 52, 38, 0.06) !important; }
+.shadow-sm { box-shadow: 0 2px 8px -2px rgba(74, 52, 38, 0.08) !important; }
+.shadow-md, .shadow-lg { box-shadow: 0 8px 24px -8px rgba(74, 52, 38, 0.14) !important; }
+html.dark .shadow-xs, html.dark .shadow-2xs, html.dark .shadow-sm, html.dark .shadow-md, html.dark .shadow-lg { box-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.5) !important; }
+
+/* Lighter, friendlier icon strokes everywhere */
+svg.lucide { stroke-width: 1.75; }
+
+/* Passage highlighter pens: clear pastel marker tones that keep text dark and readable.
+   Plain CSS (not Tailwind colour utilities) so the earthy palette remap and dark generator leave them alone. */
+.hl { color: #1f1b18; border-radius: 3px; padding: 0.05em 0.15em; margin: 0 -0.05em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 0.15s, box-shadow 0.15s; }
+.hl-yellow { background-color: #fff0a6; }
+.hl-yellow:hover { background-color: #ffe57a; }
+.hl-green { background-color: #d3f0c9; }
+.hl-green:hover { background-color: #bde6b0; }
+.hl-blue { background-color: #d4e8fb; }
+.hl-blue:hover { background-color: #bcdaf7; }
+.hl-pink { background-color: #fbd9e3; }
+.hl-pink:hover { background-color: #f6c3d2; }
+.hl-swatch-yellow { background-color: #ffe066; }
+.hl-swatch-green { background-color: #9bd88a; }
+.hl-swatch-blue { background-color: #8fc3f2; }
+.hl-swatch-pink { background-color: #f2a3bb; }
+.hl-bold { font-weight: 700; }
+.hl-bold-only { font-weight: 700; color: #1f1b18; box-shadow: inset 0 -0.42em 0 #fbe7b0; border-radius: 2px; }
+.hl-search { background-color: #ffe2c7; color: #1f1b18; border-radius: 3px; padding: 0.05em 0.15em; }
+.hl-search-current { background-color: #ffb46b; color: #1f1b18; border-radius: 3px; padding: 0.05em 0.15em;
+  box-shadow: 0 0 0 2px #e8893a; }
+.hl-evidence { background-color: #fff3c4; color: #2a2116; border-radius: 4px; padding: 0.1em 0.2em;
+  box-shadow: 0 0 0 1.5px #e9c25a; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* Dark exam room: translucent marker over black, text stays light */
+html.dark .hl, html.dark .hl-bold-only, html.dark .hl-search, html.dark .hl-search-current, html.dark .hl-evidence { color: #f4f1ec; }
+html.dark .hl-yellow { background-color: rgba(250, 214, 70, 0.30); }
+html.dark .hl-yellow:hover { background-color: rgba(250, 214, 70, 0.42); }
+html.dark .hl-green { background-color: rgba(120, 210, 120, 0.26); }
+html.dark .hl-green:hover { background-color: rgba(120, 210, 120, 0.38); }
+html.dark .hl-blue { background-color: rgba(110, 170, 240, 0.28); }
+html.dark .hl-blue:hover { background-color: rgba(110, 170, 240, 0.40); }
+html.dark .hl-pink { background-color: rgba(240, 130, 170, 0.28); }
+html.dark .hl-pink:hover { background-color: rgba(240, 130, 170, 0.40); }
+html.dark .hl-bold-only { box-shadow: inset 0 -0.42em 0 rgba(250, 200, 90, 0.28); }
+html.dark .hl-search { background-color: rgba(255, 160, 80, 0.25); }
+html.dark .hl-search-current { background-color: rgba(255, 150, 60, 0.55); box-shadow: 0 0 0 2px #e8893a; }
+html.dark .hl-evidence { background-color: rgba(250, 214, 70, 0.18); box-shadow: 0 0 0 1.5px rgba(233, 194, 90, 0.7); }
