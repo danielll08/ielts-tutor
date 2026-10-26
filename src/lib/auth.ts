@@ -16,9 +16,12 @@ export interface UserAccount {
   createdAt: string;
   avatarColor: string;
   profile: UserProfile;
+  googleSub?: string;
+  picture?: string;
+  authProvider?: 'password' | 'google';
 }
 
-export type PublicUser = Omit<UserAccount, 'passwordHash' | 'salt'>;
+export type PublicUser = Omit<UserAccount, 'passwordHash' | 'salt' | 'googleSub'>;
 
 const USERS_KEY = 'ielts_users';
 const SESSION_KEY = 'ielts_session';
@@ -36,6 +39,8 @@ const toPublic = (user: UserAccount): PublicUser => ({
   createdAt: user.createdAt,
   avatarColor: user.avatarColor,
   profile: user.profile,
+  ...(user.picture ? { picture: user.picture } : {}),
+  ...(user.authProvider ? { authProvider: user.authProvider } : {}),
 });
 
 const notifyAuthChange = () => {
@@ -99,6 +104,15 @@ const readLegacyExamDate = (): string => {
     return '';
   }
 };
+
+const defaultProfile = (): UserProfile => ({
+  targetBand: readLegacyTargetBand(),
+  examDate: readLegacyExamDate(),
+  level: null,
+  focus: null,
+  dailyGoal: 2,
+  onboarded: false,
+});
 
 const requireSubtle = (): SubtleCrypto => {
   if (typeof crypto === 'undefined' || !crypto.subtle) {
@@ -180,14 +194,8 @@ export const signUp = async ({
     salt,
     createdAt: new Date().toISOString(),
     avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
-    profile: {
-      targetBand: readLegacyTargetBand(),
-      examDate: readLegacyExamDate(),
-      level: null,
-      focus: null,
-      dailyGoal: 2,
-      onboarded: false,
-    },
+    profile: defaultProfile(),
+    authProvider: 'password',
   };
 
   writeUsers([...users, account]);
@@ -196,11 +204,78 @@ export const signUp = async ({
   return toPublic(account);
 };
 
+export const signInWithGoogle = (p: {
+  sub: string;
+  email: string;
+  name: string;
+  picture?: string;
+}): { user: PublicUser; isNew: boolean } => {
+  const cleanEmail = p.email.trim().toLowerCase();
+  const users = readUsers();
+
+  const existingBySub = users.find((entry) => entry.googleSub === p.sub);
+  if (existingBySub) {
+    let account = existingBySub;
+
+    if (p.picture && p.picture !== existingBySub.picture) {
+      account = { ...existingBySub, picture: p.picture };
+      const index = users.findIndex((entry) => entry.id === existingBySub.id);
+      users[index] = account;
+      writeUsers(users);
+    }
+
+    writeSession(account.id);
+    notifyAuthChange();
+    return { user: toPublic(account), isNew: false };
+  }
+
+  const existingByEmail = users.find(
+    (entry) => entry.email.toLowerCase() === cleanEmail
+  );
+  if (existingByEmail) {
+    const index = users.findIndex((entry) => entry.id === existingByEmail.id);
+    const linked: UserAccount = {
+      ...existingByEmail,
+      googleSub: p.sub,
+      ...(p.picture ? { picture: p.picture } : {}),
+    };
+    users[index] = linked;
+    writeUsers(users);
+    writeSession(linked.id);
+    notifyAuthChange();
+    return { user: toPublic(linked), isNew: false };
+  }
+
+  const cleanName = (p.name.trim() || cleanEmail.split('@')[0]).slice(0, 40).trim();
+  const account: UserAccount = {
+    id: makeId(),
+    name: cleanName,
+    email: cleanEmail,
+    passwordHash: '',
+    salt: '',
+    createdAt: new Date().toISOString(),
+    avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+    profile: defaultProfile(),
+    googleSub: p.sub,
+    ...(p.picture ? { picture: p.picture } : {}),
+    authProvider: 'google',
+  };
+
+  writeUsers([...users, account]);
+  writeSession(account.id);
+  notifyAuthChange();
+  return { user: toPublic(account), isNew: true };
+};
+
 export const signIn = async (email: string, password: string): Promise<PublicUser> => {
   const cleanEmail = email.trim().toLowerCase();
   const user = readUsers().find((entry) => entry.email.toLowerCase() === cleanEmail);
   if (!user) {
     throw new Error('Incorrect email or password.');
+  }
+
+  if (!user.passwordHash) {
+    throw new Error('This account uses Google sign-in.');
   }
 
   const passwordHash = await hashPassword(user.salt, password);
@@ -270,13 +345,17 @@ export const changePassword = async (current: string, next: string): Promise<voi
   const session = readSession();
   if (!session) throw new Error('You need to be signed in.');
 
-  if (next.length < 8) throw new Error('Password must be at least 8 characters.');
-
   const users = readUsers();
   const index = users.findIndex((entry) => entry.id === session.userId);
   if (index === -1) throw new Error('You need to be signed in.');
 
   const user = users[index];
+  if (!user.passwordHash) {
+    throw new Error('Google accounts do not have a password here.');
+  }
+
+  if (next.length < 8) throw new Error('Password must be at least 8 characters.');
+
   const currentHash = await hashPassword(user.salt, current);
   if (currentHash !== user.passwordHash) {
     throw new Error('Incorrect password.');
@@ -289,7 +368,7 @@ export const changePassword = async (current: string, next: string): Promise<voi
   notifyAuthChange();
 };
 
-export const deleteAccount = async (password: string): Promise<void> => {
+export const deleteAccount = async (confirm: string): Promise<void> => {
   const session = readSession();
   if (!session) throw new Error('You need to be signed in.');
 
@@ -297,9 +376,15 @@ export const deleteAccount = async (password: string): Promise<void> => {
   const user = users.find((entry) => entry.id === session.userId);
   if (!user) throw new Error('You need to be signed in.');
 
-  const passwordHash = await hashPassword(user.salt, password);
-  if (passwordHash !== user.passwordHash) {
-    throw new Error('Incorrect password.');
+  if (!user.passwordHash) {
+    if (confirm.toLowerCase() !== user.email.toLowerCase()) {
+      throw new Error('Email does not match.');
+    }
+  } else {
+    const passwordHash = await hashPassword(user.salt, confirm);
+    if (passwordHash !== user.passwordHash) {
+      throw new Error('Incorrect password.');
+    }
   }
 
   writeUsers(users.filter((entry) => entry.id !== user.id));

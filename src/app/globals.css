@@ -183,3 +183,14 @@ html.dark .hl-evidence { background-color: rgba(250, 214, 70, 0.18); box-shadow:
 @keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 .animate-pop-in { animation: pop-in .35s ease both; }
 @media (prefers-reduced-motion: reduce) { .btn-3d, .card-pop, .animate-pop-in { transition: none; animation: none; } .card-pop:hover { transform: none; } }
+
+/* Match mode: a wrong pair shakes briefly in place */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.animate-shake { animation: shake 0.6s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .animate-shake { animation: none; } }

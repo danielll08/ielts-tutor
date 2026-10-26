@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Eye, EyeOff, GraduationCap, X } from 'lucide-react';
 import { PublicUser, signIn, signUp } from '@/lib/auth';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface AuthModalProps {
   open: boolean;
@@ -204,7 +205,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               : 'Sign in to pick up where you left off.'}
           </p>
 
-          <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
+          <div className="mt-5">
+            <GoogleSignInButton
+              text={mode === 'signup' ? 'signup_with' : 'signin_with'}
+              onSuccess={({ user, isNew }) => {
+                if (isNew) onSignedUp(user);
+                else onSignedIn(user);
+              }}
+              onError={(message) => setError(message)}
+            />
+            <div className="mt-4 flex items-center gap-3">
+              <span className="h-px flex-1 bg-[#e5e7eb]" />
+              <span className="text-[11px] font-semibold text-[#8a8a8a]">
+                or continue with email
+              </span>
+              <span className="h-px flex-1 bg-[#e5e7eb]" />
+            </div>
+          </div>
+
+          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
             {mode === 'signup' && (
               <div>
                 <label htmlFor="auth-name" className={labelClass}>

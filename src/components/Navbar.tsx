@@ -151,12 +151,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="flex items-center gap-1.5 p-1 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
                   title="Account menu"
                 >
-                  <span
-                    className="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-bold flex-shrink-0"
-                    style={{ backgroundColor: user.avatarColor }}
-                  >
-                    {initialsFor(user.name)}
-                  </span>
+                  {user.picture ? (
+                    <img
+                      src={user.picture}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                    />
+                  ) : (
+                    <span
+                      className="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-bold flex-shrink-0"
+                      style={{ backgroundColor: user.avatarColor }}
+                    >
+                      {initialsFor(user.name)}
+                    </span>
+                  )}
                   <span className="hidden sm:inline max-w-[96px] truncate text-sm font-medium text-stone-700">
                     {user.name.split(' ')[0]}
                   </span>
