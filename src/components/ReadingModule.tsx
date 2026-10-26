@@ -6,6 +6,7 @@ import {
   ReadingQuestion,
   ReadingEvaluationResult,
   QuestionGroup,
+  OptionsPoolItem,
   ReadingVocabItem,
   ReadingSubmissionHistoryItem,
   SavedVocabWord,
@@ -387,6 +388,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   // 17. Inline "How to answer" strategy panels, keyed by passage id and group index
   const [openGuides, setOpenGuides] = useState<Record<string, boolean>>({});
 
+  // 18. Drag-over state for matching-headings slots in the passage
+  const [dragOverHeadingParagraph, setDragOverHeadingParagraph] = useState<string | null>(null);
+
   // 17. Evidence Connection Highlight (#FFF1B8)
   const [activeConnection, setActiveConnection] = useState<{
     questionNumber: number;
@@ -605,7 +609,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     if (readingMode !== 'exam') return;
 
     const handleMouseUp = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest?.('#passage-selection-toolbar')) return;
+      const target = e.target as HTMLElement;
+      if (target.closest?.('#passage-selection-toolbar') || target.closest?.('[data-heading-slot]')) return;
       setTimeout(() => {
         const selection = window.getSelection();
         if (!selection || selection.isCollapsed) {
@@ -1108,6 +1113,22 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   };
 
   const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
+
+  // Matching-headings slots: map paragraph letter -> its question and heading pool
+  const headingSlotByParagraph = useMemo(() => {
+    const slots: Record<string, { question: ReadingQuestion; pool: OptionsPoolItem[] }> = {};
+    selectedPassage.questionGroups.forEach((group) => {
+      if (group.type !== 'matching_headings' || !group.optionsPool) return;
+      const pool = group.optionsPool;
+      group.questions.forEach((question) => {
+        const paragraphLetter = question.prompt.match(/^Paragraph\s+([A-Z])\b/i)?.[1]?.toUpperCase();
+        if (!paragraphLetter) return;
+        slots[paragraphLetter] = { question, pool };
+      });
+    });
+    return slots;
+  }, [selectedPassage]);
+
   const answeredCount = Object.keys(userAnswers).filter((k) => userAnswers[k]?.trim()).length;
   const flaggedCount = Object.keys(flaggedQuestions).filter((k) => flaggedQuestions[k]).length;
   const unansweredCount = allQuestions.length - answeredCount;
@@ -2723,6 +2744,15 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               const isTargeted = highlightedPara === `Paragraph ${para.label}`;
               const note = userNotes[para.label];
               const isNoteOpen = openNoteParagraph === para.label;
+              const headingSlot = headingSlotByParagraph[para.label.toUpperCase()];
+              const headingAnswer = headingSlot ? userAnswers[headingSlot.question.id] || '' : '';
+              const headingDetailed = headingSlot && evaluationResult
+                ? evaluationResult.detailedAnswers.find(
+                    (d) => d.questionNumber === headingSlot.question.questionNumber
+                  )
+                : undefined;
+              const headingIsCorrect = Boolean(headingDetailed?.isCorrect);
+              const isHeadingDragOver = dragOverHeadingParagraph === para.label;
 
               return (
                 <div
@@ -2754,6 +2784,102 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     </div>
 
                     <div className="flex-1 space-y-2">
+                      {headingSlot && (
+                        <div className="space-y-1">
+                          <div
+                            data-heading-slot={para.label}
+                            onDragOver={(e) => {
+                              if (evaluationResult) return;
+                              e.preventDefault();
+                              e.dataTransfer.dropEffect = 'copy';
+                              setDragOverHeadingParagraph(para.label);
+                            }}
+                            onDragLeave={(e) => {
+                              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                                setDragOverHeadingParagraph((prev) => (prev === para.label ? null : prev));
+                              }
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setDragOverHeadingParagraph(null);
+                              if (evaluationResult) return;
+                              const dropped = e.dataTransfer.getData('text/plain');
+                              if (headingSlot.pool.some((opt) => opt.label === dropped)) {
+                                handleSelectAnswer(headingSlot.question.id, dropped);
+                              }
+                            }}
+                            className={`relative h-10 rounded-lg border flex items-center gap-2 px-2.5 transition-colors focus-within:ring-2 focus-within:ring-[#b0643f]/30 ${
+                              evaluationResult
+                                ? headingIsCorrect
+                                  ? 'bg-emerald-50 border-emerald-300'
+                                  : 'bg-rose-50 border-rose-300'
+                                : isHeadingDragOver
+                                ? 'border-[#b0643f] bg-[#fffdf9] ring-2 ring-[#b0643f]/30'
+                                : headingAnswer
+                                ? 'border-[#e3cdb9] bg-[#fbf3ec]'
+                                : 'border-dashed border-[#d3c9bc] bg-[#fffdf9]'
+                            }`}
+                          >
+                            <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#f6ece3] text-[#8f4f31] text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
+                              {headingSlot.question.questionNumber}
+                            </span>
+                            <span
+                              className={`min-w-0 flex-1 truncate text-[12px] pointer-events-none ${
+                                headingAnswer
+                                  ? evaluationResult
+                                    ? headingIsCorrect
+                                      ? 'text-emerald-900 font-medium'
+                                      : 'text-rose-900'
+                                    : 'text-[#2e2a27] font-medium'
+                                  : 'text-[#8e857d]'
+                              }`}
+                            >
+                              {headingAnswer || 'Drop or select a heading'}
+                            </span>
+                            {headingAnswer && !evaluationResult && (
+                              <button
+                                type="button"
+                                title="Clear heading"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectAnswer(headingSlot.question.id, '');
+                                }}
+                                className="relative z-10 p-0.5 rounded text-[#a99e92] hover:text-[#8f4f31] hover:bg-[#f6ece3] cursor-pointer flex-shrink-0"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {evaluationResult && (
+                              <span className="relative z-10 pointer-events-none flex-shrink-0">
+                                {headingIsCorrect ? (
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                                ) : (
+                                  <XCircle className="w-4 h-4 text-rose-600" />
+                                )}
+                              </span>
+                            )}
+                            <select
+                              disabled={Boolean(evaluationResult)}
+                              value={headingAnswer}
+                              onChange={(e) => handleSelectAnswer(headingSlot.question.id, e.target.value)}
+                              aria-label={`Heading for paragraph ${para.label}`}
+                              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-default"
+                            >
+                              <option value="">Choose a heading…</option>
+                              {headingSlot.pool.map((opt) => (
+                                <option key={opt.key} value={opt.label}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          {evaluationResult && !headingIsCorrect && (
+                            <p className="pl-1 text-[11px] text-rose-700">
+                              Correct: <span className="font-semibold">{headingSlot.question.correctAnswer}</span>
+                            </p>
+                          )}
+                        </div>
+                      )}
                       <p className="text-[#2e2a27]" data-para-text={para.label}>
                         {renderParagraphContent(para.text, para.label)}
                       </p>
@@ -3235,11 +3361,17 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           return (
                             <div
                               key={opt.key}
+                              draggable={isMatchingHeadings && !evaluationResult}
+                              onDragStart={(e) => {
+                                if (!isMatchingHeadings || evaluationResult) return;
+                                e.dataTransfer.setData('text/plain', opt.label);
+                                e.dataTransfer.effectAllowed = 'copy';
+                              }}
                               className={`max-w-full pl-1.5 pr-3.5 py-1.5 rounded-full border flex items-center gap-2.5 transition-colors ${
                                 isAssigned
                                   ? 'border-[#e5ddd2] bg-transparent text-[#a99e92]'
                                   : 'border-dashed border-[#d3c9bc] bg-[#fffdf9] text-[#2e2a27]'
-                              }`}
+                              } ${isMatchingHeadings && !evaluationResult ? 'cursor-grab active:cursor-grabbing' : ''}`}
                             >
                               {opt.key.length <= 5 ? (
                                 <span className={`min-w-[26px] h-[22px] px-1.5 rounded-full font-semibold text-[11px] flex items-center justify-center flex-shrink-0 ${
@@ -3620,6 +3752,17 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   disabled={Boolean(evaluationResult)}
                                   value={userAnswer || ''}
                                   onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
+                                  onDragOver={(e) => {
+                                    if (!evaluationResult) e.preventDefault();
+                                  }}
+                                  onDrop={(e) => {
+                                    if (evaluationResult) return;
+                                    e.preventDefault();
+                                    const dropped = e.dataTransfer.getData('text/plain');
+                                    if (group.optionsPool?.some((opt) => opt.label === dropped)) {
+                                      handleSelectAnswer(q.id, dropped);
+                                    }
+                                  }}
                                   className={`w-full appearance-none pl-3.5 pr-10 h-10 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#b0643f]/20 focus:border-[#c47f5c] cursor-pointer ${
                                     detailed
                                       ? detailed.isCorrect
