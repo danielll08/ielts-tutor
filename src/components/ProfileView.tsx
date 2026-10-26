@@ -1,0 +1,608 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  LogOut,
+  Trash2,
+  UserCircle,
+} from 'lucide-react';
+import { ReadingSubmissionHistoryItem } from '@/types/reading';
+import { SubmissionHistoryItem } from '@/types/ielts';
+import { useCurrentUser } from '@/lib/useCurrentUser';
+import { changePassword, deleteAccount, signOut, updateProfile } from '@/lib/auth';
+
+interface ProfileViewProps {
+  readingHistory: ReadingSubmissionHistoryItem[];
+  writingHistory: SubmissionHistoryItem[];
+  onOpenAuth: (mode: 'signin' | 'signup') => void;
+  onGoHistory: () => void;
+  onRestartOnboarding: () => void;
+}
+
+const BAND_OPTIONS = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
+
+const inputClass =
+  'h-11 w-full rounded-xl border border-[#ebe4da] bg-[#fffdf9] px-3.5 text-sm text-[#2e2a27] placeholder:text-[#8e857d] focus:outline-none focus:ring-2 focus:ring-[#b0643f]/20 focus:border-[#c47f5c] transition-colors';
+
+const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6a625b] mb-1.5';
+
+const initialsFor = (name: string) =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+const focusLabel = (focus: 'reading' | 'writing' | 'both') =>
+  focus === 'both' ? 'Reading & Writing' : capitalize(focus);
+
+export const ProfileView: React.FC<ProfileViewProps> = ({
+  readingHistory,
+  writingHistory,
+  onOpenAuth,
+  onGoHistory,
+  onRestartOnboarding,
+}) => {
+  const user = useCurrentUser();
+
+  const [name, setName] = useState('');
+  const [band, setBand] = useState('');
+  const [examDate, setExamDate] = useState('');
+  const [level, setLevel] = useState('');
+  const [focus, setFocus] = useState('');
+  const [dailyGoal, setDailyGoal] = useState('2');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSaved, setPasswordSaved] = useState(false);
+  const [passwordSaving, setPasswordSaving] = useState(false);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setName(user.name);
+    setBand(user.profile.targetBand !== null ? String(user.profile.targetBand) : '');
+    setExamDate(user.profile.examDate);
+    setLevel(user.profile.level ?? '');
+    setFocus(user.profile.focus ?? '');
+    setDailyGoal(String(user.profile.dailyGoal || 2));
+  }, [user]);
+
+  if (!user) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <section className="rounded-3xl border border-dashed border-[#e8c9b4] bg-[#fffdf9] px-6 py-16 text-center">
+          <UserCircle className="w-12 h-12 mx-auto text-[#b0643f]" />
+          <h1 className="mt-4 font-display text-3xl font-semibold text-[#2e2a27]">
+            Sign in to see your profile
+          </h1>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#6a625b]">
+            Keep your target band, exam date and study goal together on this device.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('signin')}
+              className="h-10 px-5 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('signup')}
+              className="h-10 px-5 rounded-xl border border-[#d3c9bc] text-[#2e2a27] hover:bg-[#2e2a27] hover:text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              Create account
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const memberSince = (() => {
+    const date = new Date(user.createdAt);
+    return Number.isNaN(date.getTime())
+      ? ''
+      : date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  })();
+
+  const bestReading = readingHistory.length
+    ? Math.max(...readingHistory.map((item) => item.bandScore))
+    : null;
+  const bestWriting = writingHistory.length
+    ? Math.max(...writingHistory.map((item) => item.result.overall_band))
+    : null;
+
+  const daysToExam = user.profile.examDate
+    ? Math.ceil(
+        (new Date(user.profile.examDate + 'T00:00:00').getTime() -
+          new Date(new Date().toDateString()).getTime()) /
+          86400000
+      )
+    : null;
+
+  const handleSave = (event: React.FormEvent) => {
+    event.preventDefault();
+    setSaveError(null);
+    setSaved(false);
+
+    const levelValue =
+      level === 'beginner' || level === 'intermediate' || level === 'advanced' ? level : null;
+    const focusValue = focus === 'reading' || focus === 'writing' || focus === 'both' ? focus : null;
+
+    try {
+      updateProfile({
+        name,
+        profile: {
+          targetBand: band ? Number(band) : null,
+          examDate,
+          level: levelValue,
+          focus: focusValue,
+          dailyGoal: Number(dailyGoal) || 2,
+        },
+      });
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save your profile.');
+    }
+  };
+
+  const handleChangePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setPasswordError(null);
+    setPasswordSaved(false);
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New passwords do not match.');
+      return;
+    }
+
+    setPasswordSaving(true);
+    try {
+      await changePassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordSaved(true);
+      window.setTimeout(() => setPasswordSaved(false), 2000);
+    } catch (err) {
+      setPasswordError(
+        err instanceof Error ? err.message : 'Could not update your password. Please try again.'
+      );
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setDeleteError(null);
+    setDeleting(true);
+    try {
+      await deleteAccount(deletePassword);
+      setDeletePassword('');
+      setDeleteOpen(false);
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : 'Could not delete your account. Please try again.'
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      {/* Cover + identity */}
+      <section>
+        <div className="h-36 rounded-3xl bg-gradient-to-br from-[#7a4a33] via-[#9a5a3a] to-[#c47f5c]" />
+        <div className="px-2 sm:px-6">
+          <div className="-mt-12 flex items-end gap-4">
+            <span
+              className="w-24 h-24 rounded-full ring-4 ring-[#f6f2eb] text-white text-2xl font-bold flex items-center justify-center flex-shrink-0"
+              style={{ backgroundColor: user.avatarColor }}
+            >
+              {initialsFor(user.name)}
+            </span>
+          </div>
+
+          <div className="mt-3">
+            <h1 className="font-display text-3xl font-semibold text-[#2e2a27]">{user.name}</h1>
+            <p className="text-sm text-[#8e857d]">{user.email}</p>
+            {memberSince && <p className="mt-1 text-xs text-[#8e857d]">Member since {memberSince}</p>}
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {user.profile.targetBand !== null && (
+                <span className="px-2.5 py-1 rounded-full bg-[#f6ece3] border border-[#e8c9b4] text-[11px] font-bold text-[#8f4f31]">
+                  Target band {user.profile.targetBand.toFixed(1)}
+                </span>
+              )}
+              {user.profile.level && (
+                <span className="px-2.5 py-1 rounded-full bg-[#f6ece3] border border-[#e8c9b4] text-[11px] font-bold text-[#8f4f31]">
+                  Level: {capitalize(user.profile.level)}
+                </span>
+              )}
+              {user.profile.focus && (
+                <span className="px-2.5 py-1 rounded-full bg-[#f6ece3] border border-[#e8c9b4] text-[11px] font-bold text-[#8f4f31]">
+                  Focus: {focusLabel(user.profile.focus)}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section
+        className={`grid grid-cols-2 gap-3 ${
+          user.profile.examDate ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
+        }`}
+      >
+        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
+          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+            {readingHistory.length}
+          </p>
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+            Reading tests
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
+          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+            {writingHistory.length}
+          </p>
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+            Writing tasks
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
+          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+            {bestReading === null ? '–' : bestReading.toFixed(1)}
+          </p>
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+            Best reading band
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#ebe4da] bg-[#fffdf9] p-4">
+          <p className="font-display text-3xl font-semibold text-[#2e2a27] tabular-nums">
+            {bestWriting === null ? '–' : bestWriting.toFixed(1)}
+          </p>
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+            Best writing band
+          </p>
+        </div>
+        {user.profile.examDate && daysToExam !== null && (
+          <div className="rounded-2xl border border-[#e8c9b4] bg-[#f6ece3] p-4">
+            <p className="font-display text-3xl font-semibold text-[#8f4f31] tabular-nums">
+              {daysToExam >= 0 ? daysToExam : 'Passed'}
+            </p>
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8f4f31]/70">
+              Days until exam
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Study plan */}
+      <section className="rounded-3xl border border-[#ebe4da] bg-[#fffdf9] p-6 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-[#2e2a27]">Study plan</h2>
+            <p className="mt-1 text-sm text-[#8e857d]">
+              Keep your target and daily rhythm up to date.
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={onGoHistory}
+              className="text-xs font-bold text-[#8e857d] hover:text-[#2e2a27] transition-colors cursor-pointer"
+            >
+              View records
+            </button>
+            <button
+              type="button"
+              onClick={onRestartOnboarding}
+              className="text-xs font-bold text-[#b0643f] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              Redo onboarding
+            </button>
+          </div>
+        </div>
+
+        <form className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4" onSubmit={handleSave}>
+          <div>
+            <label htmlFor="profile-name" className={labelClass}>
+              Full name
+            </label>
+            <input
+              id="profile-name"
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoComplete="name"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="profile-band" className={labelClass}>
+              Target band
+            </label>
+            <select
+              id="profile-band"
+              value={band}
+              onChange={(event) => setBand(event.target.value)}
+              className={inputClass}
+            >
+              <option value="">Not set</option>
+              {BAND_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option.toFixed(1)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="profile-exam-date" className={labelClass}>
+              Exam date
+            </label>
+            <input
+              id="profile-exam-date"
+              type="date"
+              value={examDate}
+              onChange={(event) => setExamDate(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="profile-level" className={labelClass}>
+              Current level
+            </label>
+            <select
+              id="profile-level"
+              value={level}
+              onChange={(event) => setLevel(event.target.value)}
+              className={inputClass}
+            >
+              <option value="">Not set</option>
+              <option value="beginner">Beginner (≈ band 4–5)</option>
+              <option value="intermediate">Intermediate (≈ band 5.5–6.5)</option>
+              <option value="advanced">Advanced (band 7+)</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="profile-focus" className={labelClass}>
+              Focus
+            </label>
+            <select
+              id="profile-focus"
+              value={focus}
+              onChange={(event) => setFocus(event.target.value)}
+              className={inputClass}
+            >
+              <option value="">Not set</option>
+              <option value="reading">Reading</option>
+              <option value="writing">Writing</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="profile-goal" className={labelClass}>
+              Daily goal
+            </label>
+            <select
+              id="profile-goal"
+              value={dailyGoal}
+              onChange={(event) => setDailyGoal(event.target.value)}
+              className={inputClass}
+            >
+              <option value="1">1 test per day</option>
+              <option value="2">2 tests per day</option>
+              <option value="3">3 tests per day</option>
+            </select>
+          </div>
+
+          {saveError && (
+            <div
+              role="alert"
+              className="sm:col-span-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+            >
+              {saveError}
+            </div>
+          )}
+
+          <div className="sm:col-span-2 flex items-center gap-3">
+            <button
+              type="submit"
+              className="h-10 px-5 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              Save changes
+            </button>
+            {saved && (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                <CheckCircle2 className="w-4 h-4" />
+                Saved
+              </span>
+            )}
+          </div>
+        </form>
+      </section>
+
+      {/* Security */}
+      <section className="rounded-3xl border border-[#ebe4da] bg-[#fffdf9] p-6 sm:p-7">
+        <h2 className="font-display text-2xl font-semibold text-[#2e2a27]">Security</h2>
+        <p className="mt-1 text-sm text-[#8e857d]">Change the password for this local account.</p>
+
+        <form className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3" onSubmit={handleChangePassword}>
+          <div>
+            <label htmlFor="security-current" className={labelClass}>
+              Current password
+            </label>
+            <input
+              id="security-current"
+              type="password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              autoComplete="current-password"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="security-new" className={labelClass}>
+              New password
+            </label>
+            <input
+              id="security-new"
+              type="password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              autoComplete="new-password"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="security-confirm" className={labelClass}>
+              Confirm new password
+            </label>
+            <input
+              id="security-confirm"
+              type="password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              autoComplete="new-password"
+              className={inputClass}
+            />
+          </div>
+
+          {passwordError && (
+            <div
+              role="alert"
+              className="sm:col-span-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+            >
+              {passwordError}
+            </div>
+          )}
+
+          <div className="sm:col-span-3 flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={passwordSaving}
+              className="h-10 px-5 rounded-xl bg-[#b0643f] hover:bg-[#8f4f31] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {passwordSaving ? 'Updating…' : 'Update password'}
+            </button>
+            {passwordSaved && (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                <CheckCircle2 className="w-4 h-4" />
+                Password updated
+              </span>
+            )}
+          </div>
+        </form>
+      </section>
+
+      {/* Danger zone */}
+      <section className="rounded-3xl border border-rose-200 bg-[#fffdf9] p-6 sm:p-7">
+        <h2 className="font-display text-2xl font-semibold text-rose-800">Danger zone</h2>
+        <p className="mt-1 text-sm text-[#8e857d]">
+          Sign out of this device or remove your local account.
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => signOut()}
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[#d3c9bc] text-[#2e2a27] hover:bg-[#2e2a27] hover:text-white text-sm font-bold transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign out
+          </button>
+          {!deleteOpen && (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteOpen(true);
+                setDeleteError(null);
+              }}
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-sm font-bold transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete account
+            </button>
+          )}
+        </div>
+
+        {deleteOpen && (
+          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4">
+            <p className="text-xs font-semibold text-rose-800">
+              Confirm with your password to delete this account.
+            </p>
+            <div className="mt-3 flex flex-col sm:flex-row gap-2">
+              <input
+                type="password"
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                placeholder="Your password"
+                autoComplete="current-password"
+                aria-label="Password to confirm account deletion"
+                className={`${inputClass} bg-white`}
+              />
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting || !deletePassword}
+                className="h-11 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              >
+                {deleting ? 'Deleting…' : 'Delete account'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteOpen(false);
+                  setDeletePassword('');
+                  setDeleteError(null);
+                }}
+                className="h-11 px-4 rounded-xl text-sm font-semibold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Cancel
+              </button>
+            </div>
+
+            {deleteError && (
+              <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs font-medium text-rose-700">
+                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                {deleteError}
+              </p>
+            )}
+
+            <p className="mt-2 text-[11px] text-rose-600">
+              Your practice history stays on this device.
+            </p>
+          </div>
+        )}
+      </section>
+
+      <p className="text-center text-[11px] text-[#8e857d]">
+        Accounts are stored locally in this browser.
+      </p>
+    </div>
+  );
+};

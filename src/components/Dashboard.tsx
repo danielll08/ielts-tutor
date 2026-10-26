@@ -20,6 +20,7 @@ import { SubmissionHistoryItem } from '@/types/ielts';
 import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { ReadingSubmissionHistoryItem } from '@/types/reading';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
+import { useCurrentUser } from '@/lib/useCurrentUser';
 import { EditorialHero } from './EditorialHero';
 
 const TARGET_BAND_KEY = 'ielts_target_band';
@@ -58,6 +59,7 @@ interface DashboardProps {
   onGoHistory: () => void;
   onGoVocab: () => void;
   onGoGuides: () => void;
+  onOpenAuth?: (mode: 'signin' | 'signup') => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
@@ -68,7 +70,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onGoHistory,
   onGoVocab,
   onGoGuides,
+  onOpenAuth,
 }) => {
+  const user = useCurrentUser();
   const [targetBand, setTargetBand] = useState(7);
   const [calcTable, setCalcTable] = useState<keyof typeof RAW_SCORE_TABLES>('reading_ac');
   const [rawScore, setRawScore] = useState(30);
@@ -84,6 +88,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
       console.error('Failed to load target band:', e);
     }
   }, []);
+
+  useEffect(() => {
+    if (user?.profile.targetBand != null) setTargetBand(user.profile.targetBand);
+  }, [user?.profile.targetBand]);
 
   const handleTargetChange = (band: number) => {
     setTargetBand(band);
@@ -175,6 +183,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
     ? Math.ceil((new Date(examDate + 'T00:00:00').getTime() - new Date(new Date().toDateString()).getTime()) / 86400000)
     : null;
   const plan = planFor(daysLeft);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const firstName = user?.name.trim().split(' ')[0] || '';
+  const todayKey = dayKey(new Date());
+  const testsToday = stats.activity.filter((item) => dayKey(item.time) === todayKey).length;
+  const dailyGoal = user?.profile.dailyGoal || 2;
+  const goalReached = testsToday >= dailyGoal;
+  const ringRadius = 28;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - Math.min(1, testsToday / dailyGoal));
+  const examDateLabel = examDate
+    ? new Date(examDate + 'T00:00:00').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : '';
   const weekAgo = Date.now() - 7 * 86400000;
   const readingThisWeek = stats.activity.filter((a) => a.kind === 'Reading' && a.time.getTime() >= weekAgo).length;
   const writingThisWeek = stats.activity.filter((a) => a.kind === 'Writing' && a.time.getTime() >= weekAgo).length;
@@ -200,7 +225,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div className="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <EditorialHero
-        kicker="Your IELTS journey"
+        kicker={user ? `${greeting}, ${firstName}` : 'Your IELTS journey'}
         title={
           <>
             Keep going — every test <em>moves your band.</em>
@@ -228,42 +253,100 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </>
         }
         aside={
-          <div className="w-full lg:w-[320px] grid grid-cols-2 gap-px bg-[#ebe4da] border border-[#ebe4da] rounded-xl overflow-hidden">
-            <div className="bg-[#fffdf9] p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
-                <Target className="w-3.5 h-3.5" />
-                Target
+          <div className="w-full lg:w-[320px] space-y-3">
+            <div className="bg-[#fffdf9] border border-[#ebe4da] rounded-xl p-4 flex items-center gap-4">
+              <div className="relative w-20 h-20 flex-shrink-0">
+                <svg viewBox="0 0 72 72" className="w-20 h-20 -rotate-90" aria-hidden="true">
+                  <circle cx="36" cy="36" r="28" fill="none" stroke="#f3eee6" strokeWidth="7" />
+                  <circle
+                    cx="36"
+                    cy="36"
+                    r="28"
+                    fill="none"
+                    stroke="#b0643f"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-[#2e2a27] tabular-nums">
+                  {testsToday}/{dailyGoal}
+                </span>
               </div>
-              <select
-                value={targetBand}
-                onChange={(e) => handleTargetChange(Number(e.target.value))}
-                className="mt-1 w-full bg-transparent font-display text-4xl font-semibold text-[#2e2a27] tabular-nums focus:outline-none cursor-pointer"
-                aria-label="Target band"
-              >
-                {BAND_OPTIONS.map((b) => (
-                  <option key={b} value={b}>
-                    {b.toFixed(1)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="bg-[#fffdf9] p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
-                <TrendingUp className="w-3.5 h-3.5" />
-                Estimated
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+                  <Flame className="w-3.5 h-3.5" />
+                  Today
+                </div>
+                <p className="mt-1 text-sm font-bold text-[#2e2a27]">
+                  {testsToday}/{dailyGoal} tests today
+                </p>
+                <p className="mt-0.5 text-xs text-[#8e857d]">
+                  {goalReached ? 'Goal reached — nice work!' : `${dailyGoal - testsToday} to go`}
+                </p>
+                {!user && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth?.('signin')}
+                    className="mt-1.5 text-[11px] font-bold text-[#b0643f] hover:underline cursor-pointer"
+                  >
+                    Sign in to set your own goal
+                  </button>
+                )}
               </div>
-              <div className="mt-1 font-display text-4xl font-semibold text-[#b0643f] tabular-nums">{fmt(stats.estimated)}</div>
             </div>
-            <div className="col-span-2 bg-[#f6ece3] px-4 py-3 text-xs text-[#6a625b] leading-relaxed">
-              {gap === null
-                ? 'Complete a Reading or Writing test to get your first estimate.'
-                : gap <= 0
-                ? 'You are at or above your target. Keep practising under timed conditions.'
-                : `About ${gap.toFixed(1)} band${gap === 1 ? '' : 's'} to go. Focus on your weaker skill below.`}
+
+            <div className="grid grid-cols-2 gap-px bg-[#ebe4da] border border-[#ebe4da] rounded-xl overflow-hidden">
+              <div className="bg-[#fffdf9] p-4">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+                  <Target className="w-3.5 h-3.5" />
+                  Target
+                </div>
+                <select
+                  value={targetBand}
+                  onChange={(e) => handleTargetChange(Number(e.target.value))}
+                  className="mt-1 w-full bg-transparent font-display text-4xl font-semibold text-[#2e2a27] tabular-nums focus:outline-none cursor-pointer"
+                  aria-label="Target band"
+                >
+                  {BAND_OPTIONS.map((b) => (
+                    <option key={b} value={b}>
+                      {b.toFixed(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="bg-[#fffdf9] p-4">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e857d]">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  Estimated
+                </div>
+                <div className="mt-1 font-display text-4xl font-semibold text-[#b0643f] tabular-nums">{fmt(stats.estimated)}</div>
+              </div>
+              <div className="col-span-2 bg-[#f6ece3] px-4 py-3 text-xs text-[#6a625b] leading-relaxed">
+                {gap === null
+                  ? 'Complete a Reading or Writing test to get your first estimate.'
+                  : gap <= 0
+                  ? 'You are at or above your target. Keep practising under timed conditions.'
+                  : `About ${gap.toFixed(1)} band${gap === 1 ? '' : 's'} to go. Focus on your weaker skill below.`}
+              </div>
             </div>
           </div>
         }
       />
+
+      {examDate && daysLeft !== null && (
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-[#e8c9b4] bg-[#f6ece3] px-4 py-2.5 text-xs font-semibold text-[#8f4f31]">
+          <CalendarDays className="w-3.5 h-3.5 flex-shrink-0" />
+          {daysLeft >= 0 ? (
+            <span>
+              {daysLeft} day{daysLeft === 1 ? '' : 's'} to your exam · {examDateLabel}
+            </span>
+          ) : (
+            <span>Exam date passed — update it in your profile</span>
+          )}
+        </div>
+      )}
 
       {/* Skill cards + activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-px bg-[#ebe4da] border border-[#ebe4da] rounded-2xl overflow-hidden">

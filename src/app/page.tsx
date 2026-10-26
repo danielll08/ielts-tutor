@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Navbar, AppTab } from '@/components/Navbar';
 import { GuidesView } from '@/components/GuidesView';
 import { VocabTrainer } from '@/components/VocabTrainer';
@@ -12,6 +12,9 @@ import { EssayEditor } from '@/components/EssayEditor';
 import { GradingResultView } from '@/components/GradingResultView';
 import { TopicLibraryModal } from '@/components/TopicLibraryModal';
 import { SettingsModal } from '@/components/SettingsModal';
+import { AuthModal } from '@/components/AuthModal';
+import { OnboardingWizard } from '@/components/OnboardingWizard';
+import { ProfileView } from '@/components/ProfileView';
 import { HistoryView } from '@/components/HistoryView';
 import { ReadingModule } from '@/components/ReadingModule';
 import { Task1Chart } from '@/components/Task1Chart';
@@ -22,6 +25,7 @@ import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { IELTSTopic, IELTSGradingResult, SubmissionHistoryItem } from '@/types/ielts';
 import { ReadingSubmissionHistoryItem, QuestionType } from '@/types/reading';
 import { playPronunciation } from '@/lib/speech';
+import { useCurrentUser } from '@/lib/useCurrentUser';
 import {
   AlertCircle,
   X,
@@ -289,6 +293,21 @@ export default function Home() {
   const [isTopicModalOpen, setIsTopicModalOpen] = useState<boolean>(false);
   const [isDictionaryOpen, setIsDictionaryOpen] = useState<boolean>(false);
   const [dictionaryWord, setDictionaryWord] = useState<string>('');
+  const [authModal, setAuthModal] = useState<{ open: boolean; mode: 'signin' | 'signup' }>({
+    open: false,
+    mode: 'signin',
+  });
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const onboardingShownRef = useRef(false);
+
+  const currentUser = useCurrentUser();
+
+  useEffect(() => {
+    if (!currentUser || currentUser.profile.onboarded) return;
+    if (onboardingShownRef.current) return;
+    onboardingShownRef.current = true;
+    setOnboardingOpen(true);
+  }, [currentUser]);
 
   // API Key & Local Storage
   const [apiKey, setApiKey] = useState<string>('');
@@ -542,6 +561,7 @@ export default function Home() {
             if (tab === 'reading') setReadingPreset(null);
           }}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
           hasApiKey={Boolean(apiKey)}
         />
       )}
@@ -584,6 +604,7 @@ export default function Home() {
             onGoHistory={() => setActiveTab('history')}
             onGoVocab={() => setActiveTab('vocab')}
             onGoGuides={() => setActiveTab('guides')}
+            onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
           />
         )}
 
@@ -1045,6 +1066,18 @@ export default function Home() {
             />
           </div>
         )}
+        {/* ======================================================== */}
+        {/* VIEW 4: PROFILE (ACCOUNT)                               */}
+        {/* ======================================================== */}
+        {activeTab === 'profile' && (
+          <ProfileView
+            readingHistory={readingHistory}
+            writingHistory={history}
+            onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+            onGoHistory={() => setActiveTab('history')}
+            onRestartOnboarding={() => setOnboardingOpen(true)}
+          />
+        )}
       </main>
 
       {/* Footer (Figma Style) */}
@@ -1104,6 +1137,29 @@ export default function Home() {
         apiKey={apiKey}
         onSaveApiKey={handleSaveApiKey}
       />
+
+      <AuthModal
+        open={authModal.open}
+        initialMode={authModal.mode}
+        onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+        onSignedUp={() => {
+          setAuthModal((prev) => ({ ...prev, open: false }));
+          onboardingShownRef.current = true;
+          setOnboardingOpen(true);
+        }}
+        onSignedIn={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+      />
+
+      {onboardingOpen && currentUser && (
+        <OnboardingWizard
+          open={onboardingOpen}
+          user={currentUser}
+          onDone={() => {
+            setOnboardingOpen(false);
+            setActiveTab('home');
+          }}
+        />
+      )}
     </div>
   );
 }
