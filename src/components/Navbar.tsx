@@ -11,11 +11,22 @@ import {
   Layers,
   ChevronDown,
   LogOut,
+  AlertTriangle,
+  Trophy,
 } from 'lucide-react';
 import { signOut } from '@/lib/auth';
 import { useCurrentUser } from '@/lib/useCurrentUser';
 
-export type AppTab = 'home' | 'writing' | 'reading' | 'history' | 'vocab' | 'guides' | 'profile';
+export type AppTab =
+  | 'home'
+  | 'writing'
+  | 'reading'
+  | 'history'
+  | 'vocab'
+  | 'guides'
+  | 'profile'
+  | 'mistakes'
+  | 'achievements';
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -62,6 +73,11 @@ const NAV_ITEMS: {
   },
 ];
 
+const ACCOUNT_LINKS: { id: AppTab; label: string; Icon: typeof BookOpen }[] = [
+  { id: 'mistakes', label: 'Mistake notebook', Icon: AlertTriangle },
+  { id: 'achievements', label: 'Achievements', Icon: Trophy },
+];
+
 const initialsFor = (name: string) =>
   name
     .split(' ')
@@ -101,8 +117,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b-2 border-[#e5e7eb]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 gap-1 sm:gap-2">
           {/* Logo / Home */}
           <button
             type="button"
@@ -118,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Module navigation */}
-          <nav className="flex items-center gap-0 sm:gap-1" aria-label="Modules">
+          <nav className="flex min-w-0 items-center gap-0.5 sm:gap-1" aria-label="Modules">
             {NAV_ITEMS.map(({ id, label, Icon, activeClass, iconClass }) => {
               const isActive = activeTab === id;
               return (
@@ -126,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`flex items-center gap-1.5 h-10 rounded-xl border-2 px-2 sm:px-3 text-[13px] font-extrabold uppercase tracking-wide transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1.5 h-10 rounded-xl border-2 px-1.5 sm:px-3 text-[13px] font-extrabold uppercase tracking-wide transition-colors cursor-pointer ${
                     isActive
                       ? activeClass
                       : 'border-transparent text-[#8a8a8a] hover:bg-[#f1f4f8]'
@@ -212,6 +228,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span>Records</span>
                       </button>
 
+                      {ACCOUNT_LINKS.map(({ id, label, Icon }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab(id);
+                            setIsDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-left transition-colors cursor-pointer ${
+                            activeTab === id
+                              ? 'bg-stone-100 text-stone-900 font-medium'
+                              : 'text-stone-700 hover:bg-stone-50'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 text-stone-400" />
+                          <span>{label}</span>
+                        </button>
+                      ))}
+
                       <button
                         type="button"
                         onClick={() => {
@@ -251,17 +286,34 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             ) : (
               <>
+                {/* No account menu when signed out: icon links where there is room */}
+                {ACCOUNT_LINKS.map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveTab(id)}
+                    title={label}
+                    aria-label={label}
+                    className={`hidden lg:flex h-10 w-10 items-center justify-center rounded-xl border-2 transition-colors cursor-pointer ${
+                      activeTab === id
+                        ? 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]'
+                        : 'border-transparent text-[#8a8a8a] hover:bg-[#f1f4f8]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </button>
+                ))}
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signin')}
-                  className="btn-3d h-10 rounded-2xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-3 sm:px-4 text-sm font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer whitespace-nowrap"
+                  className="btn-3d hidden sm:inline-flex items-center h-10 rounded-2xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-3 sm:px-4 text-sm font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer whitespace-nowrap"
                 >
                   Sign in
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signup')}
-                  className="btn-3d h-10 rounded-2xl border-[#1d4ed8] bg-[#2563eb] px-3 sm:px-4 text-sm font-extrabold uppercase tracking-wide text-white cursor-pointer whitespace-nowrap"
+                  className="btn-3d h-10 rounded-2xl border-[#1d4ed8] bg-[#2563eb] px-3 sm:px-4 text-xs sm:text-sm font-extrabold uppercase tracking-normal sm:tracking-wide text-white cursor-pointer whitespace-nowrap"
                 >
                   Get started
                 </button>

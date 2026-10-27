@@ -1008,9 +1008,9 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
 
       {/* Study area */}
       <section className="space-y-4 min-w-0">
-        {/* Toolbar: deck, status filter and progress in one row */}
-        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-2.5 flex flex-col lg:flex-row lg:items-center gap-2.5">
-          <label className="relative block lg:w-72 flex-shrink-0">
+        {/* Toolbar: deck, status filter and progress; wraps instead of squeezing the tabs */}
+        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-2.5 flex flex-wrap items-center gap-2">
+          <label className="relative block w-full sm:w-64 flex-shrink-0">
             <span className="sr-only">Deck</span>
             <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1d4ed8] pointer-events-none" />
             <select
@@ -1039,7 +1039,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
             Add word
           </button>
 
-          <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Show">
+          <div className="flex flex-wrap flex-shrink-0 gap-1" role="group" aria-label="Show">
             {[
               { id: 'all', label: 'All', count: allCards.length },
               { id: 'due', label: 'Due', count: dueCount },
@@ -1054,7 +1054,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
                   setReview(null);
                 }}
                 aria-pressed={statusFilter === f.id}
-                className={`flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm whitespace-nowrap transition-colors cursor-pointer ${
+                className={`flex flex-shrink-0 items-center gap-1.5 h-9 px-3.5 rounded-full text-sm whitespace-nowrap transition-colors cursor-pointer ${
                   statusFilter === f.id ? 'bg-[#eff6ff] text-[#1d4ed8] font-semibold' : 'text-[#6b6b6b] font-medium hover:bg-[#f7f9fc]'
                 }`}
               >
@@ -1064,15 +1064,15 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
             ))}
           </div>
 
-          <div className="lg:ml-auto flex items-center gap-3 px-1.5">
-            <div className="w-24 h-1.5 rounded-full bg-[#e5e7eb] overflow-hidden" aria-hidden>
+          <div className="flex min-w-[160px] flex-1 items-center gap-3 px-1.5">
+            <div className="flex-1 min-w-[48px] h-1.5 rounded-full bg-[#e5e7eb] overflow-hidden" aria-hidden>
               <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
             </div>
             <span className="text-xs font-semibold text-[#6b6b6b] tabular-nums whitespace-nowrap">{pct}% mastered</span>
             <button
               type="button"
               onClick={resetProgress}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-[#a6a6a6] hover:text-[#1d4ed8] hover:bg-[#f7f9fc] cursor-pointer"
+              className="w-8 h-8 flex flex-shrink-0 items-center justify-center rounded-full text-[#a6a6a6] hover:text-[#1d4ed8] hover:bg-[#f7f9fc] cursor-pointer"
               title="Reset progress"
               aria-label="Reset progress"
             >

@@ -17,10 +17,21 @@ import {
   CalendarDays,
   GraduationCap,
   Layers,
+  AlertTriangle,
+  X,
 } from 'lucide-react';
 import { SubmissionHistoryItem } from '@/types/ielts';
 import { ReadingSubmissionHistoryItem } from '@/types/reading';
 import { useCurrentUser } from '@/lib/useCurrentUser';
+import {
+  Achievement,
+  computeAchievements,
+  getSeenAchievements,
+  loadAchievementData,
+  saveSeenAchievements,
+} from '@/lib/achievements';
+import { getMistakes, getReviewed } from '@/lib/mistakes';
+import { ACHIEVEMENT_TONES, AchievementIcon } from './AchievementsView';
 
 const TARGET_BAND_KEY = 'ielts_target_band';
 const EXAM_DATE_KEY = 'ielts_exam_date';
@@ -58,6 +69,8 @@ interface DashboardProps {
   onGoHistory: () => void;
   onGoVocab: () => void;
   onGoGuides: () => void;
+  onGoAchievements: () => void;
+  onGoMistakes: () => void;
   onOpenAuth?: (mode: 'signin' | 'signup') => void;
 }
 
@@ -69,6 +82,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onGoHistory,
   onGoVocab,
   onGoGuides,
+  onGoAchievements,
+  onGoMistakes,
   onOpenAuth,
 }) => {
   const user = useCurrentUser();
@@ -91,6 +106,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
   useEffect(() => {
     if (user?.profile.targetBand != null) setTargetBand(user.profile.targetBand);
   }, [user?.profile.targetBand]);
+
+  const [badges, setBadges] = useState<Achievement[]>([]);
+  const [openMistakes, setOpenMistakes] = useState(0);
+  const [newBadges, setNewBadges] = useState<Achievement[]>([]);
+
+  useEffect(() => {
+    setBadges(computeAchievements(loadAchievementData()));
+    const reviewed = getReviewed();
+    setOpenMistakes(getMistakes().filter((m) => !reviewed.has(m.key)).length);
+  }, [readingHistory, writingHistory]);
+
+  // New-badge toast: announce badges unlocked since the last visit to Home, then remember them
+  useEffect(() => {
+    const unlocked = computeAchievements(loadAchievementData()).filter((b) => b.unlocked);
+    const seen = getSeenAchievements();
+    const fresh = unlocked.filter((b) => !seen.has(b.id));
+    if (fresh.length === 0) return;
+    setNewBadges(fresh);
+    saveSeenAchievements([...Array.from(seen), ...fresh.map((b) => b.id)]);
+  }, []);
+
+  useEffect(() => {
+    if (newBadges.length === 0) return;
+    const timer = window.setTimeout(() => setNewBadges([]), 5000);
+    return () => window.clearTimeout(timer);
+  }, [newBadges]);
 
   const handleTargetChange = (band: number) => {
     setTargetBand(band);
@@ -415,6 +456,81 @@ export const Dashboard: React.FC<DashboardProps> = ({
           );
         })}
       </div>
+
+      {/* Achievements & mistake notebook */}
+      <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border-2 border-[#e5e7eb] bg-white px-5 py-4">
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-[#ffc800] text-white">
+          <Trophy className="w-5 h-5" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="font-black text-[#3c3c3c]">
+            Achievements{' '}
+            <span className="tabular-nums text-[#b38600]">
+              {badges.filter((b) => b.unlocked).length}/{badges.length || 12}
+            </span>
+          </h3>
+          <p className="text-xs text-[#8a8a8a]">Badges for steady practice</p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {badges
+            .filter((b) => b.unlocked)
+            .slice(-3)
+            .map((b) => (
+              <span
+                key={b.id}
+                title={b.title}
+                className={`flex h-8 w-8 items-center justify-center rounded-xl text-white ${ACHIEVEMENT_TONES[b.tone].bg}`}
+              >
+                <AchievementIcon badge={b} className="w-4 h-4" />
+              </span>
+            ))}
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onGoMistakes}
+            className="flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-[#6b6b6b] hover:bg-[#f7f9fc] cursor-pointer whitespace-nowrap"
+          >
+            <AlertTriangle className="w-4 h-4 text-[#ff4b4b]" />
+            Mistake notebook ({openMistakes})
+          </button>
+          <button
+            type="button"
+            onClick={onGoAchievements}
+            className="flex h-9 items-center gap-1 rounded-full px-3 text-sm font-extrabold text-[#1d4ed8] hover:bg-[#eff6ff] cursor-pointer whitespace-nowrap"
+          >
+            View all
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </section>
+
+      {newBadges.length > 0 && (
+        <div
+          role="status"
+          className="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border-2 border-[#e5e7eb] bg-white py-3 pl-3 pr-2 shadow-lg animate-pop-in"
+        >
+          <span
+            className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-white ${ACHIEVEMENT_TONES[newBadges[0].tone].bg}`}
+          >
+            <AchievementIcon badge={newBadges[0]} className="w-5 h-5" />
+          </span>
+          <button type="button" onClick={onGoAchievements} className="min-w-0 text-left cursor-pointer">
+            <span className="block text-sm font-black text-[#3c3c3c] truncate">New badge: {newBadges[0].title}</span>
+            {newBadges.length > 1 && (
+              <span className="block text-xs text-[#8a8a8a]">+{newBadges.length - 1} more unlocked</span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setNewBadges([])}
+            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#a6a6a6] hover:bg-[#f7f9fc] hover:text-[#3c3c3c] cursor-pointer"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Streak & weekly activity */}
       <section className="bg-[#ffffff] rounded-3xl border-2 border-[#e5e7eb] p-6">

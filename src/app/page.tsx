@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Navbar, AppTab } from '@/components/Navbar';
 import { GuidesView } from '@/components/GuidesView';
+import { MistakesView } from '@/components/MistakesView';
+import { AchievementsView } from '@/components/AchievementsView';
 import { VocabTrainer } from '@/components/VocabTrainer';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Dashboard } from '@/components/Dashboard';
@@ -538,6 +540,12 @@ export default function Home() {
     );
   });
 
+  // Open Reading pre-filtered to one question type (from Guides and the mistake notebook)
+  const handlePractiseType = (type: QuestionType) => {
+    setReadingPreset({ type, nonce: Date.now() });
+    setActiveTab('reading');
+  };
+
   const bestBandByTitle = useMemo(() => {
     const best: Record<string, number> = {};
     history.forEach((entry) => {
@@ -604,22 +612,34 @@ export default function Home() {
             onGoHistory={() => setActiveTab('history')}
             onGoVocab={() => setActiveTab('vocab')}
             onGoGuides={() => setActiveTab('guides')}
+            onGoAchievements={() => setActiveTab('achievements')}
+            onGoMistakes={() => setActiveTab('mistakes')}
             onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
           />
         )}
 
         {activeTab === 'guides' && (
           <GuidesView
-            onPractiseType={(type) => {
-              setReadingPreset({ type, nonce: Date.now() });
-              setActiveTab('reading');
-            }}
+            onPractiseType={handlePractiseType}
             onGoWriting={() => {
               setActiveTab('writing');
               setExamMode('catalog');
             }}
           />
         )}
+
+        {activeTab === 'mistakes' && (
+          <MistakesView
+            onPractiseType={handlePractiseType}
+            onGoGuides={() => setActiveTab('guides')}
+            onGoReading={() => {
+              setReadingPreset(null);
+              setActiveTab('reading');
+            }}
+          />
+        )}
+
+        {activeTab === 'achievements' && <AchievementsView />}
 
         {activeTab === 'vocab' && <VocabTrainer onOpenDictionary={(w) => handleOpenDictionary(w)} />}
 
