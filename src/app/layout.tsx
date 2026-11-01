@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './dark-theme.css';
+import './library.css';
+import './workspace.css';
 import { themeInitScript } from '@/lib/theme';
 
 export const metadata: Metadata = {
@@ -20,7 +22,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=DM+Serif+Display&display=swap"
           rel="stylesheet"
         />
       </head>

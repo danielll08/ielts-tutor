@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #f7f9fc;
-  --foreground: #3c3c3c;
+  --background: #f5f7f7;
+  --foreground: #233d3b;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --primary-light: #eff6ff;
@@ -14,20 +14,20 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Editorial type: serif display for page and section titles, a geometric sans for smaller headings */
+/* A consistent, readable typeface across the practice library and study tools. */
 h1, h2 {
-  font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-optical-sizing: auto;
   letter-spacing: -0.015em;
 }
 h3 {
-  font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   letter-spacing: -0.01em;
 }
 

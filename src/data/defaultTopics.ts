@@ -5,6 +5,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Line Graph
   {
     id: 't1-urban-population',
+    imageUrl: '/images/library/urban-population.webp',
+    imageAlt: 'A dense city skyline seen from above',
     title: 'Global Urban and Rural Populations (1950 - 2050)',
     category: 'Demographics & Society',
     type: 'task1_academic',
@@ -61,6 +63,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Bar Chart
   {
     id: 't1-renewable-energy',
+    imageUrl: '/images/library/renewable-energy.webp',
+    imageAlt: 'Wind turbines generating electricity at sunset',
     title: 'Renewable Electricity Generation by Source (2015 vs 2025)',
     category: 'Energy & Environment',
     type: 'task1_academic',
@@ -112,6 +116,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Pie Chart
   {
     id: 't1-household-spending',
+    imageUrl: '/images/library/household-spending.webp',
+    imageAlt: 'Household financial documents and a calculator on a desk',
     title: 'Average Metropolitan Household Expenditure',
     category: 'Economics & Consumer Studies',
     type: 'task1_academic',
@@ -146,6 +152,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Process Diagram
   {
     id: 't1-tea-manufacturing',
+    imageUrl: '/images/library/tea-manufacturing.webp',
+    imageAlt: 'A cup of tea with biscuits on a table',
     title: 'The Manufacturing Process of Commercial Black Tea',
     category: 'Manufacturing & Engineering',
     type: 'task1_academic',
@@ -178,6 +186,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 2 - AI and Employment
   {
     id: 't2-ai-jobs',
+    imageUrl: '/images/library/ai-employment.webp',
+    imageAlt: 'A humanoid robot representing workplace automation',
     title: 'Artificial Intelligence and Employment',
     category: 'Technology & Labour Markets',
     type: 'task2',
@@ -201,6 +211,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 2 - Environment
   {
     id: 't2-environmental-responsibility',
+    imageUrl: '/images/library/environmental-policy.webp',
+    imageAlt: 'Sunlight filtering through a green forest',
     title: 'Individual Action vs Government Intervention in Climate Change',
     category: 'Environmental Policy',
     type: 'task2',
@@ -223,6 +235,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 2 - Education
   {
     id: 't2-university-education',
+    imageUrl: '/images/library/university-education.webp',
+    imageAlt: 'University buildings surrounding a green campus',
     title: 'The Core Purpose of Tertiary Education',
     category: 'Higher Education',
     type: 'task2',
@@ -245,6 +259,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 1 General - Letter
   {
     id: 't1-general-complaint-letter',
+    imageUrl: '/images/library/public-park.webp',
+    imageAlt: 'A shaded path through a green public park',
     title: 'Formal Letter to Municipal Council on Public Park Neglect',
     category: 'Civic Affairs',
     type: 'task1_general',

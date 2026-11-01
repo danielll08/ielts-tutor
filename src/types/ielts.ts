@@ -69,6 +69,8 @@ export interface ChartConfig {
 export interface IELTSTopic {
   id: string;
   title: string;
+  imageUrl?: string;
+  imageAlt?: string;
   category: string;
   type: TaskType;
   prompt: string;

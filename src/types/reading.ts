@@ -75,6 +75,7 @@ export interface ReadingPassage {
   wordCount: number;
   takesCount?: number;
   imageUrl?: string;
+  imageAlt?: string;
   isFeatured?: boolean;
   paragraphs: ReadingParagraph[];
   questionGroups: QuestionGroup[];

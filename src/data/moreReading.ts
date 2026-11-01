@@ -6,6 +6,8 @@ export const MORE_READING_PASSAGES: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-bicycle-history',
+    imageUrl: '/images/library/bicycle.webp',
+    imageAlt: 'A bicycle parked beside a dark wall',
     title: 'The Long Road of the Bicycle',
     subtitle: 'IELTS Academic Practice - Passage 1',
     topic: 'History of Technology',
@@ -260,6 +262,8 @@ export const MORE_READING_PASSAGES: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-honeybees',
+    imageUrl: '/images/library/honeybees.webp',
+    imageAlt: 'A beekeeper tending honeybee hives in a garden',
     title: 'Why the Bees Are Disappearing',
     subtitle: 'IELTS Academic Practice - Passage 1',
     topic: 'Ecology & Agriculture',
@@ -477,6 +481,8 @@ export const MORE_READING_PASSAGES: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-colour-marketing',
+    imageUrl: '/images/library/colour-marketing.webp',
+    imageAlt: 'Swirling pigments in vivid contrasting colours',
     title: 'The Colour of Persuasion',
     subtitle: 'IELTS Academic Practice - Passage 2',
     topic: 'Marketing & Consumer Psychology',
@@ -691,6 +697,8 @@ export const MORE_READING_PASSAGES: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-vertical-farming',
+    imageUrl: '/images/library/vertical-farming.webp',
+    imageAlt: 'Potting soil, young plants and gardening tools',
     title: 'Farming Upwards: The Promise of Vertical Agriculture',
     subtitle: 'IELTS Academic Practice - Passage 2',
     topic: 'Agriculture & Technology',
@@ -908,6 +916,8 @@ export const MORE_READING_PASSAGES: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-ai-medicine',
+    imageUrl: '/images/library/ai-medicine.webp',
+    imageAlt: 'A medical professional consulting a handheld device',
     title: 'Machines at the Bedside: Artificial Intelligence in Diagnosis',
     subtitle: 'IELTS Academic Practice - Passage 3',
     topic: 'Medicine & Artificial Intelligence',
@@ -1158,6 +1168,8 @@ export const MORE_READING_PASSAGES: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-language-extinction',
+    imageUrl: '/images/library/language-extinction.webp',
+    imageAlt: 'Bookshelves preserving a rich collection of written language',
     title: 'When a Language Dies',
     subtitle: 'IELTS Academic Practice - Passage 3',
     topic: 'Linguistics & Culture',

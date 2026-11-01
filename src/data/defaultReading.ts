@@ -5,6 +5,8 @@ import { MORE_READING_PASSAGES_2 } from './moreReading2';
 export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   {
     id: 'rd-flower-power',
+    imageUrl: '/images/library/flower-power.webp',
+    imageAlt: 'Red poppies and wildflowers in a sunlit meadow',
     title: 'Flower Power',
     subtitle: 'IELTS Recent Actual Test 2026 Q1 - Test 5 Passage 3',
     topic: 'Evolutionary Psychology & Botany',
@@ -12,7 +14,6 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 860,
     takesCount: 3840,
-    imageUrl: '/images/reading/flower-power.jpg',
     isFeatured: true,
     paragraphs: [
       {
@@ -441,6 +442,8 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   },
   {
     id: 'rd-preserving-antarctic-history',
+    imageUrl: '/images/library/preserving-antarctic-history.webp',
+    imageAlt: 'A historic expedition hut in an Antarctic landscape',
     title: 'Preserving Antarctic History',
     subtitle: 'IELTS Real Test 2026 - Q1 - Reading Test 5 Passage 2',
     topic: 'History & Cold-Climate Heritage Conservation',
@@ -448,7 +451,6 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
     recommendedTimeMinutes: 20,
     wordCount: 920,
     takesCount: 3420,
-    imageUrl: '/images/reading/preserving-antarctic-history.jpg',
     isFeatured: true,
     paragraphs: [
       {
@@ -764,13 +766,14 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   },
   {
     id: 'rd-decision-making',
+    imageUrl: '/images/library/heuristics.webp',
+    imageAlt: 'An illustration of two contrasting modes of human thinking',
     title: 'Heuristics and the Dual-Process Theory of Cognition',
     topic: 'Behavioral Economics & Cognitive Psychology',
     difficulty: 'Passage 3 (Hard)',
     recommendedTimeMinutes: 20,
     wordCount: 860,
     takesCount: 3840,
-    imageUrl: '/images/reading/heuristics.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -856,13 +859,14 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   },
   {
     id: 'rd-sleep-memory',
+    imageUrl: '/images/library/sleep-memory.webp',
+    imageAlt: 'An illustration of sleep and memory connections',
     title: 'The Architecture of Sleep and Memory Consolidation',
     topic: 'Cognitive Neuroscience',
     difficulty: 'Passage 2 (Medium)',
     recommendedTimeMinutes: 20,
     wordCount: 780,
     takesCount: 2950,
-    imageUrl: '/images/reading/sleep-memory.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -978,13 +982,14 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   },
   {
     id: 'rd-biomimicry',
+    imageUrl: '/images/library/biomimicry.webp',
+    imageAlt: 'A high-speed train with an aerodynamic nose inspired by nature',
     title: 'Biomimicry: Engineering Inspired by Nature',
     topic: 'Sustainable Engineering & Materials',
     difficulty: 'Passage 1 (Easy)',
     recommendedTimeMinutes: 20,
     wordCount: 710,
     takesCount: 2180,
-    imageUrl: '/images/reading/biomimicry.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -1066,13 +1071,14 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   },
   {
     id: 'rd-indus-valley',
+    imageUrl: '/images/library/indus-valley.webp',
+    imageAlt: 'An illustration of an ancient city in the Indus Valley',
     title: 'The Enigma of the Indus Valley Civilization',
     topic: 'Archaeology & Ancient Urban Planning',
     difficulty: 'Passage 1 (Easy)',
     recommendedTimeMinutes: 20,
     wordCount: 810,
     takesCount: 1870,
-    imageUrl: '/images/reading/indus-valley.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -1168,13 +1174,14 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   },
   {
     id: 'rd-hydrothermal-vents',
+    imageUrl: '/images/library/hydrothermal-vents.webp',
+    imageAlt: 'An illustration of a deep-sea hydrothermal vent ecosystem',
     title: 'Deep-Sea Hydrothermal Vents and Chemosynthesis',
     topic: 'Oceanography & Astrobiology',
     difficulty: 'Passage 2 (Medium)',
     recommendedTimeMinutes: 20,
     wordCount: 830,
     takesCount: 1640,
-    imageUrl: '/images/reading/hydrothermal-vents.jpg',
     paragraphs: [
       {
         label: 'A',
@@ -1260,13 +1267,14 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   },
   {
     id: 'rd-urban-rewilding',
+    imageUrl: '/images/library/urban-rewilding.webp',
+    imageAlt: 'An illustration of lush greenery integrated into a modern city',
     title: 'The Renaissance of Urban Rewilding',
     topic: 'Urban Ecology & Environmental Architecture',
     difficulty: 'Passage 3 (Hard)',
     recommendedTimeMinutes: 20,
     wordCount: 880,
     takesCount: 1420,
-    imageUrl: '/images/reading/urban-rewilding.jpg',
     paragraphs: [
       {
         label: 'A',

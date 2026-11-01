@@ -7,6 +7,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Line Graph
   {
     id: 't1-international-students',
+    imageUrl: '/images/library/international-students.webp',
+    imageAlt: 'Students collaborating at a table in a library',
     title: 'International Students by Region of Origin (2000 - 2025)',
     category: 'Education & Migration',
     type: 'task1_academic',
@@ -90,6 +92,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Bar Chart
   {
     id: 't1-commuting-modes',
+    imageUrl: '/images/library/commuting.webp',
+    imageAlt: 'A passenger bus on a road beside the mountains',
     title: 'Commuter Transport Modes in Four Cities',
     category: 'Transport & Urban Planning',
     type: 'task1_academic',
@@ -165,6 +169,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Pie Chart
   {
     id: 't1-city-budget',
+    imageUrl: '/images/library/city-budget.webp',
+    imageAlt: 'Modern city office buildings viewed from below',
     title: 'Annual Spending of a City Council Budget',
     category: 'Government & Public Finance',
     type: 'task1_academic',
@@ -203,6 +209,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
   // Task 1 Academic - Process Diagram
   {
     id: 't1-glass-recycling',
+    imageUrl: '/images/library/glass-recycling.webp',
+    imageAlt: 'Colour-coded containers for sorting recyclable materials',
     title: 'How Glass Bottles Are Recycled',
     category: 'Environment & Recycling',
     type: 'task1_academic',
@@ -242,6 +250,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
   // Task 2 - Remote Working (Advantages / Disadvantages)
   {
     id: 't2-remote-working',
+    imageUrl: '/images/library/remote-working.webp',
+    imageAlt: 'A laptop, notebook and coffee on a sunlit work desk',
     title: 'Remote Working: Benefits and Drawbacks',
     category: 'Work & Lifestyle',
     type: 'task2',
@@ -266,6 +276,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
   // Task 2 - Sugar Tax (Opinion: agree / disagree)
   {
     id: 't2-sugar-tax',
+    imageUrl: '/images/library/sugar-tax.webp',
+    imageAlt: 'Cans of sugary soft drink resting on ice',
     title: 'Taxing Sugary Drinks to Improve Public Health',
     category: 'Health & Government Policy',
     type: 'task2',
@@ -290,6 +302,8 @@ export const MORE_TOPICS: IELTSTopic[] = [
   // Task 1 General - Letter (semi-formal)
   {
     id: 't1-general-neighbour-noise',
+    imageUrl: '/images/library/neighbour-noise.webp',
+    imageAlt: 'An architect reviewing building plans at a desk',
     title: 'Letter to a Neighbour About Renovation Noise',
     category: 'Community & Housing',
     type: 'task1_general',

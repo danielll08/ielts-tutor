@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { IELTSTopic } from '@/types/ielts';
 import { DEFAULT_TOPICS } from '@/data/defaultTopics';
+import { LessonCover } from './LessonCover';
 import { BookOpen, Search, X, Check, Clock, FileText, BarChart2 } from 'lucide-react';
 
 interface TopicLibraryModalProps {
@@ -43,6 +44,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close writing prompt library"
             className="text-stone-400 hover:text-stone-600 p-1.5 rounded-lg hover:bg-stone-200/50 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -85,7 +87,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
         </div>
 
         {/* Topic List */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
           {filteredTopics.length === 0 ? (
             <div className="text-center py-12 text-stone-400">
               <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-50" />
@@ -95,18 +97,24 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
             filteredTopics.map((item) => {
               const isSelected = item.id === currentTopicId;
               return (
-                <div
+                <button
                   key={item.id}
+                  type="button"
                   onClick={() => {
                     onSelectTopic(item);
                     onClose();
                   }}
-                  className={`p-5 rounded-xl border cursor-pointer transition-all ${
+                  aria-pressed={isSelected}
+                  className={`w-full overflow-hidden text-left rounded-xl border cursor-pointer transition-colors ${
                     isSelected
                       ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-200'
                       : 'border-stone-200 hover:border-stone-300 hover:bg-stone-50'
                   }`}
                 >
+                  <span className="relative block h-32">
+                    <LessonCover src={item.imageUrl} alt={item.imageAlt} subject="writing" sizes="(max-width: 640px) 100vw, 340px" />
+                  </span>
+                  <div className="p-4">
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2 py-0.5 text-xs font-bold rounded bg-stone-100 text-stone-700">
@@ -148,7 +156,8 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
                       Min. {item.min_words} words
                     </span>
                   </div>
-                </div>
+                  </div>
+                </button>
               );
             })
           )}

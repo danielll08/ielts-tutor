@@ -6,6 +6,8 @@ export const MORE_READING_PASSAGES_2: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-coffee-trade',
+    imageUrl: '/images/library/coffee-trade.webp',
+    imageAlt: 'A close-up of freshly roasted coffee beans',
     title: 'From Hillside Shrub to Global Cup',
     subtitle: 'IELTS Academic Practice - Passage 1',
     topic: 'History & Trade',
@@ -312,6 +314,8 @@ export const MORE_READING_PASSAGES_2: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-microplastics',
+    imageUrl: '/images/library/microplastics.webp',
+    imageAlt: 'Ocean waves beneath an evening sky',
     title: 'The Invisible Tide',
     subtitle: 'IELTS Academic Practice - Passage 2',
     topic: 'Environment & Oceans',
@@ -591,6 +595,8 @@ export const MORE_READING_PASSAGES_2: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-timekeeping',
+    imageUrl: '/images/library/timekeeping.webp',
+    imageAlt: 'An hourglass measuring the passage of time',
     title: 'Measuring the Hours',
     subtitle: 'IELTS Academic Practice - Passage 2',
     topic: 'History of Science',
@@ -907,6 +913,8 @@ export const MORE_READING_PASSAGES_2: ReadingPassage[] = [
   // ---------------------------------------------------------------------------
   {
     id: 'rd-gene-editing-ethics',
+    imageUrl: '/images/library/gene-editing.webp',
+    imageAlt: 'A pipette dispensing liquid into laboratory sample tubes',
     title: 'Rewriting the Code of Life',
     subtitle: 'IELTS Academic Practice - Passage 3',
     topic: 'Science & Ethics',
