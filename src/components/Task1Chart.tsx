@@ -2,12 +2,69 @@
 
 import React, { useState } from 'react';
 import { ChartConfig } from '@/types/ielts';
-import { BarChart3, LineChart as LineIcon, PieChart as PieIcon, Workflow } from 'lucide-react';
+import {
+  BarChart3,
+  LineChart as LineIcon,
+  PieChart as PieIcon,
+  Table as TableIcon,
+  Workflow,
+} from 'lucide-react';
 
 interface Task1ChartProps {
   config?: ChartConfig;
   title: string;
   chartType?: string;
+}
+
+type PieSlice = { label: string; value: number; color: string };
+
+const SERIES_COLORS = ['#2563eb', '#58a700', '#ffc800', '#a560e8', '#ec4899', '#0ea5e9'];
+const PIE_COLORS = ['#2563eb', '#58a700', '#ffc800', '#a560e8', '#a6a6a6', '#7a7a7a', '#ec4899', '#b5a99c'];
+
+/** Round a value up to the next "nice" chart maximum (37 → 40, 640 → 700, 2.3 → 2.5). */
+function niceCeil(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 100;
+  const exponent = Math.floor(Math.log10(value));
+  const base = Math.pow(10, exponent);
+  const normalized = value / base;
+  const mantissas = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10];
+  const mantissa = mantissas.find((m) => normalized <= m + 1e-9) ?? 10;
+  return mantissa * base;
+}
+
+function isNiceStep(step: number): boolean {
+  if (!Number.isFinite(step) || step <= 0) return false;
+  const exponent = Math.floor(Math.log10(step));
+  const base = Math.pow(10, exponent);
+  const normalized = step / base;
+  return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10].some((m) => Math.abs(normalized - m) < 1e-9);
+}
+
+/** Build a clean axis: a nice top value plus 4–8 evenly spaced, rounded ticks. */
+function buildScale(maxValue: number, fixedMax?: number): { top: number; ticks: number[] } {
+  const top = fixedMax && fixedMax > 0 ? fixedMax : niceCeil(Math.max(maxValue, 0.0001));
+  const candidates = [4, 5, 6, 7, 8, 3];
+  let step = 0;
+  for (const divisions of candidates) {
+    const candidate = top / divisions;
+    if (isNiceStep(candidate) || Number.isInteger(candidate)) {
+      step = candidate;
+      break;
+    }
+  }
+  if (!step) step = top / 5;
+
+  const ticks: number[] = [];
+  for (let value = 0; value <= top + step / 2; value += step) {
+    ticks.push(Number(value.toFixed(10)));
+  }
+  if (ticks.length && Math.abs(ticks[ticks.length - 1] - top) > 1e-9) ticks.push(top);
+  return { top, ticks };
+}
+
+function formatNumber(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  return `${rounded}`;
 }
 
 export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType }) => {
@@ -16,6 +73,103 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
   if (!config) {
     return null;
   }
+
+  const valueSuffix =
+    config.valueSuffix !== undefined ? config.valueSuffix : config.unit?.includes('%') ? '%' : '';
+
+  const allValues =
+    config.type === 'line' || config.type === 'bar'
+      ? (config.series || []).flatMap((series) => series.data.map((point) => point.value))
+      : [];
+  const scale = buildScale(Math.max(0, ...allValues), config.yMax);
+
+  const renderPieGraphic = (data: PieSlice[], pieTitle?: string, compact = false) => {
+    const total = data.reduce((acc, curr) => acc + curr.value, 0) || 1;
+    let currentAngle = 0;
+
+    return (
+      <div className="flex flex-col items-center gap-3 min-w-0">
+        {pieTitle && (
+          <div className="text-xs font-bold text-stone-600 uppercase tracking-wider">{pieTitle}</div>
+        )}
+        <svg
+          viewBox="0 0 200 200"
+          className={`${compact ? 'w-40 h-40' : 'w-56 h-56'} select-none drop-shadow-sm`}
+        >
+          {data.map((slice, i) => {
+            const sliceAngle = (slice.value / total) * 360;
+            const startRad = ((currentAngle - 90) * Math.PI) / 180;
+            const endRad = ((currentAngle + sliceAngle - 90) * Math.PI) / 180;
+
+            const x1 = 100 + 80 * Math.cos(startRad);
+            const y1 = 100 + 80 * Math.sin(startRad);
+            const x2 = 100 + 80 * Math.cos(endRad);
+            const y2 = 100 + 80 * Math.sin(endRad);
+
+            const largeArc = sliceAngle > 180 ? 1 : 0;
+            const pathData = `M 100 100 L ${x1} ${y1} A 80 80 0 ${largeArc} 1 ${x2} ${y2} Z`;
+
+            currentAngle += sliceAngle;
+            const sliceColor = slice.color || PIE_COLORS[i % PIE_COLORS.length];
+            const pieKey = pieTitle ?? 'pie';
+            const itemKey = `${pieKey}::${slice.label}`;
+            const activePie = activeItem?.split('::')[0] ?? null;
+            const isHovered = activeItem === itemKey;
+            const shouldDim = activeItem !== null && activePie === pieKey && !isHovered;
+
+            return (
+              <path
+                key={i}
+                d={pathData}
+                fill={sliceColor}
+                stroke="#ffffff"
+                strokeWidth="2"
+                opacity={shouldDim ? 0.5 : 1}
+                className="transition-all cursor-pointer hover:scale-105 origin-center"
+                onMouseEnter={() => setActiveItem(itemKey)}
+                onMouseLeave={() => setActiveItem(null)}
+              >
+                <title>{`${slice.label}: ${slice.value}${valueSuffix || '%'}`}</title>
+              </path>
+            );
+          })}
+        </svg>
+      </div>
+    );
+  };
+
+  const renderPieLegend = (data: PieSlice[], pieTitle?: string) => (
+    <div className="w-full space-y-1.5">
+      {data.map((slice, i) => {
+        const color = slice.color || PIE_COLORS[i % PIE_COLORS.length];
+        const itemKey = `${pieTitle ?? 'pie'}::${slice.label}`;
+        const isHovered = activeItem === itemKey;
+
+        return (
+          <div
+            key={i}
+            onMouseEnter={() => setActiveItem(itemKey)}
+            onMouseLeave={() => setActiveItem(null)}
+            className={`flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
+              isHovered ? 'bg-stone-50 border-stone-300 font-bold' : 'border-stone-100 hover:bg-stone-50'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+              <span className="text-xs text-stone-700 truncate">{slice.label}</span>
+            </div>
+            <span className="text-xs font-mono font-bold text-stone-900 pl-2">
+              {slice.value}
+              {valueSuffix || '%'}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const multiplePies = config.type === 'pie' && (config.pieCharts?.length ?? 0) > 0;
+  const singlePie = config.type === 'pie' && !multiplePies && !!config.pieData;
 
   return (
     <div className="bg-[#ffffff] text-stone-800 rounded-xl p-6 mb-6 border border-stone-200 shadow-sm overflow-hidden">
@@ -26,6 +180,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
             {config.type === 'line' && <LineIcon className="w-4 h-4 text-sky-700" />}
             {config.type === 'bar' && <BarChart3 className="w-4 h-4 text-emerald-700" />}
             {config.type === 'pie' && <PieIcon className="w-4 h-4 text-amber-700" />}
+            {config.type === 'table' && <TableIcon className="w-4 h-4 text-rose-700" />}
             {config.type === 'process' && <Workflow className="w-4 h-4 text-indigo-700" />}
           </div>
           <div>
@@ -54,8 +209,8 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
               className="w-full min-w-[500px] h-64 overflow-visible font-sans select-none"
             >
               {/* Background Grid Lines */}
-              {[0, 25, 50, 75, 100].map((val) => {
-                const y = 230 - (val / 100) * 190;
+              {scale.ticks.map((val) => {
+                const y = 230 - (val / scale.top) * 190;
                 return (
                   <g key={val}>
                     <line
@@ -63,7 +218,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                       y1={y}
                       x2="580"
                       y2={y}
-                      stroke="#f2ede6"
+                      stroke={val === 0 ? '#d9cfc4' : '#f2ede6'}
                       strokeWidth="1.5"
                     />
                     <text
@@ -75,26 +230,25 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                       fontFamily="monospace"
                       fontWeight="500"
                     >
-                      {val}%
+                      {formatNumber(val)}
+                      {valueSuffix}
                     </text>
                   </g>
                 );
               })}
 
-              {/* X Axis Base Line */}
-              <line x1="50" y1="230" x2="580" y2="230" stroke="#d9cfc4" strokeWidth="1.5" />
-
               {/* Series Lines */}
               {config.series.map((s, seriesIndex) => {
-                const points = s.data.map((d, i) => {
-                  const x = 70 + (i / (config.categories!.length - 1)) * 490;
-                  const y = 230 - (d.value / 100) * 190;
-                  return `${x},${y}`;
-                }).join(' ');
+                const categoryCount = config.categories!.length;
+                const points = s.data
+                  .map((d, i) => {
+                    const x = categoryCount > 1 ? 70 + (i / (categoryCount - 1)) * 490 : 315;
+                    const y = 230 - (d.value / scale.top) * 190;
+                    return `${x},${y}`;
+                  })
+                  .join(' ');
 
-                // Palette: deep navy, emerald, amber, crimson
-                const colors = ['#2563eb', '#58a700', '#ffc800', '#a560e8'];
-                const strokeColor = s.color || colors[seriesIndex % colors.length];
+                const strokeColor = s.color || SERIES_COLORS[seriesIndex % SERIES_COLORS.length];
 
                 return (
                   <g key={seriesIndex}>
@@ -109,8 +263,8 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
 
                     {/* Data Points */}
                     {s.data.map((d, i) => {
-                      const x = 70 + (i / (config.categories!.length - 1)) * 490;
-                      const y = 230 - (d.value / 100) * 190;
+                      const x = categoryCount > 1 ? 70 + (i / (categoryCount - 1)) * 490 : 315;
+                      const y = 230 - (d.value / scale.top) * 190;
                       const isHovered = activeItem === `${s.label}-${d.label}`;
 
                       return (
@@ -129,9 +283,9 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                           {isHovered && (
                             <g>
                               <rect
-                                x={x - 28}
+                                x={x - 35}
                                 y={y - 30}
-                                width="56"
+                                width="70"
                                 height="22"
                                 rx="4"
                                 fill="#3c3c3c"
@@ -144,7 +298,8 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                                 fontWeight="bold"
                                 textAnchor="middle"
                               >
-                                {d.value}%
+                                {formatNumber(d.value)}
+                                {valueSuffix}
                               </text>
                             </g>
                           )}
@@ -157,7 +312,10 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
 
               {/* X Axis Labels */}
               {config.categories.map((cat, i) => {
-                const x = 70 + (i / (config.categories!.length - 1)) * 490;
+                const x =
+                  config.categories!.length > 1
+                    ? 70 + (i / (config.categories!.length - 1)) * 490
+                    : 315;
                 return (
                   <text
                     key={i}
@@ -178,8 +336,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
           {/* Series Legend */}
           <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-stone-100 text-xs">
             {config.series.map((s, idx) => {
-              const colors = ['#2563eb', '#58a700', '#ffc800', '#a560e8'];
-              const color = s.color || colors[idx % colors.length];
+              const color = s.color || SERIES_COLORS[idx % SERIES_COLORS.length];
               return (
                 <div key={idx} className="flex items-center gap-2">
                   <span className="w-3.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
@@ -200,18 +357,32 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
               className="w-full min-w-[500px] h-64 overflow-visible font-sans select-none"
             >
               {/* Horizontal Grid */}
-              {[0, 20, 40, 60, 80, 100].map((val) => {
-                const y = 230 - (val / 100) * 190;
+              {scale.ticks.map((val) => {
+                const y = 230 - (val / scale.top) * 190;
                 return (
                   <g key={val}>
-                    <line x1="50" y1={y} x2="580" y2={y} stroke="#f2ede6" strokeWidth="1.5" />
-                    <text x="40" y={y + 4} fill="#7a7a7a" fontSize="11" textAnchor="end" fontFamily="monospace">
-                      {val}
+                    <line
+                      x1="50"
+                      y1={y}
+                      x2="580"
+                      y2={y}
+                      stroke={val === 0 ? '#d9cfc4' : '#f2ede6'}
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x="40"
+                      y={y + 4}
+                      fill="#7a7a7a"
+                      fontSize="11"
+                      textAnchor="end"
+                      fontFamily="monospace"
+                    >
+                      {formatNumber(val)}
+                      {valueSuffix}
                     </text>
                   </g>
                 );
               })}
-              <line x1="50" y1="230" x2="580" y2="230" stroke="#d9cfc4" strokeWidth="1.5" />
 
               {/* Bars grouped by category */}
               {config.categories.map((cat, catIdx) => {
@@ -224,13 +395,12 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                   <g key={catIdx}>
                     {config.series!.map((s, seriesIdx) => {
                       const val = s.data[catIdx]?.value || 0;
-                      const barHeight = (val / 100) * 190;
+                      const barHeight = (val / scale.top) * 190;
                       const barX = groupStartX + seriesIdx * (barWidth + 4) + 6;
                       const barY = 230 - barHeight;
                       const isHovered = activeItem === `${s.label}-${cat}`;
 
-                      const colors = ['#2563eb', '#58a700', '#ffc800', '#a560e8'];
-                      const fillColor = s.color || colors[seriesIdx % colors.length];
+                      const fillColor = s.color || SERIES_COLORS[seriesIdx % SERIES_COLORS.length];
 
                       return (
                         <g key={seriesIdx}>
@@ -255,7 +425,8 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
                               fontWeight="bold"
                               textAnchor="middle"
                             >
-                              {val}%
+                              {formatNumber(val)}
+                              {valueSuffix}
                             </text>
                           )}
                         </g>
@@ -282,8 +453,7 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
           {/* Bar Legend */}
           <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-stone-100 text-xs">
             {config.series.map((s, idx) => {
-              const colors = ['#2563eb', '#58a700', '#ffc800', '#a560e8'];
-              const color = s.color || colors[idx % colors.length];
+              const color = s.color || SERIES_COLORS[idx % SERIES_COLORS.length];
               return (
                 <div key={idx} className="flex items-center gap-2">
                   <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: color }} />
@@ -295,50 +465,23 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
         </div>
       )}
 
-      {/* 3. PIE CHART RENDERER */}
-      {config.type === 'pie' && config.pieData && (
+      {/* 3. PIE CHARTS (single or side-by-side) */}
+      {multiplePies && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-2">
+          {config.pieCharts!.map((pie, pieIndex) => (
+            <div key={pieIndex} className="space-y-3 min-w-0">
+              {renderPieGraphic(pie.data, pie.title, true)}
+              {renderPieLegend(pie.data, pie.title)}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {singlePie && (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center py-2">
           {/* Pie graphic */}
           <div className="md:col-span-6 flex justify-center">
-            <svg viewBox="0 0 200 200" className="w-56 h-56 select-none drop-shadow-sm">
-              {(() => {
-                const total = config.pieData.reduce((acc, curr) => acc + curr.value, 0);
-                let currentAngle = 0;
-                const colors = ['#2563eb', '#58a700', '#ffc800', '#a560e8', '#a6a6a6', '#7a7a7a'];
-
-                return config.pieData.map((slice, i) => {
-                  const sliceAngle = (slice.value / total) * 360;
-                  const startRad = ((currentAngle - 90) * Math.PI) / 180;
-                  const endRad = ((currentAngle + sliceAngle - 90) * Math.PI) / 180;
-
-                  const x1 = 100 + 80 * Math.cos(startRad);
-                  const y1 = 100 + 80 * Math.sin(startRad);
-                  const x2 = 100 + 80 * Math.cos(endRad);
-                  const y2 = 100 + 80 * Math.sin(endRad);
-
-                  const largeArc = sliceAngle > 180 ? 1 : 0;
-                  const pathData = `M 100 100 L ${x1} ${y1} A 80 80 0 ${largeArc} 1 ${x2} ${y2} Z`;
-
-                  currentAngle += sliceAngle;
-                  const sliceColor = slice.color || colors[i % colors.length];
-                  const isHovered = activeItem === slice.label;
-
-                  return (
-                    <path
-                      key={i}
-                      d={pathData}
-                      fill={sliceColor}
-                      stroke="#ffffff"
-                      strokeWidth="2"
-                      opacity={activeItem && !isHovered ? 0.5 : 1}
-                      className="transition-all cursor-pointer hover:scale-105 origin-center"
-                      onMouseEnter={() => setActiveItem(slice.label)}
-                      onMouseLeave={() => setActiveItem(null)}
-                    />
-                  );
-                });
-              })()}
-            </svg>
+            {renderPieGraphic(config.pieData!, undefined, false)}
           </div>
 
           {/* Pie Legend Table */}
@@ -346,35 +489,55 @@ export const Task1Chart: React.FC<Task1ChartProps> = ({ config, title, chartType
             <div className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">
               Distribution Breakdown
             </div>
-            <div className="space-y-1.5">
-              {config.pieData.map((slice, i) => {
-                const colors = ['#2563eb', '#58a700', '#ffc800', '#a560e8', '#a6a6a6', '#7a7a7a'];
-                const color = slice.color || colors[i % colors.length];
-                const isHovered = activeItem === slice.label;
-
-                return (
-                  <div
-                    key={i}
-                    onMouseEnter={() => setActiveItem(slice.label)}
-                    onMouseLeave={() => setActiveItem(null)}
-                    className={`flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
-                      isHovered ? 'bg-stone-50 border-stone-300 font-bold' : 'border-stone-100 hover:bg-stone-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: color }} />
-                      <span className="text-xs text-stone-700">{slice.label}</span>
-                    </div>
-                    <span className="text-xs font-mono font-bold text-stone-900">{slice.value}%</span>
-                  </div>
-                );
-              })}
-            </div>
+            {renderPieLegend(config.pieData!)}
           </div>
         </div>
       )}
 
-      {/* 4. PROCESS FLOW DIAGRAM */}
+      {/* 4. DATA TABLE */}
+      {config.type === 'table' && config.table && (
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[520px] text-sm border-collapse">
+            <thead>
+              <tr className="bg-stone-100">
+                {config.table.columns.map((column, i) => (
+                  <th
+                    key={i}
+                    scope="col"
+                    className={`px-3 py-2.5 border border-stone-200 font-bold text-stone-700 ${
+                      i === 0 ? 'text-left' : 'text-right'
+                    }`}
+                  >
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {config.table.rows.map((row, rowIndex) => (
+                <tr key={rowIndex} className={rowIndex % 2 === 1 ? 'bg-stone-50/70' : 'bg-white'}>
+                  <th
+                    scope="row"
+                    className="px-3 py-2.5 border border-stone-200 text-left font-bold text-stone-900"
+                  >
+                    {row.label}
+                  </th>
+                  {row.values.map((value, valueIndex) => (
+                    <td
+                      key={valueIndex}
+                      className="px-3 py-2.5 border border-stone-200 text-right font-mono tabular-nums text-stone-700"
+                    >
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* 5. PROCESS FLOW DIAGRAM */}
       {config.type === 'process' && config.processSteps && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">

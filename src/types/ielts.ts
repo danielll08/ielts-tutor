@@ -56,13 +56,23 @@ export interface ChartDataset {
 }
 
 export interface ChartConfig {
-  type: 'line' | 'bar' | 'pie' | 'process';
+  type: 'line' | 'bar' | 'pie' | 'table' | 'process';
   xAxisTitle?: string;
   yAxisTitle?: string;
   unit?: string;
+  /** Suffix appended to axis ticks and hover values. Defaults to '%' when unit contains '%', otherwise ''. */
+  valueSuffix?: string;
+  /** Optional fixed axis maximum. When omitted, a "nice" maximum is calculated from the data. */
+  yMax?: number;
   categories?: string[];
   series?: ChartDataset[];
   pieData?: { label: string; value: number; color: string }[];
+  /** Two or more pies shown side by side (e.g. the same breakdown in different years). */
+  pieCharts?: { title: string; data: { label: string; value: number; color: string }[] }[];
+  table?: {
+    columns: string[];
+    rows: { label: string; values: (string | number)[] }[];
+  };
   processSteps?: { stepNumber: number; title: string; description: string }[];
 }
 
