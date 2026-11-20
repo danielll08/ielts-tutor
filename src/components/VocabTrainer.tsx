@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -16,7 +16,6 @@ import {
   Search,
   Shuffle,
   Sparkles,
-  Trophy,
   Volume2,
   X,
 } from 'lucide-react';
@@ -24,7 +23,6 @@ import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
 import { VOCAB_ENRICHMENT, VocabEnrichment } from '@/data/vocabEnrichment';
 import { SavedVocabWord } from '@/types/reading';
 import { playPronunciation } from '@/lib/speech';
-import { EditorialHero } from './EditorialHero';
 import { AddWordPanel } from './vocab/AddWordPanel';
 import { MatchGame } from './vocab/MatchGame';
 import type { MatchCard } from './vocab/MatchGame';
@@ -32,9 +30,8 @@ import type { MatchCard } from './vocab/MatchGame';
 const PROGRESS_KEY = 'ielts_vocab_progress';
 const NOTEBOOK_KEY = 'ielts_saved_vocabulary';
 const LOG_KEY = 'ielts_vocab_log';
-const REVIEW_MAX_CARDS = 20;
-const XP_PER_REVIEW = 5;
-const INTERVAL_LABELS = ['10m', '1d', '3d', '7d', '2w', '1mo'];
+const REVIEW_MAX_CARDS = 5;
+const INTERVAL_LABELS = ['10 min', '1 day', '3 days', '7 days', '2 weeks', '30 days'];
 const DAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 // Spaced repetition (Leitner boxes): each correct answer moves a word up a box and pushes its next review further out
@@ -52,11 +49,8 @@ type Rating = 'again' | 'hard' | 'good' | 'easy';
 type VocabLog = Record<string, { reviewed: number; correct: number }>;
 
 interface ReviewSession {
-  start: number;
   reviewed: number;
-  correct: number;
-  promoted: number;
-  queue: string[];
+  queue: Card[];
   pos: number;
   done: boolean;
 }
@@ -299,9 +293,10 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
 
 interface VocabTrainerProps {
   onOpenDictionary?: (word: string) => void;
+  passageId?: string;
 }
 
-export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) => {
+export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, passageId }) => {
   const [notebook, setNotebook] = useState<Card[]>([]);
   const [progress, setProgress] = useState<Record<string, WordProgress>>({});
   const [log, setLog] = useState<VocabLog>({});
@@ -319,11 +314,14 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
   // daily review + custom words
   const [review, setReview] = useState<ReviewSession | null>(null);
   const [addWordOpen, setAddWordOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const reviewExitRef = useRef<HTMLButtonElement>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     try {
-      const saved: SavedVocabWord[] = JSON.parse(localStorage.getItem(NOTEBOOK_KEY) || '[]');
-      setNotebook(saved.map(savedToCard));
+      const saved: unknown = JSON.parse(localStorage.getItem(NOTEBOOK_KEY) || '[]');
+      if (Array.isArray(saved)) setNotebook(saved.filter((word) => typeof word?.term === 'string').map(savedToCard));
       setProgress(migrateProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}')));
 
       const rawLog = JSON.parse(localStorage.getItem(LOG_KEY) || '{}') as VocabLog;
@@ -340,6 +338,8 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
       setLog(safeLog);
     } catch (e) {
       console.error('Failed to load vocabulary data:', e);
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -362,7 +362,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
   const isDue = useCallback(
     (c: Card) => {
       const p = progress[keyOf(c.term)];
-      return !p || p.due <= now;
+      return p ? p.due <= now : c.deck === 'notebook';
     },
     [progress, now]
   );
@@ -393,18 +393,14 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
   const ordered = order
     ? order.map((term) => deckCards.find((c) => c.term === term)).filter((c): c is Card => Boolean(c))
     : deckCards;
-  const reviewCard =
-    review && !review.done
-      ? allCards.find((entry) => keyOf(entry.term) === review.queue[review.pos])
-      : undefined;
+  const reviewCard = review && !review.done ? review.queue[review.pos] : undefined;
   const card = review ? reviewCard : ordered[Math.min(index, Math.max(0, ordered.length - 1))];
 
-  const dueCount = allCards.filter(isDue).length;
-  const masteredCount = allCards.filter((c) => (progress[keyOf(c.term)]?.box ?? -1) >= 4).length;
-  const learningCount = allCards.filter((c) => {
-    const p = progress[keyOf(c.term)];
-    return p && p.box < 4;
-  }).length;
+  const dueCards = allCards.filter(isDue);
+  const dueCount = dueCards.length;
+  const sourcePassage = DEFAULT_READING_PASSAGES.find((entry) => entry.id === passageId);
+  const passageWords = PASSAGE_CARDS.filter(({ deck }) => deck === sourcePassage?.id);
+  const starterWords = PASSAGE_CARDS.filter(({ deck }) => deck === PASSAGE_CARDS[0]?.deck);
   const nextReviewAt = useMemo(() => {
     const times = allCards
       .map((entry) => progress[keyOf(entry.term)]?.due)
@@ -477,7 +473,6 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
         : Math.min(5, current.box + 1);
     const correct = rating !== 'again';
     const ratedAt = Date.now();
-    const promoted = box > current.box;
 
     setProgress((prev) => {
       const base = prev[k] || current;
@@ -508,8 +503,6 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
         return {
           ...active,
           reviewed,
-          correct: active.correct + (correct ? 1 : 0),
-          promoted: active.promoted + (promoted ? 1 : 0),
           pos,
           done: pos >= active.queue.length || reviewed >= REVIEW_MAX_CARDS,
         };
@@ -578,33 +571,19 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
     }
   };
 
-  const startReview = (terms?: string[]) => {
-    const dueNow = allCards.filter((entry) => {
-      const p = progress[keyOf(entry.term)];
-      return !p || p.due <= Date.now();
-    });
-    const chosen = terms?.length
-      ? terms
-          .map((term) => allCards.find((entry) => keyOf(entry.term) === term))
-          .filter((entry): entry is Card => Boolean(entry))
-      : dueNow.length
-      ? dueNow
-      : allCards;
-    const queue = shuffled(chosen)
-      .slice(0, REVIEW_MAX_CARDS)
-      .map((entry) => keyOf(entry.term));
-
-    setReview({
-      start: Date.now(),
-      reviewed: 0,
-      correct: 0,
-      promoted: 0,
-      queue,
-      pos: 0,
-      done: queue.length === 0,
-    });
+  const startReview = (cards: Card[]) => {
+    const seen = new Set<string>();
+    const queue = cards.filter(({ term }) => {
+      const key = keyOf(term);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, REVIEW_MAX_CARDS);
+    if (!queue.length) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setReview({ reviewed: 0, queue, pos: 0, done: false });
     setDeck('all');
-    setStatusFilter('due');
+    setStatusFilter('all');
     setMode('cards');
     setIndex(0);
     setFlipped(false);
@@ -615,14 +594,12 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
     setNow(Date.now());
   };
 
-  const reviewMore = () => {
-    const hasDue = allCards.some((entry) => {
-      const p = progress[keyOf(entry.term)];
-      return !p || p.due <= Date.now();
-    });
-    if (hasDue) startReview();
-    else startReview(review?.queue ?? []);
-  };
+  const nextDueCards = [...dueCards]
+    .sort((a, b) => (progress[keyOf(a.term)]?.due ?? 0) - (progress[keyOf(b.term)]?.due ?? 0));
+
+  useEffect(() => {
+    if (review) reviewExitRef.current?.focus({ preventScroll: true });
+  }, [Boolean(review)]);
 
   const doneReview = () => {
     setReview(null);
@@ -673,8 +650,10 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
   // Keyboard: Space flips, 1–4 rate a flipped flashcard, arrows move, Enter continues practice
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (addWordOpen) return;
-      const tag = (e.target as HTMLElement)?.tagName;
+      if (addWordOpen || (!review && !libraryOpen) || review?.done) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, select, summary, [contenteditable="true"]')) return;
+      const tag = target?.tagName;
       if (e.key === 'Enter' && result) {
         e.preventDefault();
         nextQuestion();
@@ -710,6 +689,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
     })),
   ];
 
+  const masteredCount = allCards.filter(({ term }) => (progress[keyOf(term)]?.box ?? 0) >= 4).length;
   const pct = allCards.length ? Math.round((masteredCount / allCards.length) * 100) : 0;
   const gap = card && mode === 'gap' ? makeGap(card.contextSentence, card.term) : null;
   const e = card ? enrichmentOf(card.term) : undefined;
@@ -794,11 +774,6 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
     .sort((a, b) => b.total - a.total)
     .slice(0, 3);
 
-  const reviewAccuracy =
-    review && review.reviewed > 0
-      ? Math.round((review.correct / review.reviewed) * 100)
-      : 0;
-
   const MODES: { id: Mode; label: string; icon: React.FC<{ className?: string }> }[] = [
     { id: 'cards', label: 'Flashcards', icon: Layers },
     { id: 'quiz', label: 'Quiz', icon: ListChecks },
@@ -807,53 +782,22 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
     { id: 'match', label: 'Match', icon: Puzzle },
   ];
 
-  const reviewSummary = review && review.done && (
-    <div className="animate-pop-in rounded-3xl border border-[#ffe0b2] bg-[#ffffff] px-5 py-9 text-center sm:px-8">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#fff3e0] text-[#ff9600]">
-        <Trophy className="h-8 w-8" />
+  const reviewSummary = review?.done ? (
+    <section className="study-tool-feature study-tool-summary">
+      <div>
+        <h2>Review complete</h2>
+        <p>{review.reviewed} {review.reviewed === 1 ? 'word' : 'words'} rated. Next review dates are based on your ratings.</p>
       </div>
-      <h3 className="mt-4 font-display text-3xl font-black text-[#3c3c3c]">Session complete</h3>
-      <p className="mt-1 text-sm text-[#8a8a8a]">
-        You reviewed {review.reviewed} {review.reviewed === 1 ? 'word' : 'words'}.
-      </p>
-
-      <div className="mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {[
-          { label: 'Reviewed', value: String(review.reviewed) },
-          { label: 'Accuracy', value: `${reviewAccuracy}%` },
-          { label: 'Words moved up', value: String(review.promoted) },
-          { label: 'XP earned', value: `+${review.reviewed * XP_PER_REVIEW}` },
-        ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-[#e5e7eb] bg-[#f7f9fc] px-3 py-3.5">
-            <p className="text-xl font-black tabular-nums text-[#3c3c3c]">{stat.value}</p>
-            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#8a8a8a]">
-              {stat.label}
-            </p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-3 text-xs font-semibold text-[#e08600]">
-        +{XP_PER_REVIEW} XP for every word reviewed
-      </p>
-
-      <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row">
-        <button
-          type="button"
-          onClick={reviewMore}
-          className="btn-3d inline-flex h-11 w-full items-center justify-center rounded-xl border-2 border-[#e08600] border-b-[#c77700] bg-[#ff9600] px-5 text-xs font-extrabold uppercase tracking-wide text-white cursor-pointer sm:w-auto"
-        >
-          Review more
+      {dueCount > 0 && (
+        <button type="button" onClick={() => startReview(nextDueCards)} className="study-button study-button--primary">
+          Review next {Math.min(REVIEW_MAX_CARDS, dueCount)}
         </button>
-        <button
-          type="button"
-          onClick={doneReview}
-          className="btn-3d inline-flex h-11 w-full items-center justify-center rounded-xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-5 text-xs font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer sm:w-auto"
-        >
-          Done
-        </button>
-      </div>
-    </div>
-  );
+      )}
+      <button type="button" onClick={doneReview} className={`study-button ${dueCount ? 'study-button--quiet' : 'study-button--primary'}`}>
+        Back to Vocabulary
+      </button>
+    </section>
+  ) : null;
 
   const feedback = result && card && (
     <div className="mt-6 pt-6 border-t border-[#f1f4f8]">
@@ -884,57 +828,54 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
 
   return (
     <div className="reveal max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <EditorialHero
-        kicker="Vocabulary trainer"
-        title={
-          <>
-            Words, <em>in context.</em>
-          </>
-        }
-        subtitle="Learn what each word means, the situations it is best used in, and how to use it naturally."
-        stats={[
-          { value: allCards.length, label: 'Words' },
-          { value: dueCount, label: 'Due now' },
-          { value: learningCount, label: 'Learning' },
-          { value: masteredCount, label: 'Mastered' },
-        ]}
-        tone="orange"
-        icon={<Layers className="w-7 h-7" />}
-      />
+      <header className="study-tool-intro">
+        <h1>Vocabulary</h1>
+        <p>Recall each word from its sentence, then reveal the meaning and rate how well you remembered it.</p>
+      </header>
 
-      {/* Daily review */}
-      <section className="card-pop flex flex-col gap-3 rounded-2xl border border-[#ffe0b2] bg-[#fff3e0] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#ffffff] text-[#ff9600] shadow-sm">
-            <Sparkles className="h-5 w-5" />
-          </span>
+      {!review && loaded && (
+        <section className="study-tool-feature" aria-labelledby="vocab-session-title">
           <div>
-            <p className="font-display text-lg font-black text-[#3c3c3c]">Daily review</p>
-            {dueCount > 0 ? (
-              <p className="text-sm text-[#6b6b6b]">
-                {dueCount} {dueCount === 1 ? 'word is' : 'words are'} due · about{' '}
-                <span className="font-bold text-[#e08600]">
-                  {Math.ceil(dueCount * 0.25)} min
-                </span>
-              </p>
-            ) : (
-              <p className="text-sm text-[#6b6b6b]">
-                All caught up! Next review {nextReviewAt ? relativeTime(nextReviewAt) : 'soon'}
-              </p>
-            )}
+            <h2 id="vocab-session-title">
+              {sourcePassage && passageWords.length ? 'Words from your passage'
+                : dueCount ? 'Ready to review'
+                : nextReviewAt ? 'You’re caught up' : 'Start with five words'}
+            </h2>
+            <p>
+              {sourcePassage && passageWords.length ? sourcePassage.title
+                : dueCount ? `${dueCount} saved or previously studied ${dueCount === 1 ? 'word' : 'words'} to review.`
+                : nextReviewAt ? `Next review ${relativeTime(nextReviewAt)}.`
+                : PASSAGE_CARDS[0]?.source}
+            </p>
           </div>
-        </div>
-        {dueCount > 0 && (
-          <button
-            type="button"
-            onClick={() => startReview()}
-            className="btn-3d inline-flex h-11 w-full flex-shrink-0 items-center justify-center rounded-xl border-2 border-[#e08600] border-b-[#c77700] bg-[#ff9600] px-5 text-xs font-extrabold uppercase tracking-wide text-white cursor-pointer sm:w-auto"
-          >
-            Review {dueCount} due words
-          </button>
-        )}
-      </section>
+          {(passageWords.length > 0 || dueCount > 0 || (!nextReviewAt && starterWords.length > 0)) && (
+            <button type="button" className="study-button study-button--primary"
+              onClick={() => startReview(passageWords.length ? passageWords : dueCount ? nextDueCards : starterWords)}>
+              Start review · {Math.min(REVIEW_MAX_CARDS, passageWords.length || dueCount || starterWords.length)} words
+            </button>
+          )}
+          {passageWords.length > 0 && dueCount > 0 && (
+            <button type="button" className="study-button study-button--quiet" onClick={() => startReview(nextDueCards)}>
+              Review due words
+            </button>
+          )}
+        </section>
+      )}
 
+      {!review && (
+        <div className="study-tool-actions">
+          <button type="button" className="study-button study-button--quiet" aria-expanded={libraryOpen}
+            onClick={() => setLibraryOpen(!libraryOpen)}>
+            {libraryOpen ? 'Hide word library' : 'Browse word library'}
+          </button>
+          <button type="button" className="study-button study-button--quiet" onClick={() => setAddWordOpen(true)}>
+            Add a word
+          </button>
+        </div>
+      )}
+
+      {!review && libraryOpen && (
+        <>
       {/* Seven-day rhythm and deck mastery */}
       <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 sm:p-5">
         <div className="grid gap-5 md:grid-cols-[1.1fr_1fr] md:gap-8">
@@ -1005,11 +946,16 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
           </div>
         </div>
       </section>
+        </>
+      )}
+
 
       {/* Study area */}
       <section className="space-y-4 min-w-0">
         {/* Toolbar: deck, status filter and progress; wraps instead of squeezing the tabs */}
-        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-2.5 flex flex-wrap items-center gap-2">
+        {!review && libraryOpen && (
+        <>
+      <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-2.5 flex flex-wrap items-center gap-2">
           <label className="relative block w-full sm:w-64 flex-shrink-0">
             <span className="sr-only">Deck</span>
             <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1d4ed8] pointer-events-none" />
@@ -1081,6 +1027,17 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
           </div>
         </div>
 
+        </>
+      )}
+      {(review || libraryOpen) && (
+        <>
+          {review && (
+            <div className="study-tool-review-bar" aria-label="Review session">
+              <button type="button" ref={reviewExitRef} className="study-button study-button--quiet" onClick={doneReview}>End session</button>
+              <span>{review.done ? 'Session complete' : `Word ${review.pos + 1} of ${review.queue.length}`}</span>
+            </div>
+          )}
+          {!review && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex rounded-xl bg-[#f1f4f8] p-1" role="tablist" aria-label="Study mode">
               {MODES.map((m) => {
@@ -1109,9 +1066,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
             {card && mode !== 'match' && (
               <div className="flex items-center gap-4 text-xs text-[#8a8a8a]">
                 <span className="font-semibold tabular-nums">
-                  {review && !review.done
-                    ? `${review.pos + 1} / ${review.queue.length}`
-                    : `${Math.min(index, ordered.length - 1) + 1} / ${ordered.length}`}
+                  {`${Math.min(index, ordered.length - 1) + 1} / ${ordered.length}`}
                   {mode !== 'cards' && session.done > 0 && ` · ${session.correct}/${session.done} correct`}
                 </span>
                 <button type="button" onClick={shuffle} className="flex items-center gap-1 font-semibold hover:text-[#3c3c3c] cursor-pointer">
@@ -1121,6 +1076,8 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
               </div>
             )}
           </div>
+
+          )}
 
           {reviewSummary ? (
             reviewSummary
@@ -1142,7 +1099,27 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
             <>
               {/* ---------- Flashcards ---------- */}
               {mode === 'cards' && (
-                <>
+                review ? (
+                  <section className="study-tool-card" aria-label="Recall card">
+                    <h2>{card.term}</h2>
+                    {card.contextSentence && <blockquote>{card.contextSentence}</blockquote>}
+                    <p className="study-tool-source">{card.source}</p>
+                    {flipped ? (
+                      <>
+                        <p className="study-tool-definition">{card.definition || 'No definition saved.'}</p>
+                        <div className="study-tool-ratings" aria-label="Schedule this word">
+                          {ratingOptions.map(({ rating, label, interval }) => (
+                            <button type="button" key={rating} onClick={() => rateCard(rating)}>
+                              <span>{rating === 'again' ? 'Forgot' : label}</span><small>Review in {interval}</small>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <button type="button" className="study-button study-button--primary" onClick={() => setFlipped(true)}>Show meaning</button>
+                    )}
+                  </section>
+                ) : <>
                   <div
                     role="button"
                     tabIndex={0}
@@ -1356,8 +1333,9 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary }) 
           </p>
             </>
           )}
-        </section>
-
+        </>
+      )}
+      </section>
       <AddWordPanel
         open={addWordOpen}
         onClose={() => setAddWordOpen(false)}

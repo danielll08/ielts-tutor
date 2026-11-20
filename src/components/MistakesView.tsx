@@ -8,7 +8,7 @@ import { EditorialHero } from './EditorialHero';
 
 interface MistakesViewProps {
   onPractiseType: (type: QuestionType) => void;
-  onGoGuides: () => void;
+  onGoGuides: (type: QuestionType) => void;
   onGoReading: () => void;
 }
 
@@ -136,6 +136,7 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {visible.map((m) => {
                 const isReviewed = reviewed.has(m.key);
+                const type = m.type;
                 return (
                   <article
                     key={m.key}
@@ -200,14 +201,14 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                           <ArrowRight className="w-4 h-4" />
                         </button>
                       )}
-                      <button
+                      {m.type && <button
                         type="button"
-                        onClick={onGoGuides}
+                        onClick={() => type && onGoGuides(type)}
                         className="flex h-10 items-center gap-1.5 px-2 text-sm font-bold text-[#1d4ed8] hover:underline cursor-pointer whitespace-nowrap"
                       >
                         <GraduationCap className="w-4 h-4" />
                         How to answer
-                      </button>
+                      </button>}
                     </div>
                   </article>
                 );

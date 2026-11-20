@@ -130,6 +130,7 @@ interface ReadingModuleProps {
   onSaveReadingSubmission?: (item: ReadingSubmissionHistoryItem) => void;
   onNavigateHistory?: () => void;
   onNavigateMistakes: () => void;
+  onReviewPassageWords: (passageId: string) => void;
   launch?: { passageId: string; timed: boolean } | null;
   onLaunchHandled: () => void;
   // Opens the catalog pre-filtered to one question type (e.g. from the strategy guides); nonce re-applies it
@@ -239,6 +240,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   onSaveReadingSubmission,
   onNavigateHistory,
   onNavigateMistakes,
+  onReviewPassageWords,
   launch,
   onLaunchHandled,
   presetQuestionType,
@@ -3168,6 +3170,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       </button>
                     )}
                   </div>
+                )}
+
+                {Boolean(selectedPassage.vocabularyList?.length) && (
+                  <button type="button" className="study-button study-button--quiet" onClick={() => onReviewPassageWords(selectedPassage.id)}>
+                    Review words from this passage <ArrowRight size={16} aria-hidden="true" />
+                  </button>
                 )}
 
                 {/* Accuracy by question type */}

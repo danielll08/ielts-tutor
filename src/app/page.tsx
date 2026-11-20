@@ -93,6 +93,8 @@ export default function Home() {
 
   // Global Navigation: 'home' | 'writing' | 'reading' | 'history'
   const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [guideType, setGuideType] = useState<QuestionType>();
+  const [vocabPassageId, setVocabPassageId] = useState<string>();
   const [readingLaunch, setReadingLaunch] = useState<{ passageId: string; timed: boolean } | null>(null);
   const [readingPreset, setReadingPreset] = useState<{ type: QuestionType; nonce: number } | null>(null);
 
@@ -391,6 +393,8 @@ export default function Home() {
             setActiveTab(tab);
             if (tab === 'writing') setExamMode('catalog');
             if (tab === 'reading') setReadingPreset(null);
+            if (tab === 'guides') setGuideType(undefined);
+            if (tab === 'vocab') setVocabPassageId(undefined);
           }}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
@@ -439,8 +443,8 @@ export default function Home() {
               setExamMode('catalog');
             }}
             onGoHistory={() => setActiveTab('history')}
-            onGoVocab={() => setActiveTab('vocab')}
-            onGoGuides={() => setActiveTab('guides')}
+            onGoVocab={() => { setVocabPassageId(undefined); setActiveTab('vocab'); }}
+            onGoGuides={() => { setGuideType(undefined); setActiveTab('guides'); }}
             onGoAchievements={() => setActiveTab('achievements')}
             onGoMistakes={() => setActiveTab('mistakes')}
           />
@@ -448,6 +452,7 @@ export default function Home() {
 
         {activeTab === 'guides' && (
           <GuidesView
+            initialType={guideType}
             onPractiseType={handlePractiseType}
             onGoWriting={() => {
               setActiveTab('writing');
@@ -459,7 +464,7 @@ export default function Home() {
         {activeTab === 'mistakes' && (
           <MistakesView
             onPractiseType={handlePractiseType}
-            onGoGuides={() => setActiveTab('guides')}
+            onGoGuides={(type) => { setGuideType(type); setActiveTab('guides'); }}
             onGoReading={() => {
               setReadingPreset(null);
               setActiveTab('reading');
@@ -469,7 +474,7 @@ export default function Home() {
 
         {activeTab === 'achievements' && <AchievementsView />}
 
-        {activeTab === 'vocab' && <VocabTrainer onOpenDictionary={(w) => handleOpenDictionary(w)} />}
+        {activeTab === 'vocab' && <VocabTrainer passageId={vocabPassageId} onOpenDictionary={(w) => handleOpenDictionary(w)} />}
 
         {/* ======================================================== */}
         {/* VIEW 1: WRITING MODULE                                  */}
@@ -883,6 +888,12 @@ export default function Home() {
               launch={readingLaunch}
               onLaunchHandled={() => setReadingLaunch(null)}
               onNavigateMistakes={() => leaveReadingRoom('mistakes')}
+              onReviewPassageWords={(passageId) => {
+                setVocabPassageId(passageId);
+                setIsReadingExam(false);
+                setActiveTab('vocab');
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
             />
           </div>
         )}
