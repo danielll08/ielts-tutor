@@ -876,7 +876,7 @@ export default function Home() {
               onOpenDictionary={handleOpenDictionary}
               onExamModeChange={(inExam) => setIsReadingExam(inExam)}
               onSaveReadingSubmission={(item) => {
-                setReadingHistory((prev) => [item, ...prev]);
+                setReadingHistory((prev) => [item, ...prev.filter(({ id }) => id !== item.id)]);
               }}
               onNavigateHistory={() => leaveReadingRoom('history')}
               presetQuestionType={readingPreset}

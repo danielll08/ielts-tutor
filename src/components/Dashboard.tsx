@@ -32,7 +32,7 @@ import {
   loadAchievementData,
   saveSeenAchievements,
 } from '@/lib/achievements';
-import { getLatestReadingDraft } from '@/lib/readingDrafts';
+import { getLatestReadingDraft, isReadingDraftExpired } from '@/lib/readingDrafts';
 import { getMistakes, getReviewed } from '@/lib/mistakes';
 import { ACHIEVEMENT_TONES, AchievementIcon } from './AchievementsView';
 
@@ -157,6 +157,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
   useEffect(() => {
     setReadingDraft(getLatestReadingDraft());
   }, []);
+  const [readingNow, setReadingNow] = useState<number | undefined>();
+  const draftDeadline = readingDraft?.draft.deadlineAt;
+  useEffect(() => {
+    if (draftDeadline === undefined) return;
+    const timer = window.setTimeout(() => setReadingNow(Date.now()), Math.max(0, draftDeadline - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [draftDeadline]);
+  const expiredDraft = readingDraft && isReadingDraftExpired(readingDraft.draft, readingNow);
   const starterPassage = DEFAULT_READING_PASSAGES.find(({ difficulty }) => difficulty === 'Passage 1 (Easy)') ?? DEFAULT_READING_PASSAGES[0];
 
   const [targetBand, setTargetBand] = useState(7);
@@ -379,7 +387,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               Your daily practice
             </span>
             <h2>
-              {readingDraft ? 'Pick up where you left off' : 'Start with a Reading passage'}
+              {expiredDraft ? 'Your timed practice ended' : readingDraft ? 'Pick up where you left off' : 'Start with a Reading passage'}
             </h2>
             <p>
               {readingDraft
@@ -392,7 +400,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 onClick={() => onStartReading(readingDraft?.passage.id ?? starterPassage.id, readingDraft?.draft.isTimed ?? false)}
                 className="study-button study-button--primary"
               >
-                {readingDraft ? 'Continue Reading' : 'Try this passage'}
+                {expiredDraft ? 'View Reading result' : readingDraft ? 'Continue Reading' : 'Try this passage'}
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
               <button type="button" onClick={onGoReading} className="study-button study-button--quiet">

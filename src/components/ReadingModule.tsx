@@ -16,7 +16,7 @@ import {
 } from '@/types/reading';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
 import { READING_STRATEGIES } from '@/data/strategyGuides';
-import { getReadingDraft, loadReadingDrafts, writeReadingDraft, type ReadingDraft } from '@/lib/readingDrafts';
+import { getReadingDraft, isReadingDraftExpired, loadReadingDrafts, READING_HISTORY_KEY, secondsUntilDeadline, writeReadingDraft, type ReadingDraft, type ReadingHighlightRange } from '@/lib/readingDrafts';
 import type { CSSProperties } from 'react';
 import { playPronunciation } from '@/lib/speech';
 import { ThemeToggle } from './ThemeToggle';
@@ -134,7 +134,7 @@ interface ReadingModuleProps {
   presetQuestionType?: { type: QuestionType; nonce: number } | null;
 }
 
-type HighlightColor = 'yellow' | 'green' | 'blue' | 'pink';
+type HighlightColor = ReadingHighlightRange['color'];
 
 // Bold is stored as character ranges per paragraph so only the exact selection is bold
 type BoldRange = [number, number];
@@ -212,11 +212,7 @@ const getSelectionTargets = (selection: Selection, paragraphs: { label: string; 
 };
 
 // Highlights are character ranges too, so only the exact selection is coloured (not every copy of the word)
-interface HighlightRange {
-  start: number;
-  end: number;
-  color: HighlightColor;
-}
+type HighlightRange = ReadingHighlightRange;
 
 const subtractHighlight = (ranges: HighlightRange[], start: number, end: number): HighlightRange[] =>
   ranges.flatMap((r): HighlightRange[] => {
@@ -246,7 +242,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   presetQuestionType,
 }) => {
   // Navigation State: 'catalog' (select test) vs 'exam' (actual exam room)
-  const [historySaved, setHistorySaved] = useState(false);
+  const [historySaved, setHistorySaved] = useState<boolean | null>(null);
   const [evidenceTarget, setEvidenceTarget] = useState<{ label: string } | null>(null);
   const [mobilePane, setMobilePane] = useState<'passage' | 'questions'>('passage');
   const [readingMode, setReadingMode] = useState<'catalog' | 'exam'>('catalog');
@@ -323,7 +319,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const [scratchpadNotes, setScratchpadNotes] = useState('');
 
   // 13. 5-Minute Warning Toast Alert
-  const [showFiveMinWarning, setShowFiveMinWarning] = useState(false);
   const [warningDismissed, setWarningDismissed] = useState(false);
 
   // 14. Post-Exam Review Filter (All vs Incorrect vs Correct vs Flagged)
@@ -375,7 +370,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const [isTimed, setIsTimed] = useState(true);
   const [timerSeconds, setTimerSeconds] = useState(selectedPassage.recommendedTimeMinutes * 60);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const [deadlineAt, setDeadlineAt] = useState<number | undefined>();
+  const submittedRef = useRef(false);
+  const attemptIdRef = useRef('');
 
   // Timed tests run as the real computer-delivered exam: only the tools the test software offers
   const [examTextSize, setExamTextSize] = useState<'standard' | 'large' | 'xlarge'>('standard');
@@ -430,60 +427,62 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     };
   }, [isDraggingSplitter]);
 
-  // Stop the clock when leaving the test room (handleStartExam sets up a fresh or resumed attempt)
   useEffect(() => {
-    if (readingMode !== 'exam') setIsTimerRunning(false);
-    if (timerRef.current) clearInterval(timerRef.current);
-  }, [selectedPassage, isTimed, readingMode]);
-
-  // Timer ticker
-  useEffect(() => {
-    if (isTimerRunning && readingMode === 'exam') {
-      timerRef.current = setInterval(() => {
-        setTimerSeconds((prev) => {
-          if (isTimed) {
-            if (prev <= 1) {
-              clearInterval(timerRef.current!);
-              setIsTimerRunning(false);
-              return 0;
-            }
-            return prev - 1;
-          } else {
-            return prev + 1;
-          }
-        });
-      }, 1000);
-    } else {
-      if (timerRef.current) clearInterval(timerRef.current);
+    if (!isTimerRunning || readingMode !== 'exam') return;
+    if (!isTimed) {
+      const timer = window.setInterval(() => setTimerSeconds((elapsed) => elapsed + 1), 1000);
+      return () => window.clearInterval(timer);
     }
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+    if (deadlineAt === undefined) return;
+
+    const tick = () => {
+      const remaining = secondsUntilDeadline(deadlineAt);
+      setTimerSeconds(remaining);
+      if (remaining === 0) setIsTimerRunning(false);
     };
-  }, [isTimerRunning, isTimed, readingMode]);
 
-  // 5-minute warning alert
-  useEffect(() => {
-    if (isTimed && readingMode === 'exam' && (timerSeconds === 600 || timerSeconds === 300)) {
-      setShowFiveMinWarning(true);
-    }
-  }, [isTimed, readingMode, timerSeconds, warningDismissed]);
+    const timer = window.setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    tick();
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [deadlineAt, isTimed, isTimerRunning, readingMode]);
+
+  const showTimeWarning = readingMode === 'exam' && isTimed && !evaluationResult
+    && timerSeconds > 0 && timerSeconds <= 300 && !warningDismissed;
+
+  const hasDraftWork = Object.values(userAnswers).some((answer) => answer.trim())
+    || Object.values(flaggedQuestions).some(Boolean)
+    || Object.values(boldRanges).some((ranges) => ranges.length)
+    || Object.values(highlightRanges).some((ranges) => ranges.length)
+    || Object.values(userNotes).some((note) => note.trim())
+    || Boolean(scratchpadNotes.trim());
 
   const saveCurrentDraft = () =>
-    writeReadingDraft(selectedPassage.id, isTimed, Object.values(userAnswers).some((answer) => answer.trim()) ? {
+    writeReadingDraft(selectedPassage.id, isTimed, hasDraftWork || isTimed ? {
       answers: userAnswers,
       flagged: flaggedQuestions,
-      timerSeconds,
+      timerSeconds: deadlineAt === undefined ? timerSeconds : secondsUntilDeadline(deadlineAt),
       isTimed,
       savedAt: new Date().toISOString(),
       boldRanges,
-    } : null);
+      highlights: highlightRanges,
+      notes: userNotes,
+      scratchpad: scratchpadNotes,
+      checked: checkedQuestions,
+      deadlineAt,
+      attemptId: attemptIdRef.current,
+    } : null, attemptIdRef.current);
 
-  // Save answers and elapsed time together so a reload can resume.
+  // Timed drafts persist their deadline once. Practice drafts save their elapsed time.
+  const practiceTime = isTimed ? null : timerSeconds;
   useEffect(() => {
     if (readingMode !== 'exam' || evaluationResult) return;
     saveCurrentDraft();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userAnswers, flaggedQuestions, timerSeconds, readingMode, evaluationResult, boldRanges, isTimed, selectedPassage.id]);
+  }, [userAnswers, flaggedQuestions, practiceTime, deadlineAt, readingMode, evaluationResult, boldRanges, highlightRanges, userNotes, scratchpadNotes, checkedQuestions, isTimed, selectedPassage.id]);
 
   // Timed test: submit automatically when time runs out, like the real computer-delivered exam
   useEffect(() => {
@@ -496,19 +495,20 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   // Warn before closing the tab mid-test (answers are also autosaved)
   useEffect(() => {
-    if (readingMode !== 'exam' || evaluationResult) return;
+    if (readingMode !== 'exam' || evaluationResult || (!isTimed && !hasDraftWork)) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [readingMode, evaluationResult]);
+  }, [readingMode, evaluationResult, isTimed, hasDraftWork]);
 
   // Keyboard shortcuts: Alt+→ / Alt+← move between questions, Alt+F flags, 1–9 picks an option
   useEffect(() => {
     if (readingMode !== 'exam') return;
     const onKey = (e: KeyboardEvent) => {
+      if (isSubmitModalOpen || isExamHelpOpen || isScratchpadOpen || isVocabDrawerOpen) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.isContentEditable) return;
       if (e.altKey && e.key === 'ArrowRight') {
@@ -641,7 +641,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     };
   }, [readingMode]);
 
-  const handleStartExam = (passage: ReadingPassage, timed: boolean) => {
+  const handleStartExam = (passage: ReadingPassage, timed: boolean, restart = false) => {
+    submittedRef.current = false;
     setMobilePane('passage');
     setSelectedPassage(passage);
     setIsTimed(timed);
@@ -651,8 +652,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setActiveConnection(null);
     setActiveSearchMatchIndex(0);
     setReviewTypeFilter('all');
+    setReviewFilter('all');
     setEvaluationResult(null);
+    setHistorySaved(null);
     setHighlightedPara(null);
+    setEvidenceTarget(null);
     setHighlightRanges({});
     setBoldRanges({});
     setUserNotes({});
@@ -663,21 +667,39 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setPassageSearchQuery('');
     setIsSubmitModalOpen(false);
     setIsScratchpadOpen(false);
-    setShowFiveMinWarning(false);
+    setIsExamHelpOpen(false);
+    setIsExamSettingsOpen(false);
+    setScratchpadNotes('');
     setWarningDismissed(false);
-    setReviewFilter('all');
-    const attempt = getReadingDraft(loadReadingDrafts(), passage, timed);
+    setIsTimerHidden(false);
+    setPaletteFilter('all');
+    questionsScrollRef.current?.scrollTo({ top: 0 });
+    document.getElementById('reading-passage-text')?.scrollTo({ top: 0 });
+    const attempt = restart ? null : getReadingDraft(loadReadingDrafts(), passage, timed);
     const draft = attempt?.draft;
+    if (restart) writeReadingDraft(passage.id, timed, null, attemptIdRef.current, true);
+    attemptIdRef.current = draft?.attemptId ?? (draft
+      ? `rd-sub-${passage.id}-${timed ? 'timed' : 'practice'}-${draft.savedAt}`
+      : `rd-sub-${crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`);
     if (draft) {
-      setMobilePane('questions');
+      if (attempt.answered > 0) setMobilePane('questions');
       setUserAnswers(draft.answers);
       setFlaggedQuestions(draft.flagged || {});
-      if (draft.boldRanges) setBoldRanges(draft.boldRanges);
+      setBoldRanges(draft.boldRanges ?? {});
+      setHighlightRanges(draft.highlights ?? {});
+      setUserNotes(draft.notes ?? {});
+      setScratchpadNotes(draft.scratchpad ?? '');
+      setCheckedQuestions(draft.checked ?? {});
       setExamNotice(`Resumed your saved attempt (${attempt.answered} answered).`);
     } else {
       setExamNotice(null);
     }
-    setTimerSeconds(draft?.timerSeconds ?? (timed ? passage.recommendedTimeMinutes * 60 : 0));
+    const startingTime = draft?.timerSeconds ?? (timed ? passage.recommendedTimeMinutes * 60 : 0);
+    const deadline = timed
+      ? (draft?.deadlineAt ?? Date.now() + startingTime * 1000)
+      : undefined;
+    setDeadlineAt(deadline);
+    setTimerSeconds(deadline === undefined ? startingTime : secondsUntilDeadline(deadline));
     setIsTimerRunning(true);
     setReadingMode('exam');
     onExamModeChange?.(true);
@@ -696,33 +718,15 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [launch]);
 
-  const handleRetakeExam = () => {
-    setMobilePane('passage');
-    writeReadingDraft(selectedPassage.id, isTimed, null);
-    setExamNotice(null);
-    setUserAnswers({});
-    setFlaggedQuestions({});
-    setCheckedQuestions({});
-    setActiveConnection(null);
-    setActiveSearchMatchIndex(0);
-    setReviewTypeFilter('all');
-    setEvaluationResult(null);
-    setHighlightedPara(null);
-    setReviewFilter('all');
-    setShowFiveMinWarning(false);
-    setWarningDismissed(false);
-    setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
-    setIsTimerRunning(true);
-    const allQ = selectedPassage.questionGroups.flatMap((g) => g.questions);
-    if (allQ.length > 0) setActiveQuestionId(allQ[0].id);
-  };
+  const handleRetakeExam = () => handleStartExam(selectedPassage, isTimed, true);
 
   const handleExitExam = () => {
-    const answeredCount = Object.keys(userAnswers).filter((k) => userAnswers[k]?.trim()).length;
-    if (answeredCount > 0 && !evaluationResult) {
+    if ((hasDraftWork || isTimed) && !evaluationResult) {
       const saved = saveCurrentDraft();
       const confirmed = window.confirm(saved
-        ? 'Leave this test? You can continue from the Overview or Reading catalog.'
+        ? isTimed
+          ? 'Leave this timed test? The clock keeps running while you are away.'
+          : 'Leave this practice? You can continue from the Overview or Reading catalog.'
         : 'Your draft could not be saved on this device. Leave this test and discard your answers?'
       );
       if (!confirmed) return;
@@ -733,6 +737,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setUserAnswers({});
     setFlaggedQuestions({});
     setIsTimerRunning(false);
+    setDeadlineAt(undefined);
     setIsSubmitModalOpen(false);
     onExamModeChange?.(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -829,8 +834,18 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const canChangeAnswers = () => {
+    if (evaluationResult || submittedRef.current) return false;
+    if (deadlineAt !== undefined && secondsUntilDeadline(deadlineAt) === 0) {
+      setTimerSeconds(0);
+      setIsTimerRunning(false);
+      return false;
+    }
+    return true;
+  };
+
   const handleSelectAnswer = (questionId: string, answer: string) => {
-    if (evaluationResult) return;
+    if (!canChangeAnswers()) return;
     setUserAnswers((prev) => ({
       ...prev,
       [questionId]: answer,
@@ -840,7 +855,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   // Toggle one letter of a "choose TWO" answer; reads the latest state so rapid clicks are not lost
   const handleToggleMultiOption = (questionId: string, letter: string) => {
-    if (evaluationResult) return;
+    if (!canChangeAnswers()) return;
     setUserAnswers((prev) => {
       const chosen = (prev[questionId] || '')
         .split(',')
@@ -998,7 +1013,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   }, [evaluationResult]);
 
   const handleConfirmSubmit = () => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
     setIsSubmitModalOpen(false);
+    const timeLeft = deadlineAt === undefined ? timerSeconds : secondsUntilDeadline(deadlineAt);
+    setTimerSeconds(timeLeft);
     const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
     let correctCount = 0;
     const totalQuestions = allQuestions.length;
@@ -1043,11 +1062,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
     // Save to Candidate Reading History in LocalStorage
     const timeSpent = isTimed
-      ? Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timerSeconds)
-      : timerSeconds;
+      ? Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timeLeft)
+      : timeLeft;
 
     const historyItem: ReadingSubmissionHistoryItem = {
-      id: `rd-sub-${Date.now()}`,
+      id: attemptIdRef.current,
       timestamp: new Date().toISOString(),
       passageId: selectedPassage.id,
       passageTitle: selectedPassage.title,
@@ -1062,18 +1081,44 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       evaluationResult: evalResult,
     };
 
-    try {
-      const existing = localStorage.getItem('ielts_reading_history');
-      const parsed = existing ? JSON.parse(existing) : [];
-      const updated = [historyItem, ...parsed];
-      localStorage.setItem('ielts_reading_history', JSON.stringify(updated));
+    const saveResult = () => {
+      const key = READING_HISTORY_KEY;
+      const stored = JSON.parse(localStorage.getItem(key) || '[]') as ReadingSubmissionHistoryItem[];
+      const recorded = stored.find(({ id }) => id === historyItem.id);
+      if (!recorded) localStorage.setItem(key, JSON.stringify([historyItem, ...stored]));
+      const storedDraft = getReadingDraft(loadReadingDrafts(), selectedPassage, isTimed)?.draft;
+      if (!storedDraft || !storedDraft.attemptId || storedDraft.attemptId === historyItem.id) {
+        writeReadingDraft(selectedPassage.id, isTimed, null, historyItem.id);
+      }
+      return recorded ?? historyItem;
+    };
+
+    const writeResult = navigator.locks
+      ? navigator.locks.request('ielts-reading-history', saveResult)
+      : Promise.resolve().then(saveResult);
+    void writeResult.then((result) => {
+      if (attemptIdRef.current !== historyItem.id) return;
+      if (result !== historyItem) {
+        const submittedAnswers = result.evaluationResult.detailedAnswers;
+        setUserAnswers(Object.fromEntries(
+          selectedPassage.questionGroups
+            .flatMap(({ questions }) => questions)
+            .map(({ id, questionNumber }) => {
+              const answer = submittedAnswers.find((entry) => entry.questionNumber === questionNumber)?.userAnswer;
+              return [id, !answer || answer === '(unanswered)' ? '' : answer];
+            })
+        ));
+        setTimerSeconds(isTimed
+          ? Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - result.timeSpentSeconds)
+          : result.timeSpentSeconds);
+      }
+      setEvaluationResult(result.evaluationResult);
       setHistorySaved(true);
-      writeReadingDraft(selectedPassage.id, isTimed, null);
-      onSaveReadingSubmission?.(historyItem);
-    } catch (e) {
-      setHistorySaved(false);
-      console.error('Failed to save reading history:', e);
-    }
+      onSaveReadingSubmission?.(result);
+    }, (error) => {
+      if (attemptIdRef.current === historyItem.id) setHistorySaved(false);
+      console.error('Failed to save reading history:', error);
+    });
   };
 
   const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
@@ -1098,7 +1143,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const unansweredCount = allQuestions.length - answeredCount;
 
   // Next & Prev Question Navigation
-  const activeQuestionIndex = allQuestions.findIndex((q) => q.id === activeQuestionId);
 
   // Each question group is shown as its own page; the page follows the active question
   const activeGroupIndex = Math.max(
@@ -1115,6 +1159,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   };
   const filteredReview = Boolean(evaluationResult) && (reviewFilter !== 'all' || reviewTypeFilter !== 'all');
   const showAllGroups = filteredReview;
+  const navigableQuestions = filteredReview
+    ? selectedPassage.questionGroups.flatMap((group) =>
+        group.questions.filter((question) => matchesReviewFilters(question, group.type))
+      )
+    : allQuestions;
+  const navigationIndex = navigableQuestions.findIndex(({ id }) => id === activeQuestionId);
+
 
   // Select a question, switching group page if needed, then scroll it into view once rendered
   const focusQuestion = (questionId: string) => {
@@ -1137,14 +1188,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   };
 
   const handleNavigateNext = () => {
-    if (activeQuestionIndex < allQuestions.length - 1) {
-      focusQuestion(allQuestions[activeQuestionIndex + 1].id);
+    if (navigationIndex < navigableQuestions.length - 1) {
+      focusQuestion(navigableQuestions[navigationIndex + 1].id);
     }
   };
 
   const handleNavigatePrev = () => {
-    if (activeQuestionIndex > 0) {
-      focusQuestion(allQuestions[activeQuestionIndex - 1].id);
+    if (navigationIndex > 0) {
+      focusQuestion(navigableQuestions[navigationIndex - 1].id);
     }
   };
 
@@ -1180,7 +1231,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   useEffect(() => {
     if (readingMode !== 'catalog') return;
     try {
-      const stored = localStorage.getItem('ielts_reading_history');
+      const stored = localStorage.getItem(READING_HISTORY_KEY);
       const items: ReadingSubmissionHistoryItem[] = stored ? JSON.parse(stored) : [];
       const best: Record<string, ReadingSubmissionHistoryItem> = {};
       items.forEach((item) => {
@@ -1995,7 +2046,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           {latestDraft && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">
                               <Clock className="w-3 h-3" />
-                              In progress · {latestDraft.answered}/{totalQ} answered
+                              {isReadingDraftExpired(latestDraft.draft) ? 'Time expired' : 'In progress'} · {latestDraft.answered}/{totalQ} answered
                             </span>
                           )}
                         </div>
@@ -2036,7 +2087,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               className="library-button library-button--primary"
                               title={`Timed test — ${passage.recommendedTimeMinutes} minutes`}
                             >
-                              {timedDraft ? 'Resume test' : best ? 'Retake test' : 'Take test'}
+                              {timedDraft ? (isReadingDraftExpired(timedDraft.draft) ? 'View result' : 'Resume test') : best ? 'Retake test' : 'Take test'}
                               <ArrowRight className="w-3.5 h-3.5" />
                             </button>
                         </div>
@@ -2273,6 +2324,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           ) : (
           <div className="flex items-center gap-1 border-l border-[#e5e7eb] pl-2">
             <button
+              disabled={Boolean(evaluationResult)}
               onClick={() => setIsTimerRunning(!isTimerRunning)}
               className="p-0.5 hover:text-[var(--reading-accent-text)] text-stone-400 transition-colors cursor-pointer"
               title={isTimerRunning ? 'Pause timer' : 'Start timer'}
@@ -2280,6 +2332,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             </button>
             <button
+              disabled={Boolean(evaluationResult)}
               onClick={() => {
                 setIsTimerRunning(false);
                 setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
@@ -2484,7 +2537,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <li>Click a question number at the bottom to go to that question. Use the arrows to move to the next or previous question.</li>
               <li>Tick <strong>Review</strong> on a question to mark it; marked questions show a dot in the navigation bar.</li>
               <li>Use <strong>Settings</strong> to change the text size and colour contrast.</li>
-              <li>The clock shows the time left. You can hide it, and you will be alerted when 10 and 5 minutes remain. Answers are submitted automatically when time runs out.</li>
+              <li>The clock shows the time left. You can hide it, and you will be alerted when 5 minutes remain. Answers are submitted automatically when time runs out.</li>
               <li>Practice mode (from the test list) adds learning tools: bold, dictionary, notebook and instant answer check.</li>
             </ul>
             <button
@@ -2526,12 +2579,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       )}
 
       {/* 5-Minute Warning Toast Alert */}
-      {showFiveMinWarning && (
-        <div className="bg-amber-400 text-stone-950 px-4 sm:px-8 py-2.5 flex items-center justify-between shadow-md z-40 text-xs font-medium animate-in slide-in-from-top duration-200">
+      {showTimeWarning && (
+        <div className="bg-amber-50 text-amber-950 border-b border-amber-200 px-4 sm:px-8 py-2 flex flex-wrap gap-x-3 gap-y-1 items-center justify-between z-40 text-xs font-medium">
+          <span role="status" className="sr-only">Five minutes or less remaining.</span>
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-stone-950 flex-shrink-0 animate-bounce" />
+            <AlertTriangle className="w-4 h-4 text-amber-800 flex-shrink-0" />
             <span>
-              <strong>Time alert:</strong> {Math.ceil(timerSeconds / 60)} minutes remaining. Consider reviewing flagged questions ({flaggedCount}) before your test concludes.
+              <strong>Time remaining:</strong> {timerSeconds < 60 ? 'Under 1 minute' : `${Math.ceil(timerSeconds / 60)} min`}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -2539,22 +2593,21 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  setPaletteFilter('flagged');
-                  setShowFiveMinWarning(false);
+                  const firstFlag = allQuestions.find((question) => flaggedQuestions[question.id]);
+                  if (firstFlag) focusQuestion(firstFlag.id);
                   setWarningDismissed(true);
                 }}
-                className="px-3 py-1 bg-[#6b4430] text-white rounded-lg text-xs font-bold hover:bg-[var(--reading-accent-deep)] transition-colors cursor-pointer"
+                className="min-h-9 px-2 text-amber-950 rounded-lg text-xs font-semibold hover:bg-amber-100 cursor-pointer"
               >
-                Review Flagged ({flaggedCount})
+                Review flags ({flaggedCount})
               </button>
             )}
             <button
               type="button"
               onClick={() => {
-                setShowFiveMinWarning(false);
                 setWarningDismissed(true);
               }}
-              className="p-1 hover:bg-amber-500 rounded text-stone-950 cursor-pointer"
+              className="min-h-9 min-w-9 grid place-items-center hover:bg-amber-100 rounded text-amber-950 cursor-pointer"
               title="Dismiss warning"
             >
               <X className="w-4 h-4" />
@@ -2949,7 +3002,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     key={groupIdx}
                     type="button"
                     onClick={() => goToGroup(groupIdx)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                    aria-pressed={isCurrent}
+                    aria-label={`Questions ${first}${last !== first ? `–${last}` : ''}: ${QUESTION_TYPE_LABELS[group.type]}, ${done} of ${group.questions.length} answered`}
+                    className={`flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors cursor-pointer ${
                       isCurrent
                         ? 'bg-[var(--reading-accent-deep)] text-white font-bold shadow-2xs'
                         : 'text-[#6b6b6b] font-semibold hover:bg-[#f1f4f8] hover:text-[#3c3c3c]'
@@ -2958,9 +3013,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     <span>
                       Q{first}
                       {last !== first ? `–${last}` : ''}
-                    </span>
-                    <span className={`hidden md:inline ${isCurrent ? 'text-white/70 font-medium' : 'text-[#8a8a8a] font-medium'}`}>
-                      {QUESTION_TYPE_LABELS[group.type]}
                     </span>
                     <span
                       className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
@@ -2995,9 +3047,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         <h3 id="reading-result-title" tabIndex={-1} className="text-lg font-bold text-stone-900">
                           {evaluationResult.correctAnswers}/{evaluationResult.totalQuestions} correct · {evaluationResult.percentage}%
                         </h3>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                          <Check className="w-3 h-3" />
-                          <span>{historySaved ? 'Saved to history' : 'Could not save to history'}</span>
+                        <span role="status" className={`inline-flex items-center gap-1 text-[11px] font-semibold border px-2 py-0.5 rounded-full ${
+                          historySaved === null ? 'text-stone-700 bg-stone-50 border-stone-200'
+                            : historySaved ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                            : 'text-rose-800 bg-rose-50 border-rose-200'
+                        }`}>
+                          {historySaved && <Check className="w-3 h-3" aria-hidden="true" />}
+                          {historySaved === null ? 'Saving result…' : historySaved ? 'Saved to history' : 'Could not save to history'}
                         </span>
                       </div>
                       {/* Pace & Time Metrics */}
@@ -3848,10 +3904,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 const isTheRightAnswer = evaluationResult && q.correctAnswer === letter;
 
                                 return (
-                                  <div
+                                  <button
                                     key={opt}
+                                    type="button"
+                                    disabled={Boolean(evaluationResult)}
+                                    aria-pressed={isChosen}
                                     onClick={() => !evaluationResult && handleSelectAnswer(q.id, letter)}
-                                    className={`px-3.5 py-2.5 rounded-lg border text-[14px] leading-relaxed cursor-pointer transition-colors flex items-start gap-3 ${
+                                    className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-[14px] leading-relaxed cursor-pointer transition-colors flex items-start gap-3 ${
                                       isTheRightAnswer
                                         ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
                                         : isChosen
@@ -3863,7 +3922,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   >
                                     <span className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold ${isChosen ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#f1f4f8] text-[#6b6b6b]'}`}>{letter}</span>
                                     <span className="pt-px">{opt.substring(2).trim()}</span>
-                                  </div>
+                                  </button>
                                 );
                               })}
                             </div>
@@ -3946,10 +4005,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 const isTheRightAnswer = evaluationResult && correctLetters.includes(letter);
 
                                 return (
-                                  <div
+                                  <button
                                     key={opt}
+                                    type="button"
+                                    disabled={Boolean(evaluationResult)}
+                                    aria-pressed={isChosen}
                                     onClick={() => handleToggleMultiOption(q.id, letter)}
-                                    className={`px-3.5 py-2.5 rounded-lg border text-[14px] leading-relaxed cursor-pointer transition-colors flex items-start gap-3 ${
+                                    className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-[14px] leading-relaxed cursor-pointer transition-colors flex items-start gap-3 ${
                                       isTheRightAnswer
                                         ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
                                         : isChosen
@@ -3968,7 +4030,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     </div>
                                     <span className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold ${isChosen ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#f1f4f8] text-[#6b6b6b]'}`}>{letter}</span>
                                     <span className="pt-px">{opt.substring(2).trim()}</span>
-                                  </div>
+                                  </button>
                                 );
                               })}
                             </div>
@@ -4250,7 +4312,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             type="button"
             onClick={handleNavigatePrev}
             aria-label="Previous question"
-            disabled={filteredReview || activeQuestionIndex <= 0}
+            disabled={navigationIndex <= 0}
             className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#e5e7eb] text-xs font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
@@ -4261,7 +4323,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             type="button"
             onClick={handleNavigateNext}
             aria-label="Next question"
-            disabled={filteredReview || activeQuestionIndex >= allQuestions.length - 1}
+            disabled={navigationIndex >= navigableQuestions.length - 1}
             className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#e5e7eb] text-xs font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <span className="hidden sm:inline">Next</span>
