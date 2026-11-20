@@ -32,6 +32,7 @@ import {
   loadAchievementData,
   saveSeenAchievements,
 } from '@/lib/achievements';
+import { getLatestReadingDraft } from '@/lib/readingDrafts';
 import { getMistakes, getReviewed } from '@/lib/mistakes';
 import { ACHIEVEMENT_TONES, AchievementIcon } from './AchievementsView';
 
@@ -130,6 +131,7 @@ interface DashboardProps {
   readingHistory: ReadingSubmissionHistoryItem[];
   writingHistory: SubmissionHistoryItem[];
   onGoReading: () => void;
+  onStartReading: (passageId: string, timed: boolean) => void;
   onGoWriting: () => void;
   onGoHistory: () => void;
   onGoVocab: () => void;
@@ -142,6 +144,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   readingHistory,
   writingHistory,
   onGoReading,
+  onStartReading,
   onGoWriting,
   onGoHistory,
   onGoVocab,
@@ -150,6 +153,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onGoMistakes,
 }) => {
   const user = useCurrentUser();
+  const [readingDraft, setReadingDraft] = useState<ReturnType<typeof getLatestReadingDraft>>(null);
+  useEffect(() => {
+    setReadingDraft(getLatestReadingDraft());
+  }, []);
+  const starterPassage = DEFAULT_READING_PASSAGES.find(({ difficulty }) => difficulty === 'Passage 1 (Easy)') ?? DEFAULT_READING_PASSAGES[0];
+
   const [targetBand, setTargetBand] = useState(7);
   const [calcTable, setCalcTable] =
     useState<keyof typeof RAW_SCORE_TABLES>('reading_ac');
@@ -225,24 +234,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
   };
 
   const stats = useMemo(() => {
-    const avg = (xs: number[]) =>
-      xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
-    const readingBands = readingHistory.map((h) => h.bandScore);
-    const writingBands = writingHistory.map((h) => h.result.overall_band);
-    // Recent form: average of the latest five attempts per skill
-    const readingRecent = avg(readingBands.slice(0, 5));
-    const writingRecent = avg(writingBands.slice(0, 5));
-    const known = [readingRecent, writingRecent].filter(
-      (x): x is number => x !== null
-    );
-    const estimated = known.length ? roundOverall(avg(known)!) : null;
-
     const activity = [
       ...readingHistory.map((h) => ({
         id: h.id,
         kind: 'Reading' as const,
         title: h.passageTitle,
-        band: h.bandScore,
+        score: `${h.correctAnswers}/${h.totalQuestions}`,
         detail: `${h.correctAnswers}/${h.totalQuestions} correct`,
         time: new Date(h.timestamp),
       })),
@@ -250,7 +247,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         id: h.id,
         kind: 'Writing' as const,
         title: h.topicTitle,
-        band: h.result.overall_band,
+        score: h.result.overall_band.toFixed(1),
         detail: h.taskType === 'task2' ? 'Task 2' : 'Task 1',
         time: new Date(h.timestamp),
       })),
@@ -279,9 +276,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     return {
       readingCount: readingHistory.length,
       writingCount: writingHistory.length,
-      readingBest: readingBands.length ? Math.max(...readingBands) : null,
-      writingBest: writingBands.length ? Math.max(...writingBands) : null,
-      estimated,
       activity,
       streak,
       week,
@@ -316,7 +310,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     (a) => a.kind === 'Writing' && a.time.getTime() >= weekAgo
   ).length;
 
-  const gap = stats.estimated !== null ? targetBand - stats.estimated : null;
   const weekMax = Math.max(1, ...stats.week.map((d) => d.count));
   const overallBand = roundOverall(
     (skillBands.listening +
@@ -353,9 +346,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
     },
     {
       title: 'Review your mistakes',
-      desc: 'Revisit feedback in Records',
-      done: stats.activity.length >= 5,
-      action: onGoHistory,
+      desc: 'Revisit missed Reading questions',
+      done: stats.readingCount > 0 && openMistakes === 0,
+      action: onGoMistakes,
     },
   ];
   const journeyDone = journey.filter((j) => j.done).length;
@@ -365,13 +358,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     <div className="study-dashboard max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
       <header className="dashboard-welcome">
         <div>
-          <p className="dashboard-greeting">
-            {user
-              ? `Welcome back, ${firstName}`
-              : 'Welcome to your study space'}
-          </p>
-          <h1>Let’s keep learning.</h1>
-          <p>A little focus today. A little more confidence tomorrow.</p>
+          {user && <p className="dashboard-greeting">{`Welcome back, ${firstName}`}</p>}
+          <h1>Your IELTS practice</h1>
         </div>
         <button
           type="button"
@@ -391,30 +379,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
               Your daily practice
             </span>
             <h2>
-              Small steps.
-              <br />
-              Stronger English.
+              {readingDraft ? 'Pick up where you left off' : 'Start with a Reading passage'}
             </h2>
             <p>
-              Discover a new perspective, put your ideas into words, and build
-              the skills for your next chapter.
+              {readingDraft
+                ? `${readingDraft.passage.title} · ${readingDraft.answered}/${readingDraft.total} answered`
+                : `${starterPassage.title} · about ${starterPassage.recommendedTimeMinutes} minutes`}
             </p>
             <div className="dashboard-banner-actions">
               <button
                 type="button"
-                onClick={onGoReading}
+                onClick={() => onStartReading(readingDraft?.passage.id ?? starterPassage.id, readingDraft?.draft.isTimed ?? false)}
                 className="study-button study-button--primary"
               >
-                Start practice
+                {readingDraft ? 'Continue Reading' : 'Try this passage'}
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={onGoWriting}
-                className="study-button study-button--quiet"
-              >
-                Write an essay
-                <PenTool size={15} aria-hidden="true" />
+              <button type="button" onClick={onGoReading} className="study-button study-button--quiet">
+                Browse passages
               </button>
             </div>
             <div className="dashboard-daily-progress">
@@ -467,20 +449,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 stroke="#edf1ee"
                 strokeWidth="6"
               />
-              <circle
-                cx="70"
-                cy="70"
-                r="60"
-                fill="none"
-                stroke="#398a72"
-                strokeWidth="6"
-                strokeLinecap="round"
-                strokeDasharray="377"
-                strokeDashoffset={
-                  377 - Math.min(1, (stats.estimated || 0) / targetBand) * 377
-                }
-                transform="rotate(-90 70 70)"
-              />
             </svg>
             <div>
               <select
@@ -498,11 +466,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           </div>
           <p className="dashboard-goal-note">
-            {gap === null
-              ? 'Your first practice is the start of your progress.'
-              : gap <= 0
-                ? 'You’ve reached your target. Keep your momentum going.'
-                : `${gap.toFixed(1)} band${gap === 1 ? '' : 's'} to your goal. Keep showing up.`}
+            Set a target to plan your practice.
           </p>
           <button
             type="button"
@@ -513,6 +477,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <ArrowRight size={14} aria-hidden="true" />
           </button>
         </aside>
+        <nav className="dashboard-practice-links" aria-label="Practice shortcuts">
+          <button type="button" onClick={onGoMistakes}>
+            <BookOpen size={17} aria-hidden="true" />
+            <span>Mistake notebook</span>
+            {openMistakes > 0 && <small>{openMistakes} to review</small>}
+            <ArrowRight size={15} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onGoWriting}>
+            <PenTool size={17} aria-hidden="true" />
+            <span>Write an essay</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onGoVocab}>
+            <Layers size={17} aria-hidden="true" />
+            <span>Review vocabulary</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        </nav>
       </div>
 
       <section
@@ -1152,7 +1134,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-lg bg-[#1b5049] text-white text-sm font-bold tabular-nums">
-                  {a.band.toFixed(1)}
+                  {a.score}
                 </span>
               </li>
             ))}

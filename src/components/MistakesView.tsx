@@ -122,7 +122,7 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                 type="checkbox"
                 checked={showReviewed}
                 onChange={(e) => setShowReviewed(e.target.checked)}
-                className="h-4 w-4 accent-[#2563eb] cursor-pointer"
+                className="h-4 w-4 accent-[#285c43] cursor-pointer"
               />
               Show reviewed
             </label>
@@ -133,13 +133,13 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
               Nothing left to review here. Toggle &lsquo;Show reviewed&rsquo; to see the ones you have ticked off.
             </p>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {visible.map((m) => {
                 const isReviewed = reviewed.has(m.key);
                 return (
                   <article
                     key={m.key}
-                    className={`rounded-3xl border-2 border-[#e5e7eb] bg-white p-5 sm:p-6 animate-pop-in ${isReviewed ? 'opacity-70' : ''}`}
+                    className={`min-w-0 rounded-3xl border-2 border-[#e5e7eb] bg-white p-5 sm:p-6 animate-pop-in ${isReviewed ? 'opacity-70' : ''}`}
                   >
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-extrabold uppercase tracking-wider text-[#8a8a8a] truncate max-w-full">
@@ -157,7 +157,7 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                       )}
                     </div>
 
-                    <p className="mt-3 font-bold leading-snug text-[#3c3c3c]">{m.prompt}</p>
+                    <p className="mt-3 break-words font-bold leading-snug text-[#3c3c3c]">{m.prompt}</p>
 
                     <dl className="mt-4 space-y-2 text-sm">
                       <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5">
@@ -173,7 +173,7 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                     {m.explanation && <p className="mt-4 text-sm leading-relaxed text-[#6b6b6b]">{m.explanation}</p>}
 
                     {m.evidenceSentence && (
-                      <blockquote className="mt-4 rounded-2xl border-l-4 border-[#2563eb] bg-[#f7f9fc] px-4 py-3 text-sm italic leading-relaxed text-[#4b4b4b]">
+                      <blockquote className="mt-4 rounded-2xl border-l-4 border-[#285c43] bg-[#f5f7f7] px-4 py-3 text-sm italic leading-relaxed text-[#4b4b4b]">
                         &ldquo;{m.evidenceSentence}&rdquo;
                         {m.evidenceParagraph && (
                           <span className="mt-1 block text-xs font-bold not-italic text-[#8a8a8a]">{m.evidenceParagraph}</span>
@@ -194,7 +194,7 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                         <button
                           type="button"
                           onClick={() => onPractiseType(m.type as QuestionType)}
-                          className="btn-3d flex h-10 items-center gap-1.5 rounded-2xl border-[#1d4ed8] bg-[#2563eb] px-3.5 text-xs font-extrabold uppercase tracking-wide text-white cursor-pointer whitespace-nowrap"
+                          className="study-button study-button--primary max-w-full text-left"
                         >
                           Practise {questionTypeName(m.type)}
                           <ArrowRight className="w-4 h-4" />

@@ -149,7 +149,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const isGoogleAccount = user.authProvider === 'google';
 
   const bestReading = readingHistory.length
-    ? Math.max(...readingHistory.map((item) => item.bandScore))
+    ? Math.max(...readingHistory.map((item) => item.percentage))
     : null;
   const bestWriting = writingHistory.length
     ? Math.max(...writingHistory.map((item) => item.result.overall_band))
@@ -307,10 +307,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
         <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
           <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
-            {bestReading === null ? '–' : bestReading.toFixed(1)}
+            {bestReading === null ? '–' : `${bestReading}%`}
           </p>
           <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
-            Best reading band
+            Best reading accuracy
           </p>
         </div>
         <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">

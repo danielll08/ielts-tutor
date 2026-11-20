@@ -52,26 +52,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     return Math.round((sum / writingHistory.length) * 2) / 2; // IELTS rounds to nearest 0.5
   }, [writingHistory]);
 
-  const averageReadingBand = useMemo(() => {
-    if (readingHistory.length === 0) return 0;
-    const sum = readingHistory.reduce((acc, curr) => acc + curr.bandScore, 0);
-    return Math.round((sum / readingHistory.length) * 2) / 2;
-  }, [readingHistory]);
-
   const averageReadingAccuracy = useMemo(() => {
     if (readingHistory.length === 0) return 0;
     const sum = readingHistory.reduce((acc, curr) => acc + curr.percentage, 0);
     return Math.round(sum / readingHistory.length);
   }, [readingHistory]);
-
-  const estimatedOverallBand = useMemo(() => {
-    const scores: number[] = [];
-    if (averageWritingBand > 0) scores.push(averageWritingBand);
-    if (averageReadingBand > 0) scores.push(averageReadingBand);
-    if (scores.length === 0) return 0;
-    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-    return Math.round(avg * 2) / 2;
-  }, [averageWritingBand, averageReadingBand]);
 
   // Combined and sorted timeline
   type TimelineItem =
@@ -222,29 +207,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       </div>
 
       {/* Analytics Summary Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {/* Estimated Overall Band */}
-        <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#1e40af] text-white flex flex-col items-center justify-center flex-shrink-0 font-bold border border-stone-700">
-            <span className="text-[8px] uppercase tracking-wider text-stone-400">Band</span>
-            <span className="text-xl text-brand-400 font-mono">
-              {estimatedOverallBand > 0 ? estimatedOverallBand.toFixed(1) : '--'}
-            </span>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-              Est. Overall Band
-            </div>
-            <div className="text-sm font-semibold text-stone-800">
-              {estimatedOverallBand >= 7.0
-                ? 'Good / Expert User'
-                : estimatedOverallBand >= 6.0
-                ? 'Competent User'
-                : 'In Progress'}
-            </div>
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
         {/* Reading Metric Card */}
         <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-[#eff6ff] text-[#1d4ed8] border border-[#2563eb]/20 flex items-center justify-center flex-shrink-0">
@@ -252,18 +215,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           </div>
           <div>
             <div className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-              Reading Avg
+              Reading accuracy
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-bold text-stone-900 font-mono">
-                {averageReadingBand > 0 ? `Band ${averageReadingBand.toFixed(1)}` : '--'}
-              </span>
-              {readingHistory.length > 0 && (
-                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                  {averageReadingAccuracy}%
-                </span>
-              )}
-            </div>
+            <p className="text-lg font-bold text-stone-900 font-mono">
+              {readingHistory.length ? `${averageReadingAccuracy}%` : '–'}
+            </p>
             <span className="text-[11px] text-stone-500 font-medium">
               {readingHistory.length} test{readingHistory.length === 1 ? '' : 's'} recorded
             </span>
@@ -477,9 +433,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
                   <div className="flex items-center gap-4 self-end sm:self-center">
                     <div className="flex flex-col items-end">
-                      <span className="text-[10px] uppercase font-bold text-stone-400">Reading Band</span>
+                      <span className="text-[10px] uppercase font-bold text-stone-400">Correct answers</span>
                       <div className="px-3 py-1 rounded-xl bg-[#2563eb] text-white font-black text-lg font-mono shadow-xs">
-                        {r.bandScore.toFixed(1)}
+                        {r.correctAnswers}/{r.totalQuestions}
                       </div>
                     </div>
                     <ArrowRight className="w-5 h-5 text-stone-400 group-hover:text-[#1d4ed8] group-hover:translate-x-1 transition-all" />
@@ -529,12 +485,6 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             {/* Score Banner in Modal */}
             <div className="p-5 bg-[#ffffff] border-b border-stone-100 flex items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-[#1e40af] text-white flex flex-col items-center justify-center flex-shrink-0 font-bold border border-stone-700">
-                  <span className="text-[8px] uppercase tracking-wider text-stone-400">Band</span>
-                  <span className="text-xl text-brand-400 font-mono">
-                    {selectedReadingItem.bandScore.toFixed(1)}
-                  </span>
-                </div>
                 <div>
                   <h4 className="font-bold text-stone-900 text-sm">
                     {selectedReadingItem.correctAnswers} / {selectedReadingItem.totalQuestions} Questions Correct ({selectedReadingItem.percentage}%)

@@ -93,6 +93,7 @@ export default function Home() {
 
   // Global Navigation: 'home' | 'writing' | 'reading' | 'history'
   const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [readingLaunch, setReadingLaunch] = useState<{ passageId: string; timed: boolean } | null>(null);
   const [readingPreset, setReadingPreset] = useState<{ type: QuestionType; nonce: number } | null>(null);
 
   // Exam Workflow State: 'catalog' | 'exam' | 'results'
@@ -359,6 +360,11 @@ export default function Home() {
   });
 
   // Open Reading pre-filtered to one question type (from Guides and the mistake notebook)
+  const leaveReadingRoom = (tab: 'history' | 'mistakes') => {
+    setIsReadingExam(false);
+    setActiveTab(tab);
+  };
+
   const handlePractiseType = (type: QuestionType) => {
     setReadingPreset({ type, nonce: Date.now() });
     setActiveTab('reading');
@@ -417,6 +423,11 @@ export default function Home() {
 
         {activeTab === 'home' && (
           <Dashboard
+            onStartReading={(passageId, timed) => {
+              setReadingPreset(null);
+              setReadingLaunch({ passageId, timed });
+              setActiveTab('reading');
+            }}
             readingHistory={readingHistory}
             writingHistory={history}
             onGoReading={() => {
@@ -867,8 +878,11 @@ export default function Home() {
               onSaveReadingSubmission={(item) => {
                 setReadingHistory((prev) => [item, ...prev]);
               }}
-              onNavigateHistory={() => setActiveTab('history')}
+              onNavigateHistory={() => leaveReadingRoom('history')}
               presetQuestionType={readingPreset}
+              launch={readingLaunch}
+              onLaunchHandled={() => setReadingLaunch(null)}
+              onNavigateMistakes={() => leaveReadingRoom('mistakes')}
             />
           </div>
         )}

@@ -78,7 +78,7 @@ const currentStreak = (timestamps: string[]): number => {
 export const computeAchievements = (data: AchievementData): Achievement[] => {
   const readingCount = data.readingHistory.length;
   const writingCount = data.writingHistory.length;
-  const bestReading = Math.max(0, ...data.readingHistory.map((r) => Number(r.bandScore) || 0));
+  const accurateReading = data.readingHistory.filter((r) => r.percentage >= 80).length;
   const bestWriting = Math.max(0, ...data.writingHistory.map((w) => Number(w.result?.overall_band) || 0));
   const bestPercent = Math.max(0, ...data.readingHistory.map((r) => Number(r.percentage) || 0));
   const streak = currentStreak([
@@ -114,7 +114,7 @@ export const computeAchievements = (data: AchievementData): Achievement[] => {
     badge('reader-5', 'Bookworm', 'Finish 5 Reading tests.', 'Library', 'teal', readingCount, 5),
     badge('first-essay', 'First essay', 'Submit your first Writing task.', 'PenTool', 'purple', writingCount, 1),
     badge('essay-5', 'Wordsmith', 'Submit 5 Writing tasks.', 'Feather', 'purple', writingCount, 5),
-    badge('band-65-reading', 'Band 6.5 reader', 'Score band 6.5 or higher in Reading.', 'TrendingUp', 'teal', bestReading, 6.5),
+    badge('accurate-reading', 'Accurate reader', 'Finish three Reading passages with at least 80% accuracy.', 'TrendingUp', 'teal', accurateReading, 3),
     badge('band-7-writing', 'Band 7 writer', 'Get an overall band of 7 or higher in Writing.', 'Award', 'purple', bestWriting, 7),
     badge('perfect-passage', 'Perfect passage', 'Answer every question in a passage correctly.', 'Star', 'yellow', Math.round(bestPercent), 100),
     badge('streak-3', 'On a roll', 'Practise Reading or Writing 3 days in a row.', 'Flame', 'orange', streak, 3),

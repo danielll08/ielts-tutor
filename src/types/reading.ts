@@ -85,7 +85,6 @@ export interface ReadingPassage {
 export interface ReadingEvaluationResult {
   totalQuestions: number;
   correctAnswers: number;
-  bandScore: number;
   percentage: number;
   detailedAnswers: {
     questionNumber: number;
@@ -113,7 +112,6 @@ export interface ReadingSubmissionHistoryItem {
   totalQuestions: number;
   correctAnswers: number;
   percentage: number;
-  bandScore: number;
   evaluationResult: ReadingEvaluationResult;
 }
 

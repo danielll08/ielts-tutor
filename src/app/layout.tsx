@@ -6,8 +6,8 @@ import './workspace.css';
 import { themeInitScript } from '@/lib/theme';
 
 export const metadata: Metadata = {
-  title: 'IELTS Official Exam Simulator - Powered by Claude Sonnet 5.5',
-  description: 'Authentic IELTS computer-delivered test simulation with band-descriptor grading and step-by-step reading explanations.',
+  title: 'IELTS Tutor · Reading and Writing Practice',
+  description: 'Practise IELTS Reading and Writing, review mistakes and build your vocabulary.',
 };
 
 export default function RootLayout({
