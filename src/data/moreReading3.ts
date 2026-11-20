@@ -225,10 +225,10 @@ export const MORE_READING_PASSAGES_3: ReadingPassage[] = [
         instructions: 'Do the following statements agree with the information given in the Reading Passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.',
         questions: [
           {
-            id: 'bm-q6',
+            id: 'bm-q6-patent',
             questionNumber: 6,
             type: 'true_false_not_given',
-            prompt: 'Velcro was invented in the middle of the twentieth century.',
+            prompt: 'Velcro was patented in the middle of the twentieth century.',
             correctAnswer: 'TRUE',
             evidenceParagraph: 'Paragraph A',
             evidenceSentence: "Velcro, patented in 1955, was inspired by the burrs that clung to a dog's coat",
@@ -237,7 +237,7 @@ export const MORE_READING_PASSAGES_3: ReadingPassage[] = [
               analyzePredict: 'Locate the date attached to Velcro.',
               locateSentence: 'Paragraph A: "Velcro, patented in 1955..."',
               coreIdeaConnection: '1955 falls in the middle of the twentieth century.',
-              paraphrasePairs: [{ passageText: 'patented in 1955', questionText: 'invented in the middle of the twentieth century' }]
+              paraphrasePairs: [{ passageText: 'patented in 1955', questionText: 'patented in the middle of the twentieth century' }]
             }
           },
           {
@@ -316,13 +316,13 @@ export const MORE_READING_PASSAGES_3: ReadingPassage[] = [
         groupTitle: 'Questions 11–13: Summary Completion',
         instructions: 'Complete the summary below. Choose NO MORE THAN TWO WORDS from the passage for each answer.',
         summaryHeading: 'Three designs and their lessons',
-        summaryTemplate: 'The nose of the Shinkansen was reshaped to resemble the beak of a [BLANK_11], a bird that enters water with very little disturbance. At Eastgate, cool air is drawn in near the base and warm air escapes through a [BLANK_12], following a principle observed in termite mounds. The film developed from shark skin works by making it hard for bacteria to [BLANK_13] on the surface.',
+        summaryTemplate: 'The nose of the Shinkansen was modelled on a [BLANK_11], a bird that enters water with very little disturbance. In termite mounds, warm air escapes through a [BLANK_12]. The film developed from shark skin works by making it hard for bacteria to [BLANK_13] on the surface.',
         questions: [
           {
             id: 'bm-q11',
             questionNumber: 11,
             type: 'fill_in_blank',
-            prompt: '...the beak of a [11]...',
+            prompt: '...the Shinkansen was modelled on a [11]...',
             correctAnswer: 'kingfisher',
             acceptableAnswers: ['kingfisher'],
             evidenceParagraph: 'Paragraph B',
@@ -331,8 +331,8 @@ export const MORE_READING_PASSAGES_3: ReadingPassage[] = [
             linearThinking: {
               analyzePredict: 'The summary names a bird; find the bird used as the model.',
               locateSentence: 'Paragraph B: "...on the model of a kingfisher..."',
-              coreIdeaConnection: 'Kingfisher = the bird whose beak inspired the nose.',
-              paraphrasePairs: [{ passageText: 'on the model of a kingfisher', questionText: 'resemble the beak of a kingfisher' }]
+              coreIdeaConnection: 'The kingfisher is the bird the design was modelled on.',
+              paraphrasePairs: [{ passageText: 'on the model of a kingfisher', questionText: 'modelled on a kingfisher' }]
             }
           },
           {

@@ -15,6 +15,8 @@ import {
   LinearThinkingStep
 } from '@/types/reading';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
+import { READING_REVIEW_VI } from '@/data/readingReviewVi';
+import { ReadingGuidedReview, type GuidedReviewItem } from './ReadingGuidedReview';
 import { READING_STRATEGIES } from '@/data/strategyGuides';
 import { getReadingDraft, isReadingDraftExpired, loadReadingDrafts, READING_HISTORY_KEY, secondsUntilDeadline, writeReadingDraft, type ReadingDraft, type ReadingHighlightRange } from '@/lib/readingDrafts';
 import type { CSSProperties } from 'react';
@@ -242,6 +244,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   presetQuestionType,
 }) => {
   // Navigation State: 'catalog' (select test) vs 'exam' (actual exam room)
+  const [guidedIndex, setGuidedIndex] = useState<number | null>(null);
+  const [guidedAnswerRevealed, setGuidedAnswerRevealed] = useState(false);
   const [historySaved, setHistorySaved] = useState<boolean | null>(null);
   const [evidenceTarget, setEvidenceTarget] = useState<{ label: string } | null>(null);
   const [mobilePane, setMobilePane] = useState<'passage' | 'questions'>('passage');
@@ -508,7 +512,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   useEffect(() => {
     if (readingMode !== 'exam') return;
     const onKey = (e: KeyboardEvent) => {
-      if (isSubmitModalOpen || isExamHelpOpen || isScratchpadOpen || isVocabDrawerOpen) return;
+      if (guidedIndex !== null || isSubmitModalOpen || isExamHelpOpen || isScratchpadOpen || isVocabDrawerOpen) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.isContentEditable) return;
       if (e.altKey && e.key === 'ArrowRight') {
@@ -643,6 +647,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   const handleStartExam = (passage: ReadingPassage, timed: boolean, restart = false) => {
     submittedRef.current = false;
+    setGuidedIndex(null);
     setMobilePane('passage');
     setSelectedPassage(passage);
     setIsTimed(timed);
@@ -683,13 +688,16 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       : `rd-sub-${crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`);
     if (draft) {
       if (attempt.answered > 0) setMobilePane('questions');
-      setUserAnswers(draft.answers);
-      setFlaggedQuestions(draft.flagged || {});
+      const currentQuestions = new Set(passage.questionGroups.flatMap(({ questions }) => questions.map(({ id }) => id)));
+      const currentEntries = <T,>(entries: Record<string, T> = {}) =>
+        Object.fromEntries(Object.entries(entries).filter(([id]) => currentQuestions.has(id)));
+      setUserAnswers(currentEntries(draft.answers));
+      setFlaggedQuestions(currentEntries(draft.flagged));
       setBoldRanges(draft.boldRanges ?? {});
       setHighlightRanges(draft.highlights ?? {});
       setUserNotes(draft.notes ?? {});
       setScratchpadNotes(draft.scratchpad ?? '');
-      setCheckedQuestions(draft.checked ?? {});
+      setCheckedQuestions(currentEntries(draft.checked));
       setExamNotice(`Resumed your saved attempt (${attempt.answered} answered).`);
     } else {
       setExamNotice(null);
@@ -1122,6 +1130,43 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   };
 
   const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
+
+  const guidedItems: GuidedReviewItem[] = evaluationResult
+    ? selectedPassage.questionGroups.flatMap((group) => group.questions.flatMap((question) => {
+        const explanation = READING_REVIEW_VI[question.id];
+        const result = evaluationResult.detailedAnswers.find(({ questionNumber }) => questionNumber === question.questionNumber);
+        if (!explanation || !result) return [];
+        const chosenHeading = group.type === 'matching_headings' && !result.isCorrect
+          ? group.questions.find((candidate) =>
+              candidate.id !== question.id && (
+                normalizeAnswer(candidate.correctAnswer) === normalizeAnswer(result.userAnswer) ||
+                (candidate.acceptableAnswers || []).some((answer) => normalizeAnswer(answer) === normalizeAnswer(result.userAnswer))
+              )
+            )
+          : undefined;
+        return [{ question, result, explanation, instructions: group.instructions, chosenHeading }];
+      }))
+    : [];
+  const missedGuidedItems = guidedItems.filter(({ result }) => !result.isCorrect);
+  const guidedQueue = missedGuidedItems.length ? missedGuidedItems : guidedItems;
+  const guidedItem = guidedIndex === null ? undefined : guidedQueue[guidedIndex];
+
+  const openGuidedQuestion = (index: number) => {
+    setGuidedIndex(index);
+    setGuidedAnswerRevealed(false);
+    setActiveConnection(null);
+    setHighlightedPara(null);
+    setMobilePane('questions');
+    questionsScrollRef.current?.scrollTo({ top: 0 });
+  };
+
+  const exitGuidedReview = () => {
+    setGuidedIndex(null);
+    setActiveConnection(null);
+    setHighlightedPara(null);
+    setMobilePane('questions');
+    requestAnimationFrame(() => document.getElementById('reading-guided-start')?.focus());
+  };
 
   // Matching-headings slots: map paragraph letter -> its question and heading pool
   const headingSlotByParagraph = useMemo(() => {
@@ -2556,7 +2601,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           Passage
         </button>
         <button type="button" aria-pressed={mobilePane === 'questions'} aria-controls="reading-questions-pane" onClick={() => setMobilePane('questions')}>
-          {evaluationResult ? 'Results & questions' : `Questions · ${answeredCount}/${allQuestions.length}`}
+          {guidedItem ? <span lang="vi">Chữa câu {guidedItem.question.questionNumber}</span> : evaluationResult ? 'Results & questions' : `Questions · ${answeredCount}/${allQuestions.length}`}
         </button>
       </nav>
 
@@ -2988,7 +3033,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </div>
 
           {/* Question Part Tabs (one page per question type) */}
-          {selectedPassage.questionGroups.length > 1 && !showAllGroups && (
+          {!guidedItem && selectedPassage.questionGroups.length > 1 && !showAllGroups && (
             <div className="border-b border-[#e5e7eb] bg-[#ffffff] px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto flex-shrink-0">
               {selectedPassage.questionGroups.map((group, groupIdx) => {
                 const nums = group.questions.map((q) => q.questionNumber);
@@ -3037,6 +3082,24 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             id="reading-questions-body"
             className="flex-1 overflow-y-auto px-5 sm:px-8 py-6 space-y-6 select-text"
           >
+            {guidedItem && guidedIndex !== null ? (
+              <ReadingGuidedReview
+                item={guidedItem}
+                index={guidedIndex}
+                total={guidedQueue.length}
+                active={mobilePane === 'questions'}
+                showAnswer={guidedAnswerRevealed}
+                onReveal={() => setGuidedAnswerRevealed(true)}
+                onNavigate={(direction) => openGuidedQuestion(guidedIndex + direction)}
+                onEvidence={() => handleLocateInPassage(
+                  guidedItem.result.evidenceParagraph,
+                  guidedItem.result.evidenceSentence,
+                  guidedItem.question.questionNumber
+                )}
+                onExit={exitGuidedReview}
+              />
+            ) : (
+              <>
             {/* Evaluation Result Banner  */}
             {evaluationResult && (
               <div className="bg-[#ffffff] rounded-2xl border border-stone-200 p-6 shadow-sm animate-in zoom-in-95 duration-200 space-y-5">
@@ -3082,7 +3145,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button
                       onClick={handleRetakeExam}
-                      className="px-4 py-2 rounded-xl font-bold text-xs bg-[var(--reading-accent)] text-white hover:bg-[var(--reading-accent-deep)] shadow-xs transition-all active:scale-95 cursor-pointer"
+                      className={`study-button ${guidedItems.length ? 'study-button--quiet' : 'study-button--primary'}`}
                     >
                       Retake Test
                     </button>
@@ -3096,11 +3159,20 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   </div>
                 </div>
 
+                {guidedItems.length > 0 && (
+                  <div className="border-t border-stone-200 pt-4" lang="vi">
+                    <button id="reading-guided-start" type="button" className="study-button study-button--primary" onClick={() => openGuidedQuestion(0)}>
+                      {missedGuidedItems.length ? 'Chữa câu sai đầu tiên' : 'Xem cách giải từng câu'}
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+
                 {evaluationResult.correctAnswers < evaluationResult.totalQuestions && (
                   <div className="flex flex-wrap items-center gap-3 border-t border-stone-200 pt-4">
                     <button
                       type="button"
-                      className="study-button study-button--primary"
+                      className={`study-button ${guidedItems.length ? 'study-button--quiet' : 'study-button--primary'}`}
                       onClick={() => {
                         setReviewFilter('incorrect');
                         setReviewTypeFilter('all');
@@ -4194,12 +4266,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 </div>
               );
             })}
+              </>
+            )}
           </div>
         </div>
       </div>
 
       {/* Bottom Navigation Bar  */}
-      <footer className="reading-room-footer h-16 flex-shrink-0 bg-[#ffffff] border-t border-[#e5e7eb] px-4 sm:px-6 flex items-center justify-between z-30 shadow-[0_-4px_8px_rgba(0,0,0,0.04)]">
+      {!guidedItem && <footer className="reading-room-footer h-16 flex-shrink-0 bg-[#ffffff] border-t border-[#e5e7eb] px-4 sm:px-6 flex items-center justify-between z-30 shadow-[0_-4px_8px_rgba(0,0,0,0.04)]">
         {/* Left: Test Status & Answered Progress */}
         <div className="flex items-center gap-3.5">
           <div className="hidden sm:block">
@@ -4347,7 +4421,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </button>
           )}
         </div>
-      </footer>
+      </footer>}
 
       {/* Submit Confirmation Modal */}
       {isSubmitModalOpen && (

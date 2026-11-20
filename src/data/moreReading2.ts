@@ -1107,9 +1107,6 @@ export const MORE_READING_PASSAGES_2: ReadingPassage[] = [
               analyzePredict: 'Look for cost, price or expense connected with both kinds of clock.',
               locateSentence: 'Paragraph E explains how pendulum clocks worked and how accurate they became, with no reference to cost.',
               coreIdeaConnection: 'Technical description is not economic comparison. The passage discusses accuracy, not price.',
-              paraphrasePairs: [
-                { passageText: 'allowed Huygens to reduce the daily error ... to less than a minute', questionText: 'cheaper to construct than pendulum clocks' }
-              ],
               distractorAnalysis: 'Paragraph F mentions a "substantial reward" and Harrison’s difficulty in obtaining money, which may create a general impression that timekeeping was expensive. That money concerns a prize, not the relative cost of water and pendulum clocks.'
             }
           },
@@ -1165,14 +1162,14 @@ export const MORE_READING_PASSAGES_2: ReadingPassage[] = [
             }
           },
           {
-            id: 'tk-q25',
+            id: 'tk-q25-reference-time',
             questionNumber: 25,
             type: 'multiple_choice',
             prompt: 'What is identified as the central difficulty in calculating longitude at sea?',
             options: [
               'A. Sailors could not measure latitude with sufficient accuracy.',
               'B. Compasses behaved unpredictably in southern waters.',
-              'C. The time at a fixed reference point could not be established on board.',
+              'C. Sailors needed to know the exact time at a fixed reference point while at sea.',
               'D. Accurate charts of ocean currents were unavailable.'
             ],
             correctAnswer: 'C',
@@ -1182,9 +1179,9 @@ export const MORE_READING_PASSAGES_2: ReadingPassage[] = [
             linearThinking: {
               analyzePredict: 'Find the contrast between latitude and longitude and identify what longitude requires.',
               locateSentence: 'Paragraph F: "...calculating longitude demanded knowledge of the exact time at a fixed reference point while at sea."',
-              coreIdeaConnection: 'Exact time at a fixed reference point = the time at a fixed reference point; while at sea = on board.',
+              coreIdeaConnection: 'The difficulty is obtaining an exact time for a fixed reference point while at sea.',
               paraphrasePairs: [
-                { passageText: 'demanded knowledge of the exact time at a fixed reference point while at sea', questionText: 'The time at a fixed reference point could not be established on board' }
+                { passageText: 'demanded knowledge of the exact time at a fixed reference point while at sea', questionText: 'needed to know the exact time at a fixed reference point while at sea' }
               ],
               distractorAnalysis: 'A is the opposite of the text: latitude could be determined from the sun. B and D are plausible maritime difficulties but are not mentioned in connection with longitude. The contrast structure "latitude ... but longitude ..." points to C.'
             }
