@@ -17,16 +17,11 @@ A state-of-the-art IELTS preparation and assessment platform simulating the offi
 - **Instant Band Scoring**: Raw score to official 9.0 IELTS band conversion with comprehensive answer keys and explanations.
 - **Interactive Question Navigation**: Jump to any question, view attempted vs. unattempted counters, and review before submission.
 
-### 3. Writing Module & Official Examiner Evaluation
+### 3. Writing Module & AI Feedback
 - **Task 1 & Task 2 Catalog**: Extensive library of Academic and General Training prompts.
-- **AI Examiner Powered by Claude Sonnet 5.5 (xhigh)**:
-  - **Task Achievement / Task Response**: Depth of argument, key features overview, question coverage.
-  - **Coherence & Cohesion**: Paragraph sequencing, referencing, linking devices.
-  - **Lexical Resource**: Precision, natural collocation, academic vocabulary range.
-  - **Grammatical Range & Accuracy**: Complex sentence distribution, punctuation, error frequency.
-- **Line-by-Line Error Diagnosis**: Side-by-side comparison of original sentences and corrected versions with linguistic rationales.
-- **Band 8.5+ Model Rewrite**: Complete academic rewrite of your essay preserving your core arguments.
-- **Robust JSON Truncation Recovery**: Stack-based recovery ensuring flawless evaluation rendering even during deep chain-of-thought analysis.
+- **Band 0–9 rubric**: Claude uses task-specific Task Achievement or Task Response descriptors and shared descriptors for Coherence & Cohesion, Lexical Resource, and Grammatical Range & Accuracy. The rubric summarises the [IELTS Writing band descriptors](https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf).
+- **Task band estimate**: The API weights the four criterion scores equally and rounds their mean to the nearest half band. It reports the word count against the task minimum. Feedback explains how the evidence supports each criterion score and what limits the next band.
+- **Corrections and model rewrite**: Corrections and highlights use excerpts from the submitted answer. The rewrite illustrates improvements in the appropriate task format.
 
 ### 4. Submission & Progress History
 - Local persistent storage keeping track of past test sessions, band scores, and examiner feedback.

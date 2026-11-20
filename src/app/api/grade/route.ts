@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAnthropicClient, IELTS_EXAMINER_SYSTEM_PROMPT, GRADING_MODELS } from '@/lib/claude';
-import { IELTSGradingResult } from '@/types/ielts';
+import { buildWritingSystemPrompt, getAnthropicClient, GRADING_MODELS } from '@/lib/claude';
+import type { TaskType } from '@/types/ielts';
+import { finalizeWritingGrade, type ClaudeWritingGrade } from '@/lib/writingGrade';
 import { parseAndRepairJSON } from '@/lib/jsonParser';
 
 export const maxDuration = 120; // Allow sufficient time for deep reasoning
@@ -34,30 +35,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const anthropic = getAnthropicClient(customApiKey);
-
-    let userPromptContent = `
-TASK TYPE: ${taskType || 'task2'}
-
-EXAMINATION PROMPT:
-"${topicPrompt}"
-`;
-
-    if (chartData) {
-      userPromptContent += `
-CHART / DATA DESCRIPTION (For Task 1 Academic):
-"${chartData}"
-`;
+    const task: TaskType = taskType ?? 'task2';
+    if (task !== 'task1_academic' && task !== 'task1_general' && task !== 'task2') {
+      return NextResponse.json({ error: 'Invalid IELTS Writing task type.' }, { status: 400 });
     }
 
-    userPromptContent += `
-CANDIDATE SUBMISSION (Word count: ${words.length}):
-"""
-${essayText.trim()}
-"""
-
-Please evaluate this submission strictly based on official IELTS standards and provide the JSON assessment.
-`;
+    const anthropic = getAnthropicClient(customApiKey);
+    const systemPrompt = buildWritingSystemPrompt(task);
+    const userPromptContent = JSON.stringify({
+      task_type: task,
+      examination_prompt: topicPrompt,
+      source_data: task === 'task1_academic' ? chartData ?? null : null,
+      word_count: words.length,
+      candidate_submission: essayText.trim(),
+    });
 
     let response: any = null;
     let lastError: any = null;
@@ -70,7 +61,7 @@ Please evaluate this submission strictly based on official IELTS standards and p
         const payload: any = {
           model: modelName,
           max_tokens: isAdaptiveModel ? 32000 : 8192,
-          system: IELTS_EXAMINER_SYSTEM_PROMPT,
+          system: systemPrompt,
           messages: [
             {
               role: 'user',
@@ -117,11 +108,8 @@ Please evaluate this submission strictly based on official IELTS standards and p
     const thinkingContent = response.content.find((b: any) => b.type === 'thinking');
     const examinerThinking = thinkingContent?.thinking || '';
 
-    // Robust JSON parsing with auto-repair
-    const gradingResult: IELTSGradingResult = parseAndRepairJSON<IELTSGradingResult>(textContent.text);
-
-    // Ensure word count is recorded accurately
-    gradingResult.word_count = words.length;
+    const parsed = parseAndRepairJSON<ClaudeWritingGrade>(textContent.text);
+    const gradingResult = finalizeWritingGrade(parsed, task, essayText.trim(), words.length);
     gradingResult.model_used = usedModel || 'claude-sonnet-5-5';
     if (examinerThinking) {
       gradingResult.examiner_thinking = examinerThinking;
