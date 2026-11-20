@@ -20,7 +20,6 @@ export interface ReadingDraft {
   highlights?: Record<string, ReadingHighlightRange[]>;
   notes?: Record<string, string>;
   scratchpad?: string;
-  checked?: Record<string, boolean>;
   deadlineAt?: number;
   attemptId?: string;
 }

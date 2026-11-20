@@ -1195,18 +1195,20 @@ html.dark .reading-room .reading-palette-incorrect:is(:hover, :focus-visible) {
 }
 
 .reading-guided {
-  --review-ink: #203e38;
-  --review-copy: #3e554b;
-  --review-line: #dfe8e1;
-  --review-surface: #f1f6f2;
-  max-width: 42rem;
+  --review-ink: #1a1a17;
+  --review-copy: #545c55;
+  --review-line: #dee6de;
+  --review-surface: #eff4ee;
+  --review-accent: #285c43;
+  max-width: 40rem;
   margin: 0 auto;
   color: var(--review-ink);
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .reading-guided-top,
+.reading-guided-evidence-head,
 .reading-guided-navigation {
   display: flex;
   align-items: center;
@@ -1215,88 +1217,121 @@ html.dark .reading-room .reading-palette-incorrect:is(:hover, :focus-visible) {
 }
 
 .reading-guided-top > span {
+  color: var(--review-copy);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.reading-guided-back {
+.reading-guided-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  color: var(--review-ink);
+  color: var(--review-accent);
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
 
-.reading-guided-back:hover {
+.reading-guided-link:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.reading-guided > h3 {
-  margin: 10px 0 4px;
-  font-size: 26px;
-  font-weight: 650;
-  line-height: 1.25;
-}
-
-.reading-guided-prompt {
+.reading-guided-question {
+  margin: 8px 0 10px;
   color: var(--review-copy);
   overflow-wrap: anywhere;
 }
 
-.reading-guided-answers,
-.reading-guided-prediction {
+.reading-guided > h3 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 5.4vw, 33px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.reading-guided-connection {
+  font-size: 15px;
+}
+
+.reading-guided-evidence {
   margin-top: 18px;
-  padding: 14px;
-  border: 1px solid var(--review-line);
+  padding: 4px 14px 14px;
   border-radius: 12px;
   background: var(--review-surface);
 }
 
+.reading-guided-evidence-head {
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+
+.reading-guided-evidence-head h4 span {
+  font-weight: 500;
+}
+
+.reading-guided-evidence blockquote {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.reading-guided-evidence mark {
+  color: var(--review-accent);
+  background: transparent;
+  font-weight: 750;
+}
+
 .reading-guided-answers {
   display: grid;
-  gap: 8px;
+  gap: 5px;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-block: 1px solid var(--review-line);
 }
 
 .reading-guided-answers > div {
   display: grid;
-  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(5.7rem, auto) minmax(0, 1fr);
+  gap: 8px;
   overflow-wrap: anywhere;
 }
 
-.reading-guided-prediction .study-button {
-  margin-top: 14px;
-}
-
-.reading-guided-step {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--review-line);
-}
-
-.reading-guided h4 {
-  margin-bottom: 4px;
+.reading-guided-answers dt,
+.reading-guided h4,
+.reading-guided-details summary {
   font-weight: 700;
 }
 
-.reading-guided h4 > span,
-.reading-guided-step > p {
+.reading-guided-answers dd {
   color: var(--review-copy);
 }
 
-.reading-guided-step > blockquote {
-  margin-top: 6px;
-  padding: 10px 12px;
-  border-inline-start: 1px solid #7ca58c;
-  background: var(--review-surface);
-  overflow-wrap: anywhere;
+.reading-guided-correction {
+  margin-top: 13px;
+}
+
+.reading-guided-correction p,
+.reading-guided-details p {
+  margin-top: 4px;
+  color: var(--review-copy);
+}
+
+.reading-guided-details {
+  margin: 10px 0;
+}
+
+.reading-guided-details summary {
+  min-height: 44px;
+  padding-block: 11px;
+  cursor: pointer;
 }
 
 .reading-guided-navigation {
-  margin-top: 22px;
-  padding: 14px 0 4px;
+  padding: 12px 0 4px;
   border-top: 1px solid var(--review-line);
 }
 
@@ -1310,14 +1345,9 @@ html.dark .reading-room .reading-palette-incorrect:is(:hover, :focus-visible) {
 }
 
 html.dark .reading-guided {
-  --review-ink: #e0eee6;
-  --review-copy: #bfd0c5;
-  --review-line: #3a5144;
-  --review-surface: #24332c;
-}
-
-.reading-guided-limit {
-  margin-top: 8px;
-  color: var(--review-copy);
-  font-size: 12px;
+  --review-ink: #e8ece7;
+  --review-copy: #c3d1c7;
+  --review-line: #3a5044;
+  --review-surface: #25352c;
+  --review-accent: #b9dac4;
 }

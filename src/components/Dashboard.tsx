@@ -330,7 +330,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const journey = [
     {
       title: 'Learn the question types',
-      desc: 'Untimed Reading with instant check',
+      desc: 'Untimed Reading with feedback after submission',
       done: stats.hasUntimedReading,
       action: onGoReading,
     },

@@ -74,7 +74,6 @@ import {
   CheckCheck,
   RefreshCw,
   Copy,
-  Zap,
   Tag,
   PenLine,
   Eraser,
@@ -245,7 +244,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 }) => {
   // Navigation State: 'catalog' (select test) vs 'exam' (actual exam room)
   const [guidedIndex, setGuidedIndex] = useState<number | null>(null);
-  const [guidedAnswerRevealed, setGuidedAnswerRevealed] = useState(false);
   const [historySaved, setHistorySaved] = useState<boolean | null>(null);
   const [evidenceTarget, setEvidenceTarget] = useState<{ label: string } | null>(null);
   const [mobilePane, setMobilePane] = useState<'passage' | 'questions'>('passage');
@@ -332,9 +330,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   // 15. Audio Pronunciation Playing state
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
 
-  // 16. Instant Feedback Mode (for self-paced untimed practice)
-  const [instantCheckEnabled, setInstantCheckEnabled] = useState(true);
-  const [checkedQuestions, setCheckedQuestions] = useState<Record<string, boolean>>({});
 
   // 17. Inline "How to answer" strategy panels, keyed by passage id and group index
   const [openGuides, setOpenGuides] = useState<Record<string, boolean>>({});
@@ -475,7 +470,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       highlights: highlightRanges,
       notes: userNotes,
       scratchpad: scratchpadNotes,
-      checked: checkedQuestions,
       deadlineAt,
       attemptId: attemptIdRef.current,
     } : null, attemptIdRef.current);
@@ -486,7 +480,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     if (readingMode !== 'exam' || evaluationResult) return;
     saveCurrentDraft();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userAnswers, flaggedQuestions, practiceTime, deadlineAt, readingMode, evaluationResult, boldRanges, highlightRanges, userNotes, scratchpadNotes, checkedQuestions, isTimed, selectedPassage.id]);
+  }, [userAnswers, flaggedQuestions, practiceTime, deadlineAt, readingMode, evaluationResult, boldRanges, highlightRanges, userNotes, scratchpadNotes, isTimed, selectedPassage.id]);
 
   // Timed test: submit automatically when time runs out, like the real computer-delivered exam
   useEffect(() => {
@@ -653,7 +647,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setIsTimed(timed);
     setUserAnswers({});
     setFlaggedQuestions({});
-    setCheckedQuestions({});
     setActiveConnection(null);
     setActiveSearchMatchIndex(0);
     setReviewTypeFilter('all');
@@ -697,7 +690,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       setHighlightRanges(draft.highlights ?? {});
       setUserNotes(draft.notes ?? {});
       setScratchpadNotes(draft.scratchpad ?? '');
-      setCheckedQuestions(currentEntries(draft.checked));
       setExamNotice(`Resumed your saved attempt (${attempt.answered} answered).`);
     } else {
       setExamNotice(null);
@@ -907,22 +899,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       return Boolean(userKey) && userKey === getHeadingKey(q.correctAnswer);
     }
     return false;
-  };
-
-  // Instant Check Handlers
-  const handleCheckInstantAnswer = (questionId: string) => {
-    setCheckedQuestions((prev) => ({
-      ...prev,
-      [questionId]: true,
-    }));
-  };
-
-  const handleResetQuestion = (questionId: string) => {
-    setCheckedQuestions((prev) => {
-      const copy = { ...prev };
-      delete copy[questionId];
-      return copy;
-    });
   };
 
   // Vocabulary Notebook Handlers (LocalStorage)
@@ -1153,7 +1129,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   const openGuidedQuestion = (index: number) => {
     setGuidedIndex(index);
-    setGuidedAnswerRevealed(false);
     setActiveConnection(null);
     setHighlightedPara(null);
     setMobilePane('questions');
@@ -2122,7 +2097,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               type="button"
                               onClick={() => handleStartExam(passage, false)}
                               className="library-button"
-                              title="Self-paced practice with instant check"
+                              title="Self-paced practice with feedback after submission"
                             >
                               {practiceDraft ? 'Resume practice' : 'Practice'}
                             </button>
@@ -2454,28 +2429,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               {(selectedPassage.vocabularyList?.length || 0) + (savedVocabList.length > 0 ? ` · ${savedVocabList.length}★` : '')}
             </span>
           </button>
-
-          {/* Instant Feedback Switch for Untimed Practice Mode */}
-          {!isTimed && !evaluationResult && (
-            <div className="hidden lg:flex items-center gap-1.5 bg-[#f7f9fc] px-2.5 py-1 rounded-xl border border-[#e5e7eb] text-xs">
-              <Zap className={`w-3.5 h-3.5 ${instantCheckEnabled ? 'text-amber-500 fill-amber-500' : 'text-stone-400'}`} />
-              <span className="font-semibold text-stone-700 text-[11px]">Instant Check:</span>
-              <button
-                type="button"
-                onClick={() => setInstantCheckEnabled(!instantCheckEnabled)}
-                className={`relative inline-flex h-4 w-7 flex-shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  instantCheckEnabled ? 'bg-[var(--reading-accent)]' : 'bg-stone-300'
-                }`}
-                title={instantCheckEnabled ? 'Disable instant answer check' : 'Enable instant answer check'}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-[#ffffff] shadow-xs ring-0 transition duration-200 ease-in-out ${
-                    instantCheckEnabled ? 'translate-x-3' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-          )}
 
           {/* Candidate Scratchpad Toggle */}
           <button
@@ -3088,8 +3041,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 index={guidedIndex}
                 total={guidedQueue.length}
                 active={mobilePane === 'questions'}
-                showAnswer={guidedAnswerRevealed}
-                onReveal={() => setGuidedAnswerRevealed(true)}
                 onNavigate={(direction) => openGuidedQuestion(guidedIndex + direction)}
                 onEvidence={() => handleLocateInPassage(
                   guidedItem.result.evidenceParagraph,
@@ -3374,7 +3325,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               const groupStrategy = READING_STRATEGIES.find((s) => s.type === group.type);
               const guideKey = `${selectedPassage.id}-${groupIdx}`;
               const isGuideOpen = Boolean(openGuides[guideKey]);
-              const guideButton = !isRealExam && groupStrategy ? (
+              const guideButton = evaluationResult && groupStrategy ? (
                 <button
                   type="button"
                   onClick={() => setOpenGuides((prev) => ({ ...prev, [guideKey]: !prev[guideKey] }))}
@@ -3419,7 +3370,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         <span className="font-medium">{group.note || 'You may use any letter more than once.'}</span>
                       </div>
                     )}
-                    {!isRealExam && isGuideOpen && groupStrategy && (
+                    {evaluationResult && isGuideOpen && groupStrategy && (
                       <div className="rounded-xl border border-[#e5e7eb] bg-[#fafbfc] p-4 text-[13px] space-y-3">
                         <p className="text-[#4b4b4b] leading-relaxed">{groupStrategy.summary}</p>
                         <ol className="space-y-2">
@@ -3541,9 +3492,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           );
                           const value = userAnswers[q.id] || '';
                           const isFlagged = Boolean(flaggedQuestions[q.id]);
-                          const isInstantMode = !evaluationResult && !isTimed && instantCheckEnabled;
-                          const isInstantChecked = Boolean(checkedQuestions[q.id]);
-                          const isInstantCorrect = isInstantChecked && checkIsQuestionCorrect(q, value);
 
                           return (
                             <span key={cIdx} id={evaluationResult ? undefined : `q-${q.id}`} className="inline-flex items-center gap-1.5 mx-1.5 align-middle">
@@ -3562,10 +3510,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     ? detailed.isCorrect
                                       ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold'
                                       : 'bg-rose-50 border-rose-500 text-rose-950 line-through'
-                                    : isInstantMode && isInstantChecked
-                                    ? isInstantCorrect
-                                      ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-300'
-                                      : 'bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-300'
+
                                     : 'bg-[#ffffff] border-stone-300 focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] text-stone-900 shadow-xs'
                                 }`}
                               />
@@ -3587,122 +3532,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   {q.correctAnswer}
                                 </span>
                               )}
-                              {isInstantMode && isInstantChecked && !isInstantCorrect && (
-                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                                  {q.correctAnswer}
-                                </span>
-                              )}
+
                             </span>
                           );
                         })}
                       </div>
-
-                      {/* Instant Feedback Check Button for Summary Completion */}
-                      {!evaluationResult && !isTimed && instantCheckEnabled && (
-                        <div className="flex items-center justify-between pt-3 border-t border-stone-200">
-                          <span className="text-[11px] text-stone-500 flex items-center gap-1">
-                            <Zap className="w-3.5 h-3.5 text-amber-500" />
-                            <span>Complete blanks above, then click to verify:</span>
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updates: Record<string, boolean> = {};
-                                group.questions.forEach((q) => {
-                                  if (userAnswers[q.id]?.trim()) {
-                                    updates[q.id] = true;
-                                  }
-                                });
-                                setCheckedQuestions((prev) => ({ ...prev, ...updates }));
-                              }}
-                              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--reading-accent)] hover:bg-[var(--reading-accent-deep)] text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Check Summary Blanks</span>
-                            </button>
-                            {group.questions.some((q) => checkedQuestions[q.id]) && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setCheckedQuestions((prev) => {
-                                    const copy = { ...prev };
-                                    group.questions.forEach((q) => delete copy[q.id]);
-                                    return copy;
-                                  });
-                                }}
-                                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-stone-100 border border-stone-200 cursor-pointer"
-                                title="Reset summary checks"
-                              >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Instant Feedback Explanations for Summary Blanks (when checked) */}
-                      {!evaluationResult &&
-                        !isTimed &&
-                        instantCheckEnabled &&
-                        group.questions.some((q) => checkedQuestions[q.id]) && (
-                          <div className="space-y-3 pt-3 border-t border-stone-200">
-                            {group.questions
-                              .filter((q) => checkedQuestions[q.id])
-                              .map((q) => {
-                                const userAns = userAnswers[q.id] || '';
-                                const isCorrect = checkIsQuestionCorrect(q, userAns);
-
-                                return (
-                                  <div
-                                    key={q.id}
-                                    className={`p-3.5 rounded-xl border text-xs space-y-2 ${
-                                      isCorrect
-                                        ? 'bg-emerald-50/70 border-emerald-300'
-                                        : 'bg-rose-50/70 border-rose-300'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <div className="flex items-center gap-2">
-                                        <span className="font-bold text-stone-900">
-                                          Question {q.questionNumber}: Correct Answer = "{q.correctAnswer}"
-                                        </span>
-                                        <span
-                                          className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
-                                            isCorrect
-                                              ? 'bg-emerald-200 text-emerald-900'
-                                              : 'bg-rose-200 text-rose-900'
-                                          }`}
-                                        >
-                                          {isCorrect ? 'Correct' : 'Incorrect'}
-                                        </span>
-                                      </div>
-                                      {q.evidenceParagraph && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            handleLocateInPassage(
-                                              q.evidenceParagraph,
-                                              q.evidenceSentence,
-                                              q.questionNumber
-                                            )
-                                          }
-                                          className="flex items-center gap-1 text-[var(--reading-accent-text)] hover:text-[var(--reading-accent-text)] font-bold underline cursor-pointer"
-                                        >
-                                          <Sparkles className="w-3 h-3 text-[#e6a800]" />
-                                          <span>Locate Evidence ({q.evidenceParagraph})</span>
-                                        </button>
-                                      )}
-                                    </div>
-                                    <p className="text-stone-700 leading-relaxed font-sans">
-                                      {q.explanation}
-                                    </p>
-                                    {renderLinearThinkingCard(q.linearThinking)}
-                                  </div>
-                                );
-                              })}
-                          </div>
-                        )}
 
                       {/* Review Explanations for Summary Blanks */}
                       {evaluationResult && (
@@ -3765,9 +3599,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         (d) => d.questionNumber === q.questionNumber
                       );
                       const isActive = activeQuestionId === q.id;
-                      const isInstantMode = !evaluationResult && !isTimed && instantCheckEnabled;
-                      const isInstantChecked = Boolean(checkedQuestions[q.id]);
-                      const isInstantCorrect = isInstantChecked && checkIsQuestionCorrect(q, userAnswer);
 
                       if (!matchesReviewFilters(q, group.type)) return null;
 
@@ -3781,10 +3612,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               ? detailed.isCorrect
                                 ? 'bg-emerald-50/60 border-emerald-200'
                                 : 'bg-rose-50/60 border-rose-200'
-                              : isInstantMode && isInstantChecked
-                              ? isInstantCorrect
-                                ? 'bg-emerald-50/60 border-emerald-200'
-                                : 'bg-rose-50/60 border-rose-200'
+
                               : isActive
                               ? 'bg-[#ffffff] border-[#bfdbfe]'
                               : 'bg-[#ffffff] border-[#efe8df] hover:border-[#e2d9cd]'
@@ -3824,28 +3652,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   <Flag className={`w-3.5 h-3.5 ${isFlagged ? 'fill-amber-500 text-amber-600' : ''}`} />
                                   <span className="hidden sm:inline">{isFlagged ? 'Flagged' : 'Review'}</span>
                                 </button>
-                              )}
-
-                              {isInstantMode && isInstantChecked && (
-                                <span
-                                  className={`px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border ${
-                                    isInstantCorrect
-                                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                                      : 'bg-rose-100 text-rose-800 border-rose-300'
-                                  }`}
-                                >
-                                  {isInstantCorrect ? (
-                                    <>
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                      <span>Correct</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <XCircle className="w-3.5 h-3.5 text-rose-600" />
-                                      <span>Incorrect</span>
-                                    </>
-                                  )}
-                                </span>
                               )}
 
                               {detailed && (
@@ -4108,82 +3914,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                             </div>
                           )}
 
-                          {/* Instant Feedback Check Button (When unanswered or ready to check) */}
-                          {isInstantMode && !isInstantChecked && Boolean(userAnswer?.trim()) && (
-                            <div className="mt-3.5 pt-3 border-t border-stone-100 flex items-center justify-between">
-                              <span className="text-[11px] text-stone-500 flex items-center gap-1">
-                                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                                <span>Answer chosen. Verify immediately?</span>
-                              </span>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleCheckInstantAnswer(q.id);
-                                }}
-                                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--reading-accent)] hover:bg-[var(--reading-accent-deep)] text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Check Answer</span>
-                              </button>
-                            </div>
-                          )}
-
-                          {/* INSTANT FEEDBACK CARD (UNTIMED PRACTICE) */}
-                          {isInstantMode && isInstantChecked && (
-                            <div className="mt-3.5 pt-3.5 border-t border-stone-200/90 space-y-2.5 text-xs animate-in fade-in duration-150">
-                              <div className="flex items-center justify-between">
-                                <span className={`font-bold ${isInstantCorrect ? 'text-emerald-900' : 'text-rose-900'}`}>
-                                  {isInstantCorrect ? '✓ Correct Answer!' : `✗ Incorrect • Correct Answer: "${q.correctAnswer}"`}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleResetQuestion(q.id);
-                                  }}
-                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition-colors cursor-pointer"
-                                  title="Re-attempt question"
-                                >
-                                  <RotateCcw className="w-3 h-3" />
-                                  <span>Try Again</span>
-                                </button>
-                              </div>
-
-                              {/* Locate in Passage Button with Evidence Connection Highlight */}
-                              {q.evidenceParagraph && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleLocateInPassage(
-                                      q.evidenceParagraph,
-                                      q.evidenceSentence,
-                                      q.questionNumber
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#3d2a00] bg-[#FFF1B8] hover:bg-[#fbe38a] border border-[#e0a100] transition-all cursor-pointer shadow-2xs"
-                                  title="Highlight evidence connection in passage"
-                                >
-                                  <Sparkles className="w-3.5 h-3.5 text-[#e6a800]" />
-                                  <span>Find evidence ({q.evidenceParagraph})</span>
-                                </button>
-                              )}
-
-                              {q.evidenceSentence && (
-                                <blockquote className="italic text-stone-700 bg-[#ffffff] p-3 rounded-xl border-l-4 border-[#2563eb] text-[11px] font-sans shadow-xs">
-                                  "{q.evidenceSentence}"
-                                </blockquote>
-                              )}
-
-                              {renderLinearThinkingCard(q.linearThinking)}
-
-                              <div className="p-3 rounded-xl bg-[#ffffff] border border-stone-200 text-stone-700 leading-relaxed font-sans">
-                                <span className="font-bold text-stone-900 block mb-0.5">Examiner Rationale:</span>
-                                {q.explanation}
-                              </div>
-                            </div>
-                          )}
-
                           {/* ANSWER BREAKDOWN & EVIDENCE CARD (POST-SUBMISSION) */}
                           {detailed && (
                             <div className="mt-3.5 pt-3.5 border-t border-stone-200/90 space-y-2.5 text-xs">
@@ -4331,8 +4061,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               (d) => d.questionNumber === q.questionNumber
             );
             const isActive = activeQuestionId === q.id;
-            const isInstantChecked = Boolean(checkedQuestions[q.id]);
-            const isInstantCorrect = isInstantChecked && checkIsQuestionCorrect(q, userAnswers[q.id]);
 
             if (!matchesReviewFilters(q, selectedPassage.questionGroups.find((group) => group.questions.includes(q))?.type)) return null;
             if (!evaluationResult && paletteFilter === 'unanswered' && isAnswered) return null;
@@ -4351,10 +4079,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       : detailed.isCorrect
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'reading-palette-incorrect'
-                    : isInstantChecked
-                    ? isInstantCorrect
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'bg-rose-600 text-white shadow-xs'
+
                     : isAnswered
                     ? 'bg-[var(--reading-accent-deep)] border border-[#cfd4da] text-white'
                     : 'bg-[#ffffff] border border-[#e5e7eb] text-[#6b6b6b] hover:border-stone-400 hover:bg-stone-50'
