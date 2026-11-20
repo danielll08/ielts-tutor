@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown } from 'lucide-react';
 import type { ReadingReviewExplanation } from '@/data/readingReviewVi';
 import type { ReadingEvaluationResult, ReadingQuestion } from '@/types/reading';
 
@@ -13,17 +13,11 @@ export interface GuidedReviewItem {
 
 interface Props {
   item: GuidedReviewItem;
-  index: number;
-  total: number;
   active: boolean;
-  onNavigate: (direction: -1 | 1) => void;
   onEvidence: () => void;
-  onExit: () => void;
 }
 
-export function ReadingGuidedReview({
-  item, index, total, active, onNavigate, onEvidence, onExit,
-}: Props) {
+export function ReadingGuidedReview({ item, active, onEvidence }: Props) {
   const { question, result, explanation, instructions, chosenHeading } = item;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const evidence = result.evidenceParagraph?.match(/^Paragraph\s+(.+)$/i)?.[1];
@@ -52,65 +46,84 @@ export function ReadingGuidedReview({
 
   return (
     <section className="reading-guided" lang="vi" aria-labelledby="reading-guided-title">
-      <div className="reading-guided-top">
-        <button type="button" className="reading-guided-link" onClick={onExit}>
-          <ArrowLeft size={16} aria-hidden="true" /> Về kết quả
-        </button>
-        <span aria-label={`Câu đang chữa ${index + 1} trên ${total}`}>{index + 1}/{total}</span>
-      </div>
-
-      <p className="reading-guided-question" lang="en">Q{question.questionNumber} · {explanation.sentence ?? question.prompt}</p>
+      <p className="reading-guided-question">
+        <span>Câu {question.questionNumber}</span>
+        <span lang="en">{explanation.sentence ?? question.prompt}</span>
+      </p>
       <h3 ref={headingRef} tabIndex={-1} id="reading-guided-title">{explanation.takeaway}</h3>
       <p className="reading-guided-connection">{explanation.connection}</p>
 
       {(result.evidenceParagraph || result.evidenceSentence) && (
         <div className="reading-guided-evidence">
-          <div className="reading-guided-evidence-head">
-            <h4>Dẫn chứng {evidence && <span>· Đoạn {evidence}</span>}</h4>
-            {result.evidenceParagraph && (
-              <button type="button" className="reading-guided-link" onClick={onEvidence}>
-                <BookOpen size={15} aria-hidden="true" /> Xem trong bài
-              </button>
-            )}
-          </div>
+          <h4>Dẫn chứng{evidence && <span> · Đoạn {evidence}</span>}</h4>
           {result.evidenceSentence && (
             <blockquote lang="en">{highlightEvidence(result.evidenceSentence, explanation.evidenceFocus)}</blockquote>
+          )}
+          {result.evidenceParagraph && (
+            <button type="button" className="reading-guided-link reading-guided-evidence-link" onClick={onEvidence}>
+              <BookOpen size={16} aria-hidden="true" /> Đối chiếu trong bài
+            </button>
           )}
         </div>
       )}
 
       <dl className="reading-guided-answers">
-        <div><dt>Bạn trả lời</dt><dd lang={skipped ? 'vi' : 'en'}>{skipped ? 'Bỏ trống' : chosenAnswer}</dd></div>
+        <div><dt>Bạn chọn</dt><dd lang={skipped ? 'vi' : 'en'}>{skipped ? 'Bỏ trống' : chosenAnswer}</dd></div>
         <div><dt>Đáp án</dt><dd lang="en">{correctAnswer}</dd></div>
       </dl>
 
       {wrongAnswer && (
         <div className="reading-guided-correction">
-          <h4>Vì sao bạn sai?</h4>
+          <h4>Vì sao lựa chọn này chưa đúng?</h4>
           <p>{wrongAnswer}</p>
         </div>
       )}
 
       <details className="reading-guided-details" ref={extraRef}>
-        <summary>Cách đọc và bẫy dễ nhầm</summary>
+        <summary>Cách đọc và bẫy dễ nhầm <ChevronDown size={16} aria-hidden="true" /></summary>
         <p>{explanation.approach}</p>
         <p><strong>Bẫy thường gặp.</strong> {explanation.trap}</p>
         {question.type === 'fill_in_blank' && <p lang="en">{instructions}</p>}
       </details>
 
-      <nav className="reading-guided-navigation" aria-label="Chuyển câu đang chữa">
-        <button type="button" className="study-button study-button--quiet" disabled={index === 0} onClick={() => onNavigate(-1)}>
-          <ArrowLeft size={16} aria-hidden="true" /> Câu trước
-        </button>
-        {index < total - 1 ? (
-          <button type="button" className="study-button study-button--primary" onClick={() => onNavigate(1)}>
-            Câu tiếp <ArrowRight size={16} aria-hidden="true" />
+
+    </section>
+  );
+}
+
+interface ControlsProps {
+  index: number;
+  total: number;
+  evidenceOpen: boolean;
+  onNavigate: (direction: -1 | 1) => void;
+  onReturn: () => void;
+  onExit: () => void;
+}
+
+export function ReadingGuidedControls({ index, total, evidenceOpen, onNavigate, onReturn, onExit }: ControlsProps) {
+  return (
+    <footer className="reading-guided-footer" lang="vi">
+      <nav className="reading-guided-navigation" aria-label="Điều hướng chữa bài">
+        {evidenceOpen ? (
+          <button type="button" className="study-button study-button--primary" onClick={onReturn}>
+            <ArrowLeft size={16} aria-hidden="true" /> Quay lại câu đang chữa
           </button>
         ) : (
-          <button type="button" className="study-button study-button--primary" onClick={onExit}>Hoàn tất</button>
+          <>
+            <button type="button" className="study-button study-button--quiet" disabled={index === 0} onClick={() => onNavigate(-1)}>
+              <ArrowLeft size={16} aria-hidden="true" /> Câu trước
+            </button>
+            {index < total - 1 ? (
+              <button type="button" className="study-button study-button--primary" onClick={() => onNavigate(1)}>
+                Câu tiếp <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            ) : (
+              <button type="button" className="study-button study-button--primary" onClick={onExit}>Hoàn tất</button>
+            )}
+          </>
         )}
       </nav>
-    </section>
+    </footer>
   );
 }
 

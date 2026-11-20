@@ -16,7 +16,7 @@ import {
 } from '@/types/reading';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
 import { READING_REVIEW_VI } from '@/data/readingReviewVi';
-import { ReadingGuidedReview, type GuidedReviewItem } from './ReadingGuidedReview';
+import { ReadingGuidedControls, ReadingGuidedReview, type GuidedReviewItem } from './ReadingGuidedReview';
 import { READING_STRATEGIES } from '@/data/strategyGuides';
 import { getReadingDraft, isReadingDraftExpired, loadReadingDrafts, READING_HISTORY_KEY, secondsUntilDeadline, writeReadingDraft, type ReadingDraft, type ReadingHighlightRange } from '@/lib/readingDrafts';
 import type { CSSProperties } from 'react';
@@ -50,6 +50,7 @@ import {
   Columns,
   StickyNote,
   Bookmark,
+  ArrowLeft,
   ArrowRight,
   ExternalLink,
   ListFilter,
@@ -342,6 +343,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     questionNumber: number;
     evidenceParagraph: string;
     evidenceSentence?: string;
+    focus?: string;
   } | null>(null);
 
   // 18. Passage Search Stepper State (Active match index)
@@ -1126,6 +1128,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const missedGuidedItems = guidedItems.filter(({ result }) => !result.isCorrect);
   const guidedQueue = missedGuidedItems.length ? missedGuidedItems : guidedItems;
   const guidedItem = guidedIndex === null ? undefined : guidedQueue[guidedIndex];
+  const guidedEvidenceOpen = Boolean(guidedItem && mobilePane === 'passage');
 
   const openGuidedQuestion = (index: number) => {
     setGuidedIndex(index);
@@ -1509,16 +1512,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   // Render paragraph with candidate multi-color highlights, bold keywords, evidence connection highlights, and search stepper
   const renderParagraphContent = (text: string, paraLabel: string) => {
-    const isConnectionPara = Boolean(
-      activeConnection &&
-        (activeConnection.evidenceParagraph.toLowerCase().includes(paraLabel.toLowerCase()) ||
-          paraLabel.toLowerCase() ===
-            activeConnection.evidenceParagraph.replace(/Paragraph\s*/i, '').trim().toLowerCase())
-    );
-
-    const cleanSentence = activeConnection?.evidenceSentence
-      ? activeConnection.evidenceSentence.replace(/^["“]|["”]$/g, '').trim()
-      : '';
+    const isConnectionPara = activeConnection?.evidenceParagraph.replace(/^Paragraph\s*/i, '').trim().toLowerCase()
+      === paraLabel.toLowerCase();
+    const phrase = activeConnection?.focus;
+    const sentence = activeConnection?.evidenceSentence;
+    const cleanSentence = ((phrase && text.toLowerCase().includes(phrase.toLowerCase()) ? phrase : sentence) ?? '')
+      .replace(/^["“]|["”]$/g, '').trim();
     const hasConnectionSentence = Boolean(
       isConnectionPara &&
         cleanSentence &&
@@ -1585,13 +1584,15 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 <mark
                   key={`conn-${cIdx}`}
                   id="evidence-active-connection"
-                  className="hl-evidence inline"
+                  className={guidedEvidenceOpen ? 'reading-guided-phrase' : 'hl-evidence inline'}
                   title={`Evidence connection for Question ${activeConnection?.questionNumber}`}
                 >
-                  <span data-offset-ignore className="inline-flex items-center gap-1 mr-1.5 text-[10px] uppercase font-mono font-bold bg-[#e6a800] text-white px-1.5 py-0.2 rounded-xs align-middle">
-                    <Sparkles className="w-2.5 h-2.5" />
-                    <span>Q{activeConnection?.questionNumber} Evidence</span>
-                  </span>
+                  {!guidedEvidenceOpen && (
+                    <span data-offset-ignore className="inline-flex items-center gap-1 mr-1.5 text-[10px] uppercase font-mono font-bold bg-[#e6a800] text-white px-1.5 py-0.2 rounded-xs align-middle">
+                      <Sparkles className="w-2.5 h-2.5" />
+                      <span>Q{activeConnection?.questionNumber} Evidence</span>
+                    </span>
+                  )}
                   {renderSubText(chunk)}
                 </mark>
               );
@@ -1611,7 +1612,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     const paragraph = document.getElementById(`para-${evidenceTarget.label}`);
     if (!paragraph) return;
     const frame = requestAnimationFrame(() => {
-      paragraph.scrollIntoView({ block: 'center', inline: 'nearest' });
+      const target = paragraph.querySelector('#evidence-active-connection') ?? paragraph;
+      target.scrollIntoView({ block: 'center', inline: 'nearest' });
       paragraph.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
@@ -1620,7 +1622,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const handleLocateInPassage = (
     evidenceParagraph?: string,
     evidenceSentence?: string,
-    questionNumber?: number
+    questionNumber?: number,
+    focus?: string
   ) => {
     if (!evidenceParagraph) return;
     setHighlightedPara(evidenceParagraph);
@@ -1629,6 +1632,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         questionNumber,
         evidenceParagraph,
         evidenceSentence,
+        focus,
       });
     }
     setMobilePane('passage');
@@ -2193,6 +2197,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     <div
       className="fixed inset-0 z-50 reading-room flex flex-col overflow-hidden select-none"
       style={{ '--reading-split': `${splitRatio}%` } as CSSProperties}
+      data-guided={guidedItem ? (guidedEvidenceOpen ? 'evidence' : 'review') : undefined}
       data-mobile-pane={mobilePane}
       data-review={Boolean(evaluationResult)}
       data-contrast={isRealExam && examContrast !== 'standard' ? examContrast : undefined}
@@ -2298,6 +2303,20 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           );
         })()}
 
+      {guidedItem && guidedIndex !== null ? (
+        <header className="reading-guided-shell-header" lang="vi">
+          <div className="reading-guided-shell-inner">
+            <button type="button" className="reading-guided-link" onClick={exitGuidedReview}>
+              <ArrowLeft size={16} aria-hidden="true" /> Kết quả
+            </button>
+            <span className="reading-guided-passage-name" lang="en" title={selectedPassage.title}>{selectedPassage.title}</span>
+            <span className="reading-guided-progress" aria-label={`Đang chữa câu ${guidedIndex + 1} trên ${guidedQueue.length}`}>
+              {guidedIndex + 1}/{guidedQueue.length}
+            </span>
+          </div>
+        </header>
+      ) : (
+        <>
       {/* IELTS Practice Top Header (Crisp White #FFFFFF, border-b #e5e7eb) */}
       <header className="reading-room-header flex-shrink-0 bg-white text-stone-900 border-b border-stone-200 z-30">
         {/* Left: Exit button, Badge, Title & Subtitle */}
@@ -2536,7 +2555,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <li>Tick <strong>Review</strong> on a question to mark it; marked questions show a dot in the navigation bar.</li>
               <li>Use <strong>Settings</strong> to change the text size and colour contrast.</li>
               <li>The clock shows the time left. You can hide it, and you will be alerted when 5 minutes remain. Answers are submitted automatically when time runs out.</li>
-              <li>Practice mode (from the test list) adds learning tools: bold, dictionary, notebook and instant answer check.</li>
+              <li>Practice mode (from the test list) adds learning tools: bold, dictionary, notebook and feedback after submission.</li>
             </ul>
             <button
               type="button"
@@ -2554,7 +2573,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           Passage
         </button>
         <button type="button" aria-pressed={mobilePane === 'questions'} aria-controls="reading-questions-pane" onClick={() => setMobilePane('questions')}>
-          {guidedItem ? <span lang="vi">Chữa câu {guidedItem.question.questionNumber}</span> : evaluationResult ? 'Results & questions' : `Questions · ${answeredCount}/${allQuestions.length}`}
+          {evaluationResult ? 'Results & questions' : `Questions · ${answeredCount}/${allQuestions.length}`}
         </button>
       </nav>
 
@@ -2612,6 +2631,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             </button>
           </div>
         </div>
+      )}
+
+        </>
       )}
 
       {/* Main Dual-Pane Workspace (Full Screen Height, Independent Scrolling) */}
@@ -2673,7 +2695,12 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </div>
 
           {/* Evidence Connection Highlight Indicator Banner */}
-          {activeConnection && (
+          {activeConnection && guidedEvidenceOpen && (
+            <div className="reading-guided-passage-context" lang="vi">
+              Dẫn chứng câu {activeConnection.questionNumber} · Đoạn {activeConnection.evidenceParagraph.replace(/^Paragraph\s*/i, '')}
+            </div>
+          )}
+          {activeConnection && !guidedEvidenceOpen && (
             <div className="bg-[#FFF1B8] border-b border-[#e0a100] px-5 sm:px-8 py-2 flex items-center justify-between text-xs text-[#3d2a00] animate-in fade-in duration-150 flex-shrink-0 shadow-2xs">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#e6a800] animate-ping flex-shrink-0" />
@@ -2782,7 +2809,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   id={`para-${para.label}`} tabIndex={-1}
                   className={`px-3 py-3 rounded-xl transition-all relative group ${
                     isTargeted
-                      ? 'bg-[#fffaeb] border border-[#ecd28a] shadow-sm'
+                      ? guidedEvidenceOpen ? 'border border-transparent' : 'bg-[#fffaeb] border border-[#ecd28a] shadow-sm'
                       : 'hover:bg-stone-50/70 border border-transparent'
                   }`}
                 >
@@ -2947,7 +2974,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         {/* Resizer Divider Bar (Desktop only, drag to resize) */}
         <div
           onMouseDown={() => setIsDraggingSplitter(true)}
-          className="hidden lg:flex w-2.5 items-center justify-center cursor-col-resize hover:bg-[var(--reading-accent)]/20 active:bg-[var(--reading-accent)]/40 transition-colors z-20 flex-shrink-0 bg-[#f1f4f8] border-r border-l border-[#e5e7eb] group select-none"
+          className="reading-pane-divider hidden lg:flex w-2.5 items-center justify-center cursor-col-resize hover:bg-[var(--reading-accent)]/20 active:bg-[var(--reading-accent)]/40 transition-colors z-20 flex-shrink-0 bg-[#f1f4f8] border-r border-l border-[#e5e7eb] group select-none"
           title="Drag to resize passage and questions"
         >
           <div className="flex flex-col gap-1 items-center">
@@ -2964,6 +2991,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           className="reading-pane reading-questions-pane bg-white"
         >
           {/* Questions Fixed Sub-Header */}
+          {!guidedItem && (
           <div className="h-12 border-b border-[#e5e7eb] bg-[#ffffff] px-5 sm:px-8 flex items-center justify-between flex-shrink-0 z-10">
             <div className="flex items-center gap-2">
               <h2 className="font-sans text-sm font-semibold text-stone-800 flex items-center gap-2">
@@ -2984,6 +3012,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               </span>
             </div>
           </div>
+          )}
 
           {/* Question Part Tabs (one page per question type) */}
           {!guidedItem && selectedPassage.questionGroups.length > 1 && !showAllGroups && (
@@ -3038,16 +3067,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             {guidedItem && guidedIndex !== null ? (
               <ReadingGuidedReview
                 item={guidedItem}
-                index={guidedIndex}
-                total={guidedQueue.length}
                 active={mobilePane === 'questions'}
-                onNavigate={(direction) => openGuidedQuestion(guidedIndex + direction)}
                 onEvidence={() => handleLocateInPassage(
                   guidedItem.result.evidenceParagraph,
                   guidedItem.result.evidenceSentence,
-                  guidedItem.question.questionNumber
+                  guidedItem.question.questionNumber,
+                  guidedItem.explanation.evidenceFocus
                 )}
-                onExit={exitGuidedReview}
               />
             ) : (
               <>
@@ -4001,6 +4027,17 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </div>
         </div>
       </div>
+
+      {guidedItem && guidedIndex !== null && (
+        <ReadingGuidedControls
+          index={guidedIndex}
+          total={guidedQueue.length}
+          evidenceOpen={guidedEvidenceOpen}
+          onNavigate={(direction) => openGuidedQuestion(guidedIndex + direction)}
+          onReturn={() => setMobilePane('questions')}
+          onExit={exitGuidedReview}
+        />
+      )}
 
       {/* Bottom Navigation Bar  */}
       {!guidedItem && <footer className="reading-room-footer h-16 flex-shrink-0 bg-[#ffffff] border-t border-[#e5e7eb] px-4 sm:px-6 flex items-center justify-between z-30 shadow-[0_-4px_8px_rgba(0,0,0,0.04)]">
