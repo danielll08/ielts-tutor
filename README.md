@@ -69,3 +69,19 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - **Styling**: Tailwind CSS & Lucide Icons
 - **AI Engine**: Anthropic Claude 3.5 Sonnet / Claude Sonnet 5.5 with adaptive thinking
 - **Language**: TypeScript (Strict typing)
+
+---
+
+## 📚 Content pipeline
+
+New forecast-style Reading passages are researched, authored and validated
+through a documented monthly pipeline — see
+[docs/content-forecast.md](docs/content-forecast.md) for the topic research and
+the exact scheduled-automation prompt, and
+[scripts/new-passage-checklist.md](scripts/new-passage-checklist.md) for the
+per-passage checklist. All passage and topic data must pass the content
+validator before landing:
+
+```bash
+npm run validate:content
+```

@@ -3,6 +3,7 @@ import { MORE_READING_PASSAGES } from './moreReading';
 import { MORE_READING_PASSAGES_2 } from './moreReading2';
 import { MORE_READING_PASSAGES_3 } from './moreReading3';
 import { MORE_READING_PASSAGES_4 } from './moreReading4';
+import { FORECAST_READING_PASSAGES } from './forecastReading';
 
 export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   {
@@ -1700,5 +1701,6 @@ export const DEFAULT_READING_PASSAGES: ReadingPassage[] = [
   ...MORE_READING_PASSAGES_3,
   ...MORE_READING_PASSAGES,
   ...MORE_READING_PASSAGES_4,
-  ...MORE_READING_PASSAGES_2
+  ...MORE_READING_PASSAGES_2,
+  ...FORECAST_READING_PASSAGES
 ];
