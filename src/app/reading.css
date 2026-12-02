@@ -108,7 +108,7 @@ html.dark .reading-room .reading-palette-incorrect:is(:hover, :focus-visible) {
 }
 
 .reading-room[data-guided] {
-  --review-ground: #f8f8f3;
+  --review-ground: #f5f7f7;
   --review-ink: #1a1a17;
   --review-copy: #535d54;
   --review-line: #dbe4da;
@@ -395,10 +395,23 @@ html.dark .reading-room[data-guided] .reading-questions-pane {
   border-color: var(--reading-line);
 }
 
-.reading-room .reading-room-identity p {
-  color: var(--reading-muted);
+.reading-room .reading-room-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.reading-room .reading-room-mode {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--reading-line);
+  border-radius: 999px;
+  background: var(--reading-tint);
+  color: var(--reading-accent-text);
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .reading-room .reading-room-identity h1 {
@@ -509,8 +522,7 @@ html.dark .reading-room[data-guided] .reading-questions-pane {
   gap: 8px;
   padding: 14px 18px 16px;
   border: 1px solid var(--reading-line);
-  border-left: 3px solid var(--reading-accent);
-  border-radius: 4px 10px 10px 4px;
+  border-radius: 10px;
   background: var(--reading-tint);
   color: var(--reading-ink);
   font-size: 14px;
@@ -519,12 +531,26 @@ html.dark .reading-room[data-guided] .reading-questions-pane {
 
 .reading-room .reading-group-intro {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   color: var(--reading-accent-text);
   font-size: 12px;
   font-weight: 700;
+}
+
+.reading-room .reading-group-intro h3 {
+  min-width: 0;
+  flex: 1;
+}
+
+.reading-room .reading-group-range {
+  margin-left: 10px;
+  color: var(--reading-muted);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .reading-room .reading-group-instructions h3,
@@ -764,6 +790,10 @@ html.dark .reading-room {
   .reading-room .reading-paragraph-note {
     opacity: 1;
   }
+
+  .reading-room .reading-room-mode {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -804,8 +834,8 @@ html.dark .reading-catalog :is(.library-hero h1, .library-section-heading) {
 .reading-room .reading-review-explanation {
   margin-top: 12px;
   padding: 12px 14px;
-  border-inline-start: 2px solid var(--reading-accent);
-  border-radius: 4px 8px 8px 4px;
+  border: 1px solid var(--reading-line);
+  border-radius: 8px;
   background: var(--reading-paper);
   color: var(--reading-ink);
   font-size: 14px;

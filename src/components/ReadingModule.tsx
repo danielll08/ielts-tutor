@@ -1018,6 +1018,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     if (submittedRef.current) return;
     submittedRef.current = true;
     setIsSubmitModalOpen(false);
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
     const timeLeft = deadlineAt === undefined ? timerSeconds : secondsUntilDeadline(deadlineAt);
     setTimerSeconds(timeLeft);
     const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
@@ -1151,6 +1153,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setActiveConnection(null);
     setHighlightedPara(null);
     setMobilePane('questions');
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
     questionsScrollRef.current?.scrollTo({ top: 0 });
   };
 
@@ -1159,6 +1163,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setActiveConnection(null);
     setHighlightedPara(null);
     setMobilePane('questions');
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
     requestAnimationFrame(() => document.getElementById('reading-guided-start')?.focus());
   };
 
@@ -2212,7 +2218,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       data-contrast={isRealExam && examContrast !== 'standard' ? examContrast : undefined}
     >
       {/* Selection toolbar: shows as soon as text is selected — pen · note · look up */}
-      {floatingAction &&
+      {floatingAction && !evaluationResult && !isSubmitModalOpen && guidedIndex === null &&
         (() => {
           const currentColor = highlightUnder(floatingAction.targets);
           const press = (run: () => void) => (e: React.MouseEvent) => {
@@ -2339,13 +2345,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </button>
 
           <div className="reading-room-identity min-w-0">
-            <p>{evaluationResult ? 'Reading · Results' : isTimed ? 'Reading · Timed test' : 'Reading · Practice'}</p>
             <h1 title={selectedPassage.title}>{selectedPassage.title}</h1>
+            <span className="reading-room-mode">{evaluationResult ? 'Results' : isTimed ? 'Timed test' : 'Practice'}</span>
           </div>
         </div>
 
         {/* Center: Timer Readout Pill */}
-        <div className="reading-room-timer flex shrink-0 items-center gap-2 bg-[#f5f7f7] px-3 py-1 rounded-full border border-[#e5e7eb] shadow-2xs">
+        <div className="reading-room-timer flex shrink-0 items-center gap-2 px-3 py-1 border">
           <Clock className={`w-3.5 h-3.5 ${isTimed && timerSeconds < 300 ? 'text-rose-700' : 'text-[var(--reading-accent-text)]'}`} />
           <span className="tabular-nums text-xs sm:text-sm font-bold text-[#394a42]">
             {isRealExam && isTimerHidden ? 'Time hidden' : evaluationResult && isTimed ? formatTime(Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timerSeconds)) : formatTime(timerSeconds)}
@@ -3368,10 +3374,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 <section key={groupIdx} className="reading-group space-y-4">
                   <div className="reading-group-instructions">
                     <div className="reading-group-intro">
-                      <span>Questions {group.questions[0]?.questionNumber}{group.questions.length > 1 ? `–${group.questions.at(-1)?.questionNumber}` : ''}</span>
+                      <h3>{group.groupTitle?.replace(/^Questions?\s*[\d\s–-]+:\s*/i, '') || QUESTION_TYPE_LABELS[group.type]}<span className="reading-group-range">Questions {group.questions[0]?.questionNumber}{group.questions.length > 1 ? `–${group.questions.at(-1)?.questionNumber}` : ''}</span></h3>
                       {guideButton}
                     </div>
-                    <h3>{group.groupTitle?.replace(/^Questions?\s*[\d\s–-]+:\s*/i, '') || QUESTION_TYPE_LABELS[group.type]}</h3>
                     <p className="whitespace-pre-line">{group.instructions}</p>
                     {/* Official IELTS NB Note */}
                     {(group.note || group.type === 'matching_information') && (
