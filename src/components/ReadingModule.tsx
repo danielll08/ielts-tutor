@@ -3352,6 +3352,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             {/* Questions Groups */}
             {selectedPassage.questionGroups.map((group, groupIdx) => {
               if (!showAllGroups && groupIdx !== activeGroupIndex) return null;
+              const groupNums = group.questions.map((q) => q.questionNumber);
+              const groupFirst = Math.min(...groupNums);
+              const groupLast = Math.max(...groupNums);
               const isMatchingHeadings = group.type === 'matching_headings';
               const isMatchingFeatures = group.type === 'matching_features';
               const isFillInBlank = group.type === 'fill_in_blank';
@@ -3374,7 +3377,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 <section key={groupIdx} className="reading-group space-y-4">
                   <div className="reading-group-instructions">
                     <div className="reading-group-intro">
-                      <h3>{group.groupTitle?.replace(/^Questions?\s*[\d\s–-]+:\s*/i, '') || QUESTION_TYPE_LABELS[group.type]}<span className="reading-group-range">Questions {group.questions[0]?.questionNumber}{group.questions.length > 1 ? `–${group.questions.at(-1)?.questionNumber}` : ''}</span></h3>
+                      <h3>{group.groupTitle?.replace(/^Questions?\s*[\d\s–-]+:\s*/i, '') || QUESTION_TYPE_LABELS[group.type]}<span className="reading-group-range">Questions {groupFirst}{groupLast !== groupFirst ? `–${groupLast}` : ''}</span></h3>
                       {guideButton}
                     </div>
                     <p className="whitespace-pre-line">{group.instructions}</p>
@@ -4042,9 +4045,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             <button type="button" aria-pressed={paletteFilter === 'all'} onClick={() => setPaletteFilter('all')}>
               All
             </button>
-            <button type="button" aria-pressed={paletteFilter === 'unanswered'} onClick={() => setPaletteFilter('unanswered')}>
-              Open ({unansweredCount})
-            </button>
+            {(unansweredCount > 0 || paletteFilter === 'unanswered') && (
+              <button type="button" aria-pressed={paletteFilter === 'unanswered'} onClick={() => setPaletteFilter('unanswered')}>
+                Open ({unansweredCount})
+              </button>
+            )}
             {(flaggedCount > 0 || paletteFilter === 'flagged') && (
               <button type="button" aria-pressed={paletteFilter === 'flagged'} onClick={() => setPaletteFilter('flagged')}>
                 Flagged ({flaggedCount})
