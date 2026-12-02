@@ -765,7 +765,7 @@ export const MORE_READING_PASSAGES: ReadingPassage[] = [
             type: 'fill_in_blank',
             prompt: '...leaving them more vulnerable to [13].',
             correctAnswer: 'infection',
-            acceptableAnswers: ['infection', 'infections'],
+            acceptableAnswers: ['infection'],
             evidenceParagraph: 'Paragraph D',
             evidenceSentence: 'Colonies suffering this kind of feast-and-famine cycle raise fewer young and are more vulnerable to infection.',
             explanation: 'Paragraph D says colonies suffering the feast-and-famine cycle are “more vulnerable to infection”, so infection is the answer. “Starvation” is used to illustrate the cycle but is not the consequence stated at the end of the sentence.',

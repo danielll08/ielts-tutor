@@ -76,11 +76,11 @@ for (const p of DEFAULT_READING_PASSAGES) {
       if (q.type !== g.type) err(tag, `question type ${q.type} != group type ${g.type}`);
       if (!q.explanation || q.explanation.length < 40) warn(tag, 'explanation missing/too short');
       const isNG = q.correctAnswer === 'NOT GIVEN';
-      if (!isNG) {
-        if (!q.evidenceSentence) err(tag, 'missing evidenceSentence');
-        else if (/\.\.\.|…/.test(q.evidenceSentence)) err(tag, 'evidenceSentence contains ellipsis; must be a verbatim quote');
+      if (!isNG && !q.evidenceSentence) err(tag, 'missing evidenceSentence');
+      if (q.evidenceSentence) {
+        if (/\.\.\.|…/.test(q.evidenceSentence)) err(tag, 'evidenceSentence contains ellipsis; must be a verbatim quote');
         else if (!fullN.includes(norm(q.evidenceSentence))) err(tag, `evidenceSentence not found verbatim in passage: "${q.evidenceSentence.slice(0, 70)}"`);
-        if (q.evidenceParagraph && q.evidenceSentence) {
+        if (q.evidenceParagraph) {
           const L = q.evidenceParagraph.replace(/Paragraph\s*/i, '').trim();
           const para = p.paragraphs.find((x) => x.label === L);
           if (!para) err(tag, `evidenceParagraph ${q.evidenceParagraph} does not exist`);
@@ -112,6 +112,7 @@ for (const p of DEFAULT_READING_PASSAGES) {
           if (!pool.length) { err(tag, 'missing optionsPool'); break; }
           const ok = pool.some((o) => o.key === q.correctAnswer || o.label === q.correctAnswer);
           if (!ok) err(tag, `answer "${q.correctAnswer}" not in optionsPool`);
+          if (q.optionsPoolKey && !pool.some((o) => o.key === q.optionsPoolKey)) err(tag, `optionsPoolKey "${q.optionsPoolKey}" not in optionsPool`);
           break; }
         case 'fill_in_blank': {
           const m = g.instructions.match(/(ONE|TWO|THREE) WORDS?( AND\/OR A NUMBER)?/i);
@@ -121,7 +122,9 @@ for (const p of DEFAULT_READING_PASSAGES) {
           for (const a of answers) {
             if (limit && words(a.replace(/^\d[\d,.]*\s?/, '')) > limit && !/^\d/.test(a)) err(tag, `answer "${a}" exceeds ${limit}-word limit`);
           }
-          if (!fullN.includes(norm(q.correctAnswer))) err(tag, `answer "${q.correctAnswer}" must be copied verbatim from the passage`);
+          for (const a of answers) {
+            if (!fullN.includes(norm(a))) err(tag, `answer "${a}" must be copied verbatim from the passage`);
+          }
           if (g.summaryTemplate && !g.summaryTemplate.includes(`[BLANK_${q.questionNumber}]`)) err(tag, `summaryTemplate missing [BLANK_${q.questionNumber}]`);
           break; }
       }
@@ -129,6 +132,13 @@ for (const p of DEFAULT_READING_PASSAGES) {
     if (g.type === 'matching_headings') {
       const pool = g.optionsPool || [];
       if (pool.length < g.questions.length + 2) err(`${p.id} headings`, `heading list has ${pool.length} options for ${g.questions.length} paragraphs; real tests give at least 2-3 extra distractor headings`);
+      const keys = pool.map((o) => o.key);
+      if (new Set(keys).size !== keys.length) err(`${p.id} headings`, 'duplicate keys in optionsPool');
+    }
+    if (g.type === 'fill_in_blank' && g.summaryTemplate) {
+      const blanks = [...g.summaryTemplate.matchAll(/\[BLANK_(\d+)\]/g)].map((m) => Number(m[1]));
+      const groupNums = new Set(g.questions.map((q) => q.questionNumber));
+      for (const n of blanks) if (!groupNums.has(n)) err(`${p.id} summary`, `[BLANK_${n}] has no matching question in this group`);
     }
     if (!/\d/.test(g.instructions) && !/Questions? \d/.test(g.groupTitle || '')) warn(`${p.id} group ${g.type}`, `instructions/groupTitle should name the question range (Questions ${nums[0]}–${nums.at(-1)})`);
   }
