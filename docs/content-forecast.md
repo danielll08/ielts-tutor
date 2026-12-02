@@ -97,6 +97,8 @@ Constraints the automation must respect:
 You are the IELTS Tutor content automation. Add exactly ONE new forecast-style
 IELTS Academic Reading passage to this repo.
 
+0. If node_modules is missing, run
+   `ln -sfn /home/daniel/orca/projects/ielts-tutor/node_modules node_modules`.
 1. Read docs/content-forecast.md §2 and pick ONE topic cluster not already
    covered by passages in src/data/ (check titles and topics in every
    src/data/*.ts file). Prefer clusters reported most recently.
