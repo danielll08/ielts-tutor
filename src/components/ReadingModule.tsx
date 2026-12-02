@@ -1,5 +1,8 @@
 'use client';
 
+import '../app/reading.css';
+import { ReadingResultScore } from './reading/ReadingResultScore';
+
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   ReadingPassage,
@@ -494,6 +497,17 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerSeconds, readingMode, isTimed, evaluationResult]);
+
+  // Keep the current question visible inside the horizontally scrolling navigator.
+  useEffect(() => {
+    const palette = document.querySelector<HTMLElement>('.reading-question-palette');
+    const current = palette?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!palette || !current) return;
+    const viewport = palette.getBoundingClientRect();
+    const button = current.getBoundingClientRect();
+    if (button.right > viewport.right) palette.scrollLeft += button.right - viewport.right + 4;
+    if (button.left < viewport.left) palette.scrollLeft -= viewport.left - button.left + 4;
+  }, [activeQuestionId, mobilePane, paletteFilter, reviewFilter, reviewTypeFilter, readingMode]);
 
   // Warn before closing the tab mid-test (answers are also autosaved)
   useEffect(() => {
@@ -1004,6 +1018,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     if (submittedRef.current) return;
     submittedRef.current = true;
     setIsSubmitModalOpen(false);
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
     const timeLeft = deadlineAt === undefined ? timerSeconds : secondsUntilDeadline(deadlineAt);
     setTimerSeconds(timeLeft);
     const allQuestions = selectedPassage.questionGroups.flatMap((g) => g.questions);
@@ -1137,6 +1153,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setActiveConnection(null);
     setHighlightedPara(null);
     setMobilePane('questions');
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
     questionsScrollRef.current?.scrollTo({ top: 0 });
   };
 
@@ -1145,6 +1163,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     setActiveConnection(null);
     setHighlightedPara(null);
     setMobilePane('questions');
+    setFloatingAction(null);
+    window.getSelection()?.removeAllRanges();
     requestAnimationFrame(() => document.getElementById('reading-guided-start')?.focus());
   };
 
@@ -1209,6 +1229,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     const firstQ = selectedPassage.questionGroups[groupIdx]?.questions[0];
     if (!firstQ) return;
     setActiveQuestionId(firstQ.id);
+    setMobilePane('questions');
     requestAnimationFrame(() => questionsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }));
   };
 
@@ -1427,7 +1448,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
   const renderQuestionPrompt = (prompt: string, qId: string) => <>{renderMarked(prompt, 0, `q_${qId}`)}</>;
 
-  // Render DOL IELTS LinearThinking® Rationale & Paraphrasing Table
+  // Keep the reading strategy available alongside the direct answer explanation.
   const renderLinearThinkingCard = (lt?: LinearThinkingStep) => {
     if (!lt) return null;
     const hasAnyContent = Boolean(
@@ -1436,79 +1457,72 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     if (!hasAnyContent) return null;
 
     return (
-      <div className="bg-[#ffffff] border border-amber-200/80 rounded-xl p-3.5 sm:p-4 space-y-3 text-stone-700 font-sans shadow-xs animate-in fade-in duration-150">
-        <div className="flex items-center justify-between border-b border-amber-100 pb-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#1d4ed8]" />
-            <span>DOL LinearThinking® Rationale</span>
-          </div>
-          <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded-full border border-amber-300/60 font-mono">
-            Tư duy tuyến tính
-          </span>
+      <details className="reading-review-strategy" lang="vi">
+        <summary>Cách đọc và bẫy dễ nhầm</summary>
+        <div className="space-y-3 px-3.5 pb-3.5">
+          {lt.analyzePredict && (
+            <div className="text-xs space-y-1">
+              <span className="font-bold block text-[11px] uppercase tracking-wide text-stone-600">
+                Phân tích câu hỏi
+              </span>
+              <p className="text-stone-800 leading-relaxed bg-amber-50/60 p-2.5 rounded-lg border border-amber-200/70">
+                {lt.analyzePredict}
+              </p>
+            </div>
+          )}
+
+          {lt.coreIdeaConnection && (
+            <div className="text-xs space-y-1">
+              <span className="font-bold block text-[11px] uppercase tracking-wide text-stone-600">
+                Liên kết ý chính
+              </span>
+              <p className="text-stone-800 leading-relaxed bg-stone-50/80 p-2.5 rounded-lg border border-stone-200">
+                {lt.coreIdeaConnection}
+              </p>
+            </div>
+          )}
+
+          {lt.paraphrasePairs && lt.paraphrasePairs.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              <div className="text-[10px] font-bold uppercase text-stone-500 tracking-wide flex items-center justify-between">
+                <span>Đối chiếu cách diễn đạt</span>
+                <span className="text-[9px] font-normal lowercase text-stone-400">câu hỏi ↔ bài đọc</span>
+              </div>
+              <div className="rounded-lg border border-stone-200 overflow-hidden text-xs shadow-2xs">
+                <div className="grid grid-cols-2 bg-stone-100/90 px-3 py-1.5 font-bold text-[10px] uppercase text-stone-600 border-b border-stone-200">
+                  <span className="text-[var(--reading-accent-text)]">Từ khóa trong Câu hỏi</span>
+                  <span className="text-stone-700">Từ tương đương trong Bài đọc</span>
+                </div>
+                <div className="divide-y divide-stone-100 bg-white">
+                  {lt.paraphrasePairs.map((pair, pIdx) => (
+                    <div key={pIdx} className="grid grid-cols-2 px-3 py-2 text-[11px] hover:bg-stone-50 transition-colors">
+                      <div className="pr-2 font-semibold text-stone-900 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#285c43] flex-shrink-0" />
+                        <span>{pair.questionText}</span>
+                      </div>
+                      <div className="pl-2 italic text-stone-800 border-l border-stone-100">
+                        {pair.passageText}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {lt.distractorAnalysis && (
+            <div className="text-xs bg-rose-50/70 border border-rose-200 rounded-lg p-2.5 space-y-0.5">
+              <span className="font-bold text-rose-900 block text-[11px] flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 text-rose-600 flex-shrink-0" />
+                <span>Bẫy dễ nhầm</span>
+              </span>
+              <p className="text-rose-950 italic leading-relaxed">
+                {lt.distractorAnalysis}
+              </p>
+            </div>
+          )}
         </div>
-
-        {lt.analyzePredict && (
-          <div className="text-xs space-y-1">
-            <span className="font-bold block text-[11px] uppercase tracking-wide text-stone-600">
-              Bước 1 • Phân tích câu hỏi & Dự đoán (Analyze & Predict):
-            </span>
-            <p className="text-stone-800 leading-relaxed bg-amber-50/60 p-2.5 rounded-lg border border-amber-200/70">
-              {lt.analyzePredict}
-            </p>
-          </div>
-        )}
-
-        {lt.coreIdeaConnection && (
-          <div className="text-xs space-y-1">
-            <span className="font-bold block text-[11px] uppercase tracking-wide text-stone-600">
-              Bước 2 • Rút gọn câu & Liên kết ý chính (Core Idea Connection):
-            </span>
-            <p className="text-stone-800 leading-relaxed bg-stone-50/80 p-2.5 rounded-lg border border-stone-200">
-              {lt.coreIdeaConnection}
-            </p>
-          </div>
-        )}
-
-        {lt.paraphrasePairs && lt.paraphrasePairs.length > 0 && (
-          <div className="space-y-1.5 pt-1">
-            <div className="text-[10px] font-bold uppercase text-stone-500 tracking-wide flex items-center justify-between">
-              <span>Bảng Đối Chiếu Paraphrase (Paraphrasing Table):</span>
-              <span className="text-[9px] font-normal lowercase text-stone-400">câu hỏi ↔ bài đọc</span>
-            </div>
-            <div className="rounded-lg border border-stone-200 overflow-hidden text-xs shadow-2xs">
-              <div className="grid grid-cols-2 bg-stone-100/90 px-3 py-1.5 font-bold text-[10px] uppercase text-stone-600 border-b border-stone-200">
-                <span className="text-[#1d4ed8]">Từ khóa trong Câu hỏi</span>
-                <span className="text-stone-700">Từ tương đương trong Bài đọc</span>
-              </div>
-              <div className="divide-y divide-stone-100 bg-white">
-                {lt.paraphrasePairs.map((pair, pIdx) => (
-                  <div key={pIdx} className="grid grid-cols-2 px-3 py-2 text-[11px] hover:bg-stone-50 transition-colors">
-                    <div className="pr-2 font-semibold text-stone-900 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] flex-shrink-0" />
-                      <span>{pair.questionText}</span>
-                    </div>
-                    <div className="pl-2 italic text-stone-800 border-l border-stone-100">
-                      {pair.passageText}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {lt.distractorAnalysis && (
-          <div className="text-xs bg-rose-50/70 border border-rose-200 rounded-lg p-2.5 space-y-0.5">
-            <span className="font-bold text-rose-900 block text-[11px] flex items-center gap-1">
-              <AlertCircle className="w-3 h-3 text-rose-600 flex-shrink-0" />
-              <span>Bẫy & Phân tích đáp án nhiễu (Distractor Trap):</span>
-            </span>
-            <p className="text-rose-950 italic leading-relaxed">
-              {lt.distractorAnalysis}
-            </p>
-          </div>
-        )}
-      </div>
+      </details>
     );
   };
 
@@ -1754,15 +1768,15 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
     const filterSectionTitle = 'text-[11px] font-bold uppercase tracking-wider text-[#5b6b5f] mb-2.5';
     const filterRow = (active: boolean) =>
       `w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
-        active ? 'bg-[#edf5f0] text-[#367451] font-semibold' : 'text-[#4b4b4b] hover:bg-stone-50'
+        active ? 'bg-[#edf5f0] text-[#367451] font-semibold' : 'text-[#394a42] hover:bg-stone-50'
       }`;
 
     return (
-      <div className="practice-library reveal space-y-8">
+      <div className="practice-library reading-catalog reveal space-y-8">
         <LibraryHero
           subject="reading"
-          title="A world of ideas. One passage at a time."
-          description="From the natural world to the way we think. Build your reading skills with engaging passages, focused practice and explanations that make things click."
+          title="IELTS Reading practice"
+          description="Choose a passage and practise at your own pace, or take a timed test. Review your answers with explanations and evidence from the text."
           stats={[
             { value: DEFAULT_READING_PASSAGES.length, label: 'Reading passages' },
             { value: totalQuestionsInLibrary, label: 'Practice questions' },
@@ -1781,8 +1795,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         {featuredPassages.length > 0 && !hasActiveFilters && (
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="library-section-heading">A good place to start</h2>
-              <span className="hidden sm:inline text-xs text-[#5e7266]">A few picks from the library</span>
+              <h2 className="library-section-heading">Featured passages</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {featuredPassages.map((passage) => {
@@ -1823,7 +1836,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             onClick={() => setShowMobileFilters((v) => !v)}
             aria-expanded={showMobileFilters}
             aria-controls="reading-filters"
-            className="xl:hidden flex items-center justify-between w-full bg-[#ffffff] rounded-xl border border-[#e5e7eb] px-4 py-3 text-sm font-bold text-[#3c3c3c] cursor-pointer"
+            className="xl:hidden flex items-center justify-between w-full bg-[#ffffff] rounded-xl border border-[#e5e7eb] px-4 py-3 text-sm font-bold text-[#1c1917] cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <ListFilter className="w-4 h-4 text-[#367451]" />
@@ -1843,7 +1856,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             className={`${showMobileFilters ? 'block' : 'hidden'} library-filter-panel xl:block xl:sticky xl:top-24 p-4 space-y-5`}
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-sm text-[#3c3c3c]">
+              <div className="flex items-center gap-2 font-bold text-sm text-[#1c1917]">
                 <ListFilter className="w-4 h-4 text-[#367451]" />
                 Filters
               </div>
@@ -1873,7 +1886,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setCatalogSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5b6b5f] hover:text-[#3c3c3c] p-0.5 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5b6b5f] hover:text-[#1c1917] p-0.5 cursor-pointer"
                   aria-label="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -1942,7 +1955,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       className={`max-w-full truncate px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#3d7a57] border-[#3d7a57] text-white'
-                          : 'bg-[#ffffff] border-[#e5e7eb] text-[#6b6b6b] hover:border-[#3d7a57]/40 hover:text-[#367451]'
+                          : 'bg-[#ffffff] border-[#e5e7eb] text-[#53635b] hover:border-[#3d7a57]/40 hover:text-[#367451]'
                       }`}
                     >
                       {topic === 'all' ? 'All topics' : topic}
@@ -1967,9 +1980,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           <section className="space-y-4 min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <h2 className="library-section-heading">Find your next passage</h2>
+                <h2 className="library-section-heading">All passages</h2>
                 <p className="text-xs text-[#5b6b5f] mt-1">
-                  Showing <span className="font-semibold text-[#4b4b4b]">{filteredPassages.length}</span> of{' '}
+                  Showing <span className="font-semibold text-[#394a42]">{filteredPassages.length}</span> of{' '}
                   {DEFAULT_READING_PASSAGES.length} tests
                 </p>
               </div>
@@ -1979,7 +1992,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   value={catalogSort}
                   aria-label="Sort reading passages"
                   onChange={(e) => setCatalogSort(e.target.value as typeof catalogSort)}
-                  className="bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#4b4b4b] focus:outline-none focus:ring-2 focus:ring-[#3d7a57]/20 cursor-pointer"
+                  className="bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#394a42] focus:outline-none focus:ring-2 focus:ring-[#3d7a57]/20 cursor-pointer"
                 >
                   <option value="popular">Most attempted</option>
                   <option value="recommended">Recommended</option>
@@ -2016,7 +2029,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             {filteredPassages.length === 0 ? (
               <div className="bg-[#ffffff] rounded-2xl border border-dashed border-[#dcdfe4] py-16 px-6 text-center">
                 <Search className="w-8 h-8 text-[#dcdfe4] mx-auto" />
-                <h3 className="mt-3 font-bold text-[#3c3c3c]">No tests match your filters</h3>
+                <h3 className="mt-3 font-bold text-[#1c1917]">No tests match your filters</h3>
                 <p className="text-sm text-[#5b6b5f] mt-1">Try another keyword or clear some filters.</p>
                 <button
                   type="button"
@@ -2131,7 +2144,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   type="button"
                   onClick={() => goToPage(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="w-9 h-9 flex items-center justify-center rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-[#6b6b6b] hover:border-[#3d7a57]/40 hover:text-[#367451] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-[#53635b] hover:border-[#3d7a57]/40 hover:text-[#367451] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -2145,7 +2158,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     className={`w-9 h-9 rounded-xl text-sm font-bold tabular-nums transition-colors cursor-pointer ${
                       page === currentPage
                         ? 'bg-[#3d7a57] text-white shadow-xs'
-                        : 'bg-[#ffffff] border border-[#e5e7eb] text-[#4b4b4b] hover:border-[#3d7a57]/40 hover:text-[#367451]'
+                        : 'bg-[#ffffff] border border-[#e5e7eb] text-[#394a42] hover:border-[#3d7a57]/40 hover:text-[#367451]'
                     }`}
                   >
                     {page}
@@ -2155,7 +2168,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   type="button"
                   onClick={() => goToPage(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className="w-9 h-9 flex items-center justify-center rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-[#6b6b6b] hover:border-[#3d7a57]/40 hover:text-[#367451] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-[#53635b] hover:border-[#3d7a57]/40 hover:text-[#367451] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
                   aria-label="Next page"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -2170,8 +2183,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     <BarChart3 className="w-[18px] h-[18px]" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-[#3c3c3c]">Track your progress</h4>
-                    <p className="text-xs text-[#6b6b6b] mt-0.5">
+                    <h4 className="font-bold text-sm text-[#1c1917]">Track your progress</h4>
+                    <p className="text-xs text-[#53635b] mt-0.5">
                       Review past attempts, band scores and accuracy by question type.
                     </p>
                   </div>
@@ -2205,7 +2218,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       data-contrast={isRealExam && examContrast !== 'standard' ? examContrast : undefined}
     >
       {/* Selection toolbar: shows as soon as text is selected — pen · note · look up */}
-      {floatingAction &&
+      {floatingAction && !evaluationResult && !isSubmitModalOpen && guidedIndex === null &&
         (() => {
           const currentColor = highlightUnder(floatingAction.targets);
           const press = (run: () => void) => (e: React.MouseEvent) => {
@@ -2214,7 +2227,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             run();
           };
           const toolBtn =
-            'w-8 h-8 flex items-center justify-center rounded-lg text-[#4b4b4b] hover:bg-[#f1f4f8] hover:text-[#3c3c3c] transition-colors cursor-pointer';
+            'w-8 h-8 flex items-center justify-center rounded-lg text-[#394a42] hover:bg-[#edf2ee] hover:text-[#1c1917] transition-colors cursor-pointer';
           return (
             <div
               id="passage-selection-toolbar"
@@ -2293,7 +2306,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       onOpenDictionary(floatingAction.text);
                       setFloatingAction(null);
                     })}
-                    className="h-8 px-2.5 flex items-center gap-1.5 rounded-lg text-[12px] font-bold uppercase tracking-[0.04em] text-[#4b4b4b] hover:bg-[#f1f4f8] hover:text-[#3c3c3c] transition-colors cursor-pointer"
+                    className="h-8 px-2.5 flex items-center gap-1.5 rounded-lg text-[12px] font-bold uppercase tracking-[0.04em] text-[#394a42] hover:bg-[#edf2ee] hover:text-[#1c1917] transition-colors cursor-pointer"
                     title="Look up meaning, pronunciation and save the word"
                   >
                     <TextSearch className="w-4 h-4" />
@@ -2325,47 +2338,36 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         <div className="reading-room-title flex min-w-0 items-center gap-2 sm:gap-3.5">
           <button
             onClick={handleExitExam}
-            className="shrink-0 w-9 h-9 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-[#6b6b6b] hover:text-[#3c3c3c] hover:bg-stone-50 flex items-center justify-center transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-2xs"
-            title="Return to Reading test catalog"
+            className="shrink-0 w-9 h-9 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-[#53635b] hover:text-[#1c1917] hover:bg-stone-50 flex items-center justify-center transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-2xs"
+            aria-label="Return to Reading test catalog"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="hidden md:block shrink-0 px-2 py-0.5 rounded-md bg-[#245740] text-white font-semibold text-[11px] uppercase">
-            Reading
-          </div>
-
-          <div className="h-6 w-px bg-[#e5e7eb] hidden sm:block" />
-
-          <div>
-            <h1 className="font-sans text-xs sm:text-sm font-bold text-[#3c3c3c] line-clamp-1 max-w-xs sm:max-w-md">
-              {selectedPassage.title}
-            </h1>
-            <p className="text-[11px] text-[#6b6b6b] font-medium hidden md:block">
-              {selectedPassage.difficulty} • {selectedPassage.topic}
-            </p>
+          <div className="reading-room-identity min-w-0">
+            <h1 title={selectedPassage.title}>{selectedPassage.title}</h1>
+            <span className="reading-room-mode">{evaluationResult ? 'Results' : isTimed ? 'Timed test' : 'Practice'}</span>
           </div>
         </div>
 
         {/* Center: Timer Readout Pill */}
-        <div className="reading-room-timer flex shrink-0 items-center gap-2 bg-[#f5f7f7] px-3 py-1 rounded-full border border-[#e5e7eb] shadow-2xs">
-          <Clock className={`w-3.5 h-3.5 ${isTimed && timerSeconds < 300 ? 'text-rose-500 animate-pulse' : 'text-[var(--reading-accent-text)]'}`} />
-          <span className="font-mono tabular-nums text-xs sm:text-sm font-bold text-[#4b4b4b]">
-            {isRealExam && isTimerHidden ? 'Time hidden' : isRealExam ? `${Math.ceil(timerSeconds / 60)} min left` : formatTime(timerSeconds)}
+        <div className="reading-room-timer flex shrink-0 items-center gap-2 px-3 py-1 border">
+          <Clock className={`w-3.5 h-3.5 ${isTimed && timerSeconds < 300 ? 'text-rose-700' : 'text-[var(--reading-accent-text)]'}`} />
+          <span className="tabular-nums text-xs sm:text-sm font-bold text-[#394a42]">
+            {isRealExam && isTimerHidden ? 'Time hidden' : evaluationResult && isTimed ? formatTime(Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timerSeconds)) : formatTime(timerSeconds)}
           </span>
           {isRealExam ? (
             <button
               type="button"
               onClick={() => setIsTimerHidden((h) => !h)}
-              className="border-l border-[#e5e7eb] pl-2 text-[11px] font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] cursor-pointer"
+              className="border-l border-[#e5e7eb] pl-2 text-[11px] font-semibold text-[#53635b] hover:text-[#1c1917] cursor-pointer"
               title={isTimerHidden ? 'Show the time' : 'Hide the time'}
             >
               {isTimerHidden ? 'Show' : 'Hide'}
             </button>
-          ) : (
+          ) : !evaluationResult && (
           <div className="flex items-center gap-1 border-l border-[#e5e7eb] pl-2">
             <button
-              disabled={Boolean(evaluationResult)}
               onClick={() => setIsTimerRunning(!isTimerRunning)}
               className="p-0.5 hover:text-[var(--reading-accent-text)] text-stone-400 transition-colors cursor-pointer"
               title={isTimerRunning ? 'Pause timer' : 'Start timer'}
@@ -2373,7 +2375,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             </button>
             <button
-              disabled={Boolean(evaluationResult)}
               onClick={() => {
                 setIsTimerRunning(false);
                 setTimerSeconds(isTimed ? selectedPassage.recommendedTimeMinutes * 60 : 0);
@@ -2405,7 +2406,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 className={`px-2 py-1 rounded text-[11px] transition-all cursor-pointer ${
                   splitRatio === p.ratio
                     ? 'bg-[#ffffff] text-[var(--reading-accent-text)] font-bold shadow-2xs border border-[#e5e7eb]'
-                    : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
+                    : 'text-[#53635b] hover:text-[#1c1917]'
                 }`}
                 title={`Layout preset ${p.label}`}
               >
@@ -2415,7 +2416,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           </div>
 
           {/* Typography Size Switcher (A- / A / A+) */}
-          <div className="flex items-center bg-[#f7f9fc] rounded-lg p-0.5 border border-[#e5e7eb] text-xs font-bold text-[#6b6b6b]">
+          <div className="flex items-center bg-[#f7f9fc] rounded-lg p-0.5 border border-[#e5e7eb] text-xs font-bold text-[#53635b]">
             {(['sm', 'base', 'lg'] as const).map((sz, i) => (
               <button
                 key={sz}
@@ -2424,7 +2425,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 className={`px-2 py-1 rounded text-[11px] transition-all cursor-pointer ${
                   fontSize === sz
                     ? 'bg-[#ffffff] text-[var(--reading-accent-text)] font-bold shadow-2xs border border-[#e5e7eb]'
-                    : 'hover:text-[#3c3c3c]'
+                    : 'hover:text-[#1c1917]'
                 }`}
                 title={i === 0 ? 'Small text' : i === 1 ? 'Standard text' : 'Large text'}
               >
@@ -2457,7 +2458,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             onClick={() => setIsScratchpadOpen(!isScratchpadOpen)}
             className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-xl border transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-2xs ${
               isScratchpadOpen
-                ? 'bg-[var(--reading-accent)] text-white border-[#2563eb] font-bold'
+                ? 'bg-[var(--reading-accent)] text-white border-[#285c43] font-bold'
                 : 'bg-[#f7f9fc] hover:bg-stone-100 text-stone-700 border-[#e5e7eb]'
             }`}
             title="Candidate Scratchpad for test notes & outlines"
@@ -2536,7 +2537,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           <button
             type="button"
             onClick={handleToggleFullscreen}
-            className="p-1.5 rounded-xl border border-[#e5e7eb] bg-[#f7f9fc] hover:bg-stone-100 text-[#6b6b6b] hover:text-[#3c3c3c] transition-colors cursor-pointer shadow-2xs"
+            className="p-1.5 rounded-xl border border-[#e5e7eb] bg-[#f7f9fc] hover:bg-stone-100 text-[#53635b] hover:text-[#1c1917] transition-colors cursor-pointer shadow-2xs"
             title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen Exam Mode'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -2651,7 +2652,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           className="reading-pane reading-passage-pane bg-white lg:border-r border-stone-200"
         >
           {/* Passage Fixed Sub-Header */}
-          <div className="h-12 border-b border-stone-200 bg-[#ffffff] px-5 sm:px-8 flex items-center justify-between flex-shrink-0 z-10">
+          <div className="reading-pane-header">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--reading-accent)]" />
               <h2 className="font-sans text-sm font-semibold text-stone-800">
@@ -2671,9 +2672,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                   isPassageSearchOpen
-                    ? 'bg-[#eff6ff] text-[var(--reading-accent-text)] border-[#2563eb]/40 font-bold'
+                    ? 'bg-[#eaf2ec] text-[var(--reading-accent-text)] border-[#285c43]/40 font-bold'
                     : 'bg-stone-50 hover:bg-stone-100 text-stone-700 border-stone-200'
                 }`}
+                aria-expanded={isPassageSearchOpen}
                 title="Search keywords inside this passage"
               >
                 <Search className="w-3.5 h-3.5 text-[var(--reading-accent-text)]" />
@@ -2725,7 +2727,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
           {/* Collapsible Search Input Box with Match Stepper */}
           {isPassageSearchOpen && (
-            <div className="bg-[#eff6ff] border-b border-orange-200 px-5 sm:px-8 py-2.5 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-150 flex-shrink-0">
+            <div className="bg-[#eaf2ec] border-b border-orange-200 px-5 sm:px-8 py-2.5 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-150 flex-shrink-0">
               <div className="flex min-w-0 items-center gap-2 flex-1">
                 <Search className="w-4 h-4 text-[var(--reading-accent-text)]" />
                 <input
@@ -2738,7 +2740,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   }}
                   aria-label="Find in passage"
                   placeholder="Find in passage"
-                  className="min-w-0 flex-1 bg-[#ffffff] border border-orange-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 focus:outline-none focus:ring-1 focus:ring-[#2563eb] font-sans"
+                  className="min-w-0 flex-1 bg-[#ffffff] border border-orange-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 focus:outline-none focus:ring-1 focus:ring-[#285c43] font-sans"
                 />
               </div>
               <div className="flex items-center gap-2 font-mono tabular-nums text-stone-600">
@@ -2789,8 +2791,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
           {/* Scrollable Passage Body */}
           <div
             id="reading-passage-text"
-            className={`flex-1 overflow-y-auto px-6 sm:px-10 py-6 space-y-1 text-[#3c3c3c] ${fontClass} select-text`}
+            className={`flex-1 overflow-y-auto px-6 sm:px-10 py-6 space-y-1 text-[#1c1917] ${fontClass} select-text`}
           >
+            {!guidedEvidenceOpen && (
+              <div className="reading-passage-title">
+                <h2>{selectedPassage.title}</h2>
+                {selectedPassage.subtitle && <p>{selectedPassage.subtitle}</p>}
+              </div>
+            )}
             {selectedPassage.paragraphs.map((para) => {
               const isTargeted = highlightedPara === `Paragraph ${para.label}`;
               const note = userNotes[para.label];
@@ -2808,7 +2816,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               return (
                 <div
                   key={para.label}
-                  id={`para-${para.label}`} tabIndex={-1}
+                  id={`para-${para.label}`}
+                  tabIndex={-1}
                   className={`px-3 py-3 rounded-xl transition-all relative group ${
                     isTargeted
                       ? guidedEvidenceOpen ? 'border border-transparent' : 'bg-[#fffaeb] border border-[#ecd28a] shadow-sm'
@@ -2825,7 +2834,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       <button
                         type="button"
                         onClick={() => setOpenNoteParagraph(isNoteOpen ? null : para.label)}
-                        className={`p-1 rounded hover:bg-stone-200 text-stone-400 hover:text-stone-700 transition-colors ${
+                        className={`reading-paragraph-note p-1 rounded hover:bg-stone-200 text-stone-400 hover:text-stone-700 transition-colors ${
                           note ? 'text-amber-500 font-bold' : 'opacity-0 group-hover:opacity-100'
                         }`}
                         title={note ? 'View paragraph note' : 'Add marginal note to paragraph'}
@@ -2859,19 +2868,19 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 handleSelectAnswer(headingSlot.question.id, dropped);
                               }
                             }}
-                            className={`relative h-10 rounded-lg border flex items-center gap-2 px-2.5 transition-colors focus-within:ring-2 focus-within:ring-[#2563eb]/30 ${
+                            className={`relative h-10 rounded-lg border flex items-center gap-2 px-2.5 transition-colors focus-within:ring-2 focus-within:ring-[#285c43]/30 ${
                               evaluationResult
                                 ? headingIsCorrect
                                   ? 'bg-emerald-50 border-emerald-300'
                                   : 'bg-rose-50 border-rose-300'
                                 : isHeadingDragOver
-                                ? 'border-[#2563eb] bg-[#ffffff] ring-2 ring-[#2563eb]/30'
+                                ? 'border-[#285c43] bg-[#ffffff] ring-2 ring-[#285c43]/30'
                                 : headingAnswer
-                                ? 'border-[#bfdbfe] bg-[#f5f9ff]'
+                                ? 'border-[#8fb59f] bg-[#f2f7f3]'
                                 : 'border-dashed border-[#cfd4da] bg-[#ffffff]'
                             }`}
                           >
-                            <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#eff6ff] text-[var(--reading-accent-text)] text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
+                            <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#eaf2ec] text-[var(--reading-accent-text)] text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
                               {headingSlot.question.questionNumber}
                             </span>
                             <span
@@ -2881,7 +2890,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     ? headingIsCorrect
                                       ? 'text-emerald-900 font-medium'
                                       : 'text-rose-900'
-                                    : 'text-[#3c3c3c] font-medium'
+                                    : 'text-[#1c1917] font-medium'
                                   : 'text-[#8a8a8a]'
                               }`}
                             >
@@ -2895,7 +2904,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   e.stopPropagation();
                                   handleSelectAnswer(headingSlot.question.id, '');
                                 }}
-                                className="relative z-10 p-0.5 rounded text-[#a6a6a6] hover:text-[var(--reading-accent-text)] hover:bg-[#eff6ff] cursor-pointer flex-shrink-0"
+                                className="relative z-10 p-0.5 rounded text-[#5a6e62] hover:text-[var(--reading-accent-text)] hover:bg-[#eaf2ec] cursor-pointer flex-shrink-0"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -2931,7 +2940,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           )}
                         </div>
                       )}
-                      <p className="text-[#3c3c3c]" data-para-text={para.label}>
+                      <p className="text-[#1c1917]" data-para-text={para.label}>
                         {renderParagraphContent(para.text, para.label)}
                       </p>
 
@@ -2975,8 +2984,22 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
         {/* Resizer Divider Bar (Desktop only, drag to resize) */}
         <div
+          role="separator"
+          aria-controls="reading-passage-pane"
+          aria-label="Resize passage and questions"
+          aria-orientation="vertical"
+          aria-valuemin={32}
+          aria-valuemax={68}
+          aria-valuenow={splitRatio}
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const delta = event.key === 'ArrowLeft' ? -2 : 2;
+            setSplitRatio((current) => Math.max(32, Math.min(68, current + delta)));
+          }}
           onMouseDown={() => setIsDraggingSplitter(true)}
-          className="reading-pane-divider hidden lg:flex w-2.5 items-center justify-center cursor-col-resize hover:bg-[var(--reading-accent)]/20 active:bg-[var(--reading-accent)]/40 transition-colors z-20 flex-shrink-0 bg-[#f1f4f8] border-r border-l border-[#e5e7eb] group select-none"
+          className="reading-pane-divider hidden lg:flex w-2.5 items-center justify-center cursor-col-resize hover:bg-[var(--reading-accent)]/20 active:bg-[var(--reading-accent)]/40 transition-colors z-20 flex-shrink-0 bg-[#edf2ee] border-r border-l border-[#e5e7eb] group select-none"
           title="Drag to resize passage and questions"
         >
           <div className="flex flex-col gap-1 items-center">
@@ -2994,11 +3017,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
         >
           {/* Questions Fixed Sub-Header */}
           {!guidedItem && (
-          <div className="h-12 border-b border-[#e5e7eb] bg-[#ffffff] px-5 sm:px-8 flex items-center justify-between flex-shrink-0 z-10">
+          <div className="reading-pane-header">
             <div className="flex items-center gap-2">
               <h2 className="font-sans text-sm font-semibold text-stone-800 flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[var(--reading-accent-text)]" />
-                <span>Questions</span>
+                <span>{evaluationResult ? 'Results & explanations' : 'Questions'}</span>
               </h2>
               {flaggedCount > 0 && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1">
@@ -3018,7 +3041,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
           {/* Question Part Tabs (one page per question type) */}
           {!guidedItem && selectedPassage.questionGroups.length > 1 && !showAllGroups && (
-            <div className="border-b border-[#e5e7eb] bg-[#ffffff] px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto flex-shrink-0">
+            <div className="reading-group-tabs" aria-label="Question groups">
               {selectedPassage.questionGroups.map((group, groupIdx) => {
                 const nums = group.questions.map((q) => q.questionNumber);
                 const first = Math.min(...nums);
@@ -3036,7 +3059,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     className={`flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors cursor-pointer ${
                       isCurrent
                         ? 'bg-[var(--reading-accent-deep)] text-white font-bold shadow-2xs'
-                        : 'text-[#6b6b6b] font-semibold hover:bg-[#f1f4f8] hover:text-[#3c3c3c]'
+                        : 'text-[#53635b] font-semibold hover:bg-[#edf2ee] hover:text-[#1c1917]'
                     }`}
                   >
                     <span>
@@ -3049,7 +3072,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           ? 'bg-emerald-500 text-white'
                           : isCurrent
                           ? 'bg-white/15 text-white'
-                          : 'bg-[#f1f4f8] text-[#8a8a8a]'
+                          : 'bg-[#edf2ee] text-[#53635b]'
                       }`}
                     >
                       {done}/{group.questions.length}
@@ -3081,46 +3104,22 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               <>
             {/* Evaluation Result Banner  */}
             {evaluationResult && (
-              <div className="bg-[#ffffff] rounded-2xl border border-stone-200 p-6 shadow-sm animate-in zoom-in-95 duration-200 space-y-5">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
-                  <div className="flex items-center gap-4 text-center sm:text-left">
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 id="reading-result-title" tabIndex={-1} className="text-lg font-bold text-stone-900">
-                          {evaluationResult.correctAnswers}/{evaluationResult.totalQuestions} correct · {evaluationResult.percentage}%
-                        </h3>
-                        <span role="status" className={`inline-flex items-center gap-1 text-[11px] font-semibold border px-2 py-0.5 rounded-full ${
-                          historySaved === null ? 'text-stone-700 bg-stone-50 border-stone-200'
-                            : historySaved ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                            : 'text-rose-800 bg-rose-50 border-rose-200'
-                        }`}>
-                          {historySaved && <Check className="w-3 h-3" aria-hidden="true" />}
-                          {historySaved === null ? 'Saving result…' : historySaved ? 'Saved to history' : 'Could not save to history'}
-                        </span>
-                      </div>
-                      {/* Pace & Time Metrics */}
-                      {(() => {
-                        const timeSpent = isTimed
-                          ? Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timerSeconds)
-                          : timerSeconds;
-                        const avgSec = Math.round(timeSpent / evaluationResult.totalQuestions);
-                        return (
-                          <div className="flex items-center gap-3 text-xs text-stone-600 font-mono mt-1">
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-stone-400" />
-                              <span>Total: <strong>{formatTime(timeSpent)}</strong></span>
-                            </span>
-                            <span>•</span>
-                            <span>Pace: <strong>{formatTime(avgSec)}/Q</strong></span>
-                            <span className="hidden md:inline text-stone-400">
-                              ({avgSec <= 90 ? 'Optimal exam pacing' : 'Focus on skimming speed'})
-                            </span>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  </div>
-
+              <section className="reading-result-summary" aria-labelledby="reading-result-title">
+                <div className="reading-result-heading">
+                  <h3 id="reading-result-title" tabIndex={-1}>Your reading result</h3>
+                  <span role="status">
+                    {historySaved === null ? 'Saving result…' : historySaved ? 'Saved to history' : 'Could not save to history'}
+                  </span>
+                </div>
+                <ReadingResultScore result={evaluationResult} />
+                <p className="reading-result-caption">
+                  Band estimate based on this passage’s accuracy scaled to 40 questions.
+                </p>
+                <div className="reading-result-actions">
+                  <span className="reading-result-time">
+                    <Clock size={15} aria-hidden="true" />
+                    {formatTime(isTimed ? Math.max(0, selectedPassage.recommendedTimeMinutes * 60 - timerSeconds) : timerSeconds)} spent
+                  </span>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button
                       onClick={handleRetakeExam}
@@ -3130,7 +3129,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     </button>
                     <button
                       onClick={handleExitExam}
-                      className="px-3 py-2 rounded-xl font-bold text-xs text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 shadow-xs transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
+                      className="study-button study-button--quiet"
                     >
                       <LogOut className="w-3.5 h-3.5 text-stone-500" />
                       <span>Test Bank</span>
@@ -3340,14 +3339,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => setReviewTypeFilter('all')}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#eff6ff] text-[var(--reading-accent-text)] border border-[#2563eb]/30 flex items-center gap-1 flex-shrink-0"
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#eaf2ec] text-[var(--reading-accent-text)] border border-[#285c43]/30 flex items-center gap-1 flex-shrink-0"
                     >
                       <span>Filtered by Type</span>
                       <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
-              </div>
+              </section>
             )}
 
             {/* Questions Groups */}
@@ -3372,31 +3371,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               ) : null;
 
               return (
-                <div key={groupIdx} className="space-y-4">
-                  {/* Group Instruction Header */}
-                  <div className="space-y-2">
-                    {group.groupTitle && (
-                      <h4 className="flex items-center gap-2.5 text-[15px] font-semibold text-[#3c3c3c]">
-                        {(() => {
-                          const nums = group.questions.map((q) => q.questionNumber);
-                          const first = Math.min(...nums);
-                          const last = Math.max(...nums);
-                          return (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#eff6ff] text-[var(--reading-accent-text)] text-[12px] font-bold whitespace-nowrap">
-                              Question {first === last ? first : `${first} – ${last}`}
-                            </span>
-                          );
-                        })()}
-                        <span>{group.groupTitle.replace(/^Questions?\s*[\d\s–-]+:\s*/i, '')}</span>
-                        {guideButton && <span className="ml-auto">{guideButton}</span>}
-                      </h4>
-                    )}
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-[14px] text-[#6b6b6b] leading-relaxed">
-                        {group.instructions}
-                      </p>
-                      {!group.groupTitle && guideButton}
+                <section key={groupIdx} className="reading-group space-y-4">
+                  <div className="reading-group-instructions">
+                    <div className="reading-group-intro">
+                      <h3>{group.groupTitle?.replace(/^Questions?\s*[\d\s–-]+:\s*/i, '') || QUESTION_TYPE_LABELS[group.type]}<span className="reading-group-range">Questions {group.questions[0]?.questionNumber}{group.questions.length > 1 ? `–${group.questions.at(-1)?.questionNumber}` : ''}</span></h3>
+                      {guideButton}
                     </div>
+                    <p className="whitespace-pre-line">{group.instructions}</p>
                     {/* Official IELTS NB Note */}
                     {(group.note || group.type === 'matching_information') && (
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs">
@@ -3405,15 +3386,15 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       </div>
                     )}
                     {evaluationResult && isGuideOpen && groupStrategy && (
-                      <div className="rounded-xl border border-[#e5e7eb] bg-[#fafbfc] p-4 text-[13px] space-y-3">
-                        <p className="text-[#4b4b4b] leading-relaxed">{groupStrategy.summary}</p>
+                      <div className="rounded-xl border border-[#e5e7eb] bg-[#f7f9f7] p-4 text-[13px] space-y-3">
+                        <p className="text-[#394a42] leading-relaxed">{groupStrategy.summary}</p>
                         <ol className="space-y-2">
                           {groupStrategy.steps.map((step, stepIdx) => (
                             <li key={stepIdx} className="flex gap-2">
                               <span className="w-5 h-5 rounded-full bg-[var(--reading-accent-deep)] text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                                 {stepIdx + 1}
                               </span>
-                              <span className="text-[#4b4b4b] leading-relaxed">{step}</span>
+                              <span className="text-[#394a42] leading-relaxed">{step}</span>
                             </li>
                           ))}
                         </ol>
@@ -3422,7 +3403,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                             <h5 className="text-[11px] font-bold uppercase tracking-wider text-[#8a8a8a]">Compare these</h5>
                             <div className="mt-2 flex flex-wrap gap-1.5">
                               {groupStrategy.checklist.map((item) => (
-                                <span key={item} className="px-2 py-0.5 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-semibold text-[var(--reading-accent-text)]">
+                                <span key={item} className="px-2 py-0.5 rounded-full bg-[#eaf2ec] border border-[#8fb59f] text-[11px] font-semibold text-[var(--reading-accent-text)]">
                                   {item}
                                 </span>
                               ))}
@@ -3431,7 +3412,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         )}
                         <ul className="space-y-1.5">
                           {groupStrategy.traps.map((trap, trapIdx) => (
-                            <li key={trapIdx} className="flex gap-2 text-[#4b4b4b] leading-relaxed">
+                            <li key={trapIdx} className="flex gap-2 text-[#394a42] leading-relaxed">
                               <AlertTriangle className="w-3.5 h-3.5 text-[var(--reading-accent-text)] flex-shrink-0 mt-0.5" />
                               <span>{trap}</span>
                             </li>
@@ -3448,7 +3429,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   {/* Options Pool Legend for Matching Headings / Matching Features */}
                   {group.optionsPool && (
                     <div className="bg-[#f5f7fa] rounded-2xl p-4">
-                      <div className="mb-3 text-[13px] font-semibold text-[#3c3c3c] flex items-center justify-between">
+                      <div className="mb-3 text-[13px] font-semibold text-[#1c1917] flex items-center justify-between">
                         <span>{isMatchingHeadings ? 'List of headings' : 'List of options'}</span>
                         <span className="text-[11px] font-normal text-[#8a8a8a]">Used ones are crossed out</span>
                       </div>
@@ -3475,13 +3456,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               }}
                               className={`max-w-full pl-1.5 pr-3.5 py-1.5 rounded-full border flex items-center gap-2.5 transition-colors ${
                                 isAssigned
-                                  ? 'border-[#e5e7eb] bg-transparent text-[#a6a6a6]'
-                                  : 'border-dashed border-[#cfd4da] bg-[#ffffff] text-[#3c3c3c]'
+                                  ? 'border-[#e5e7eb] bg-transparent text-[#5a6e62]'
+                                  : 'border-dashed border-[#cfd4da] bg-[#ffffff] text-[#1c1917]'
                               } ${isMatchingHeadings && !evaluationResult ? 'cursor-grab active:cursor-grabbing' : ''}`}
                             >
                               {opt.key.length <= 5 ? (
                                 <span className={`min-w-[26px] h-[22px] px-1.5 rounded-full font-semibold text-[11px] flex items-center justify-center flex-shrink-0 ${
-                                  isAssigned ? 'bg-[#efe9e1] text-[#a6a6a6]' : 'bg-[#eff6ff] text-[var(--reading-accent-text)]'
+                                  isAssigned ? 'bg-[#efe9e1] text-[#5a6e62]' : 'bg-[#eaf2ec] text-[var(--reading-accent-text)]'
                                 }`}>
                                   {opt.key}
                                 </span>
@@ -3503,7 +3484,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                   {/* SUMMARY COMPLETION INLINE PARAGRAPH  */}
                   {isFillInBlank && group.summaryTemplate ? (
-                    <div className="bg-[#ffffff] border border-stone-200 rounded-2xl p-5 shadow-xs space-y-4">
+                    <div className="reading-summary bg-[#ffffff] border border-stone-200 rounded-xl p-4 sm:p-5 space-y-4">
                       {group.summaryHeading && (
                         <h5 className="font-bold text-sm text-stone-900 border-b border-stone-200 pb-2">
                           {group.summaryHeading}
@@ -3529,7 +3510,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                           return (
                             <span key={cIdx} id={evaluationResult ? undefined : `q-${q.id}`} className="inline-flex items-center gap-1.5 mx-1.5 align-middle">
-                              <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#eff6ff] text-[var(--reading-accent-text)] font-semibold text-[11px] flex items-center justify-center flex-shrink-0">
+                              <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#eaf2ec] text-[var(--reading-accent-text)] font-semibold text-[11px] flex items-center justify-center flex-shrink-0">
                                 {q.questionNumber}
                               </span>
                               <input
@@ -3538,14 +3519,15 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 value={value}
                                 onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
                                 onFocus={() => setActiveQuestionId(q.id)}
-                                placeholder="Type answer..."
+                                aria-label={`Answer to question ${q.questionNumber}`}
+                                placeholder="Type answer…"
                                 className={`px-2.5 py-1 text-xs sm:text-sm font-sans font-semibold rounded-lg border transition-all w-32 sm:w-36 ${
                                   detailed
                                     ? detailed.isCorrect
                                       ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold'
                                       : 'bg-rose-50 border-rose-500 text-rose-950 line-through'
 
-                                    : 'bg-[#ffffff] border-stone-300 focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] text-stone-900 shadow-xs'
+                                    : 'bg-[#ffffff] border-stone-300 focus:border-[#285c43] focus:ring-1 focus:ring-[#285c43] text-stone-900 shadow-xs'
                                 }`}
                               />
                               {/* Flag button for blank */}
@@ -3553,10 +3535,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleToggleFlag(q.id)}
-                                  className={`p-1 rounded hover:bg-stone-200 transition-colors cursor-pointer ${
+                                  className={`reading-paragraph-note p-1 rounded hover:bg-stone-200 transition-colors cursor-pointer ${
                                     isFlagged ? 'text-amber-500' : 'text-stone-300 hover:text-stone-500'
                                   }`}
-                                  title={isFlagged ? 'Unflag question' : 'Flag question for review later'}
+                                  aria-pressed={isFlagged}
+                                  aria-label={`Flag question ${q.questionNumber} for review`}
                                 >
                                   <Flag className={`w-3.5 h-3.5 ${isFlagged ? 'fill-amber-500' : ''}`} />
                                 </button>
@@ -3593,7 +3576,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               >
                                 <div className="flex items-center justify-between">
                                   <span className="font-bold text-stone-900">
-                                    Question {q.questionNumber}: Correct Answer = "{q.correctAnswer}"
+                                    Question {q.questionNumber} · {detailed.isCorrect ? 'Correct' : 'Correct answer: ' + q.correctAnswer}
                                   </span>
                                   {detailed.evidenceParagraph && (
                                     <button
@@ -3612,7 +3595,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     </button>
                                   )}
                                 </div>
-                                <p className="text-stone-700 leading-relaxed font-sans">
+                                <p className="reading-review-explanation">
                                   {detailed.explanation}
                                 </p>
                                 {renderLinearThinkingCard(detailed.linearThinking)}
@@ -3641,28 +3624,28 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           key={q.id}
                           id={`q-${q.id}`}
                           onClick={() => setActiveQuestionId(q.id)}
-                          className={`px-5 py-4 rounded-2xl border transition-colors ${
+                          className={`reading-question px-3 py-4 sm:px-5 rounded-xl border transition-colors ${
                             detailed
                               ? detailed.isCorrect
                                 ? 'bg-emerald-50/60 border-emerald-200'
                                 : 'bg-rose-50/60 border-rose-200'
 
                               : isActive
-                              ? 'bg-[#ffffff] border-[#bfdbfe]'
-                              : 'bg-[#ffffff] border-[#efe8df] hover:border-[#e2d9cd]'
+                              ? 'bg-[#ffffff] border-[#8fb59f]'
+                              : 'bg-[#ffffff] border-[#dce5df] hover:border-[#baccc0]'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-3 min-w-0">
                               <span
                                 className={`min-w-[28px] h-7 px-1.5 rounded-full font-semibold text-[13px] flex items-center justify-center flex-shrink-0 transition-colors ${
-                                  userAnswer ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#f1f4f8] text-[#6b6b6b]'
+                                  userAnswer ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#edf2ee] text-[#53635b]'
                                 }`}
                               >
                                 {q.questionNumber}
                               </span>
                               <p
-                                className="text-[15px] font-medium text-[#3c3c3c] leading-relaxed pt-0.5 select-text"
+                                className="text-[15px] font-medium text-[#1c1917] leading-relaxed pt-0.5 select-text"
                                 data-question-prompt={q.id}
                               >{renderQuestionPrompt(q.prompt, q.id)}</p>
                             </div>
@@ -3679,12 +3662,13 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   className={`flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${
                                     isFlagged
                                       ? 'bg-amber-100 text-amber-800'
-                                      : 'text-[#a6a6a6] hover:text-[#6b6b6b] hover:bg-[#f1f4f8]'
+                                      : 'text-[#5a6e62] hover:text-[#53635b] hover:bg-[#edf2ee]'
                                   }`}
-                                  title="Flag this question to review later"
+                                  aria-pressed={isFlagged}
+                                  aria-label={`Flag question ${q.questionNumber} for review`}
                                 >
                                   <Flag className={`w-3.5 h-3.5 ${isFlagged ? 'fill-amber-500 text-amber-600' : ''}`} />
-                                  <span className="hidden sm:inline">{isFlagged ? 'Flagged' : 'Review'}</span>
+                                  <span className="hidden sm:inline">{isFlagged ? 'Flagged' : 'Flag'}</span>
                                 </button>
                               )}
 
@@ -3705,6 +3689,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                             <div className="mt-3 sm:pl-10">
                               <div className="relative">
                                 <select
+                                  aria-label={`Heading for question ${q.questionNumber}`}
                                   disabled={Boolean(evaluationResult)}
                                   value={userAnswer || ''}
                                   onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
@@ -3719,14 +3704,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                       handleSelectAnswer(q.id, dropped);
                                     }
                                   }}
-                                  className={`w-full appearance-none pl-3.5 pr-10 h-10 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa] cursor-pointer ${
+                                  className={`w-full appearance-none pl-3.5 pr-10 h-10 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#285c43]/20 focus:border-[#78a28b] cursor-pointer ${
                                     detailed
                                       ? detailed.isCorrect
                                         ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-medium'
                                         : 'bg-rose-50 border-rose-300 text-rose-900'
                                       : userAnswer
-                                      ? 'bg-[#f5f9ff] border-[#bfdbfe] text-[#3c3c3c] font-medium'
-                                      : 'bg-[#ffffff] border-dashed border-[#cfd4da] text-[#8a8a8a] hover:border-[#c2c7ce]'
+                                      ? 'bg-[#f2f7f3] border-[#8fb59f] text-[#1c1917] font-medium'
+                                      : 'bg-[#ffffff] border-dashed border-[#cfd4da] text-[#8a8a8a] hover:border-[#bdcec3]'
                                   }`}
                                 >
                                   <option value="">Choose a heading…</option>
@@ -3736,7 +3721,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     </option>
                                   ))}
                                 </select>
-                                <ChevronDown className="w-4 h-4 text-[#a6a6a6] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <ChevronDown className="w-4 h-4 text-[#5a6e62] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                               </div>
                             </div>
                           )}
@@ -3758,6 +3743,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     key={opt.key}
                                     type="button"
                                     disabled={Boolean(evaluationResult)}
+                                    aria-pressed={isChosen}
                                     data-option={opt.key}
                                     onClick={() => handleSelectAnswer(q.id, opt.key)}
                                     className={`h-10 px-3 rounded-lg text-[13px] font-semibold tracking-wide transition-colors border text-center cursor-pointer ${
@@ -3766,8 +3752,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-50 border-rose-400 text-rose-800'
-                                          : 'bg-[#eff6ff] border-[#60a5fa] text-[var(--reading-accent-text)]'
-                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#c2c7ce] hover:bg-[#fafbfc] text-[#4b4b4b]'
+                                          : 'bg-[#eaf2ec] border-[#78a28b] text-[var(--reading-accent-text)]'
+                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#bdcec3] hover:bg-[#f7f9f7] text-[#394a42]'
                                     }`}
                                   >
                                     {opt.label.length <= 40 ? opt.label : opt.key}
@@ -3789,6 +3775,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     key={opt}
                                     type="button"
                                     disabled={Boolean(evaluationResult)}
+                                    aria-pressed={isChosen}
                                     onClick={() => handleSelectAnswer(q.id, opt)}
                                     className={`h-10 px-3 rounded-lg text-[13px] font-semibold tracking-wide transition-colors border cursor-pointer ${
                                       isTheRightAnswer
@@ -3796,8 +3783,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-50 border-rose-400 text-rose-800'
-                                          : 'bg-[#eff6ff] border-[#60a5fa] text-[var(--reading-accent-text)]'
-                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#c2c7ce] hover:bg-[#fafbfc] text-[#4b4b4b]'
+                                          : 'bg-[#eaf2ec] border-[#78a28b] text-[var(--reading-accent-text)]'
+                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#bdcec3] hover:bg-[#f7f9f7] text-[#394a42]'
                                     }`}
                                   >
                                     {opt}
@@ -3828,11 +3815,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-50 border-rose-400 text-rose-900'
-                                          : 'bg-[#f5f9ff] border-[#60a5fa] text-[#3c3c3c]'
-                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#c2c7ce] hover:bg-[#fafbfc] text-[#4b4b4b]'
+                                          : 'bg-[#f2f7f3] border-[#78a28b] text-[#1c1917]'
+                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#bdcec3] hover:bg-[#f7f9f7] text-[#394a42]'
                                     }`}
                                   >
-                                    <span className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold ${isChosen ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#f1f4f8] text-[#6b6b6b]'}`}>{letter}</span>
+                                    <span className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold ${isChosen ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#edf2ee] text-[#53635b]'}`}>{letter}</span>
                                     <span className="pt-px">{opt.substring(2).trim()}</span>
                                   </button>
                                 );
@@ -3843,10 +3830,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           {/* MATCHING INFORMATION (WHICH PARAGRAPH CONTAINS THE STATEMENT) */}
                           {q.type === 'matching_information' && (
                             <div className="mt-3.5 space-y-2 sm:pl-10">
-                              <div className="flex items-center justify-between text-[11px] font-semibold text-[#6b6b6b]">
+                              <div className="flex items-center justify-between text-[11px] font-semibold text-[#53635b]">
                                 <span>Select Matching Paragraph:</span>
                                 {userAnswer && (
-                                  <span className="text-xs font-bold text-[var(--reading-accent-text)] bg-[#eff6ff] px-2 py-0.5 rounded-md border border-[#2563eb]/20">
+                                  <span className="text-xs font-bold text-[var(--reading-accent-text)] bg-[#eaf2ec] px-2 py-0.5 rounded-md border border-[#285c43]/20">
                                     Selected: Paragraph {userAnswer}
                                   </span>
                                 )}
@@ -3862,6 +3849,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                       key={letter}
                                       type="button"
                                       disabled={Boolean(evaluationResult)}
+                                      aria-pressed={isChosen}
                                       onClick={() => handleSelectAnswer(q.id, letter)}
                                       className={`h-9 rounded-lg text-[13px] font-semibold transition-colors border flex items-center justify-center cursor-pointer ${
                                         isTheRightAnswer
@@ -3869,8 +3857,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                           : isChosen
                                           ? evaluationResult && !detailed?.isCorrect
                                             ? 'bg-rose-50 border-rose-400 text-rose-800'
-                                            : 'bg-[#eff6ff] border-[#60a5fa] text-[var(--reading-accent-text)]'
-                                          : 'bg-[#ffffff] border-[#e5e7eb] text-[#4b4b4b] hover:border-[#c2c7ce] hover:bg-[#fafbfc]'
+                                            : 'bg-[#eaf2ec] border-[#78a28b] text-[var(--reading-accent-text)]'
+                                          : 'bg-[#ffffff] border-[#e5e7eb] text-[#394a42] hover:border-[#bdcec3] hover:bg-[#f7f9f7]'
                                       }`}
                                       title={`Paragraph ${letter}`}
                                     >
@@ -3929,18 +3917,18 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                         : isChosen
                                         ? evaluationResult && !detailed?.isCorrect
                                           ? 'bg-rose-50 border-rose-400 text-rose-900'
-                                          : 'bg-[#f5f9ff] border-[#60a5fa] text-[#3c3c3c]'
-                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#c2c7ce] hover:bg-[#fafbfc] text-[#4b4b4b]'
+                                          : 'bg-[#f2f7f3] border-[#78a28b] text-[#1c1917]'
+                                        : 'bg-[#ffffff] border-[#e5e7eb] hover:border-[#bdcec3] hover:bg-[#f7f9f7] text-[#394a42]'
                                     }`}
                                   >
                                     <div className={`w-4 h-4 rounded mt-0.5 border flex items-center justify-center flex-shrink-0 text-[10px] font-mono ${
                                       isChosen
-                                        ? 'bg-[var(--reading-accent)] text-white border-[#2563eb] font-bold'
+                                        ? 'bg-[var(--reading-accent)] text-white border-[#285c43] font-bold'
                                         : 'border-stone-400 bg-[#ffffff]'
                                     }`}>
                                       {isChosen && '✓'}
                                     </div>
-                                    <span className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold ${isChosen ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#f1f4f8] text-[#6b6b6b]'}`}>{letter}</span>
+                                    <span className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold ${isChosen ? 'bg-[var(--reading-accent)] text-white' : 'bg-[#edf2ee] text-[#53635b]'}`}>{letter}</span>
                                     <span className="pt-px">{opt.substring(2).trim()}</span>
                                   </button>
                                 );
@@ -3951,6 +3939,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           {/* ANSWER BREAKDOWN & EVIDENCE CARD (POST-SUBMISSION) */}
                           {detailed && (
                             <div className="mt-3.5 pt-3.5 border-t border-stone-200/90 space-y-2.5 text-xs">
+                              <div className="reading-review-explanation">
+                                <p><strong>Correct answer</strong> {detailed.correctAnswer}</p>
+                                <p>{detailed.explanation}</p>
+                              </div>
+
                               {/* Locate in Passage Button */}
                               {detailed.evidenceParagraph && (
                                 <button
@@ -3972,7 +3965,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                               {/* Exact Quoted Sentence */}
                               {detailed.evidenceSentence && (
-                                <blockquote className="italic text-stone-700 bg-[#ffffff] p-3 rounded-xl border-l-4 border-[#2563eb] text-[11px] font-sans shadow-xs">
+                                <blockquote className="italic text-stone-700 bg-[#ffffff] p-3 rounded-xl border-l-4 border-[#285c43] text-[11px] font-sans shadow-xs">
                                   "{detailed.evidenceSentence}"
                                 </blockquote>
                               )}
@@ -3980,11 +3973,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               {/* Answer Breakdown Card (DOL LinearThinking) */}
                               {renderLinearThinkingCard(detailed.linearThinking)}
 
-                              {/* Examiner Explanation Summary */}
-                              <div className="p-3 rounded-xl bg-[#ffffff] border border-stone-200 text-stone-700 leading-relaxed font-sans">
-                                <span className="font-bold text-stone-900 block mb-0.5">Examiner Rationale:</span>
-                                {detailed.explanation}
-                              </div>
                             </div>
                           )}
                         </div>
@@ -3998,7 +3986,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                         <button
                           type="button"
                           onClick={() => goToGroup(groupIdx - 1)}
-                          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-xs font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] hover:bg-[#f1f4f8] cursor-pointer transition-colors"
+                          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-xs font-semibold text-[#53635b] hover:text-[#1c1917] hover:bg-[#edf2ee] cursor-pointer transition-colors"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                           Previous part
@@ -4027,7 +4015,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       })()}
                     </div>
                   )}
-                </div>
+                </section>
               );
             })}
               </>
@@ -4048,57 +4036,27 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
       )}
 
       {/* Bottom Navigation Bar  */}
-      {!guidedItem && <footer className="reading-room-footer h-16 flex-shrink-0 bg-[#ffffff] border-t border-[#e5e7eb] px-4 sm:px-6 flex items-center justify-between z-30 shadow-[0_-4px_8px_rgba(0,0,0,0.04)]">
-        {/* Left: Test Status & Answered Progress */}
-        <div className="flex items-center gap-3.5">
-          <div className="hidden sm:block">
-            <p className="text-xs font-bold text-[#4b4b4b] leading-tight">
-              {evaluationResult ? 'Review Mode' : isTimed ? 'Timed Exam' : 'Practice Test'}
-            </p>
-            <p className="text-[11px] text-[#6b6b6b] font-medium leading-tight mt-0.5">
-              Answered {answeredCount} / {allQuestions.length}
-            </p>
+      {!guidedItem && <footer className="reading-room-footer">
+        {!evaluationResult ? (
+          <div className="reading-palette-filter" role="group" aria-label="Filter questions">
+            <button type="button" aria-pressed={paletteFilter === 'all'} onClick={() => setPaletteFilter('all')}>
+              All
+            </button>
+            <button type="button" aria-pressed={paletteFilter === 'unanswered'} onClick={() => setPaletteFilter('unanswered')}>
+              Open ({unansweredCount})
+            </button>
+            {(flaggedCount > 0 || paletteFilter === 'flagged') && (
+              <button type="button" aria-pressed={paletteFilter === 'flagged'} onClick={() => setPaletteFilter('flagged')}>
+                Flagged ({flaggedCount})
+              </button>
+            )}
           </div>
-
-          {/* Palette Filter Pills */}
-          {!evaluationResult && (
-            <div className="hidden md:flex items-center bg-[#f7f9fc] rounded-lg p-0.5 border border-[#e5e7eb] text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => setPaletteFilter('all')}
-                className={`px-2.5 py-0.5 rounded transition-all cursor-pointer ${
-                  paletteFilter === 'all' ? 'bg-[#ffffff] text-[var(--reading-accent-text)] font-bold shadow-2xs border border-[#e5e7eb]' : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
-                }`}
-              >
-                All ({allQuestions.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaletteFilter('unanswered')}
-                className={`px-2.5 py-0.5 rounded transition-all cursor-pointer ${
-                  paletteFilter === 'unanswered' ? 'bg-[#ffffff] text-[var(--reading-accent-text)] font-bold shadow-2xs border border-[#e5e7eb]' : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
-                }`}
-              >
-                Unanswered ({unansweredCount})
-              </button>
-              {flaggedCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setPaletteFilter('flagged')}
-                  className={`px-2.5 py-0.5 rounded transition-all flex items-center gap-1 cursor-pointer ${
-                    paletteFilter === 'flagged' ? 'bg-[#ffffff] text-amber-900 font-bold shadow-2xs border border-[#e5e7eb]' : 'text-amber-700 hover:text-amber-900'
-                  }`}
-                >
-                  <Flag className="w-2.5 h-2.5 fill-amber-500" />
-                  <span>Flagged ({flaggedCount})</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        ) : (
+          <span className="text-xs font-semibold text-[var(--reading-muted)]">Review questions</span>
+        )}
 
         {/* Center: Question Number Buttons */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-[50vw] sm:max-w-[45vw] py-1 px-1">
+        <nav className="reading-question-palette" aria-label="Question navigator">
           {allQuestions.map((q) => {
             const isAnswered = Boolean(userAnswers[q.id]?.trim());
             const isFlagged = Boolean(flaggedQuestions[q.id]);
@@ -4127,37 +4085,28 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                     : isAnswered
                     ? 'bg-[var(--reading-accent-deep)] border border-[#cfd4da] text-white'
-                    : 'bg-[#ffffff] border border-[#e5e7eb] text-[#6b6b6b] hover:border-stone-400 hover:bg-stone-50'
+                    : 'bg-[#ffffff] border border-[#e5e7eb] text-[#53635b] hover:border-stone-400 hover:bg-stone-50'
                 }`}
-                aria-label={`Question ${q.questionNumber}${detailed ? (!isAnswered ? ', unanswered' : detailed.isCorrect ? ', correct' : ', incorrect') : ''}${isFlagged ? ', flagged' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+                aria-label={`Question ${q.questionNumber}${detailed ? (!isAnswered ? ', unanswered' : detailed.isCorrect ? ', correct' : ', incorrect') : isAnswered ? ', answered' : ', unanswered'}${isFlagged ? ', flagged' : ''}`}
               >
                 {q.questionNumber}
                 {isFlagged && !evaluationResult && (
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full ring-1 ring-white" />
+                  <Flag className="absolute top-0.5 right-0.5 h-3 w-3 fill-amber-400 text-amber-800" aria-hidden="true" />
                 )}
               </button>
             );
           })}
-        </div>
+        </nav>
 
         {/* Right: Prev / Next Navigation & Submit Button */}
-        <div className="flex items-center gap-2">
-          {!evaluationResult && !isRealExam && (
-            <span
-              className="hidden xl:inline text-[11px] text-[#8a8a8a] mr-1"
-              title="Alt+← / Alt+→: previous / next question · 1–9: choose an option · Alt+F: flag"
-            >
-              <kbd className="px-1 py-0.5 rounded border border-[#e5e7eb] font-sans">Alt</kbd>+
-              <kbd className="px-1 py-0.5 rounded border border-[#e5e7eb] font-sans">←/→</kbd> move ·{' '}
-              <kbd className="px-1 py-0.5 rounded border border-[#e5e7eb] font-sans">1–9</kbd> answer
-            </span>
-          )}
+        <div className="reading-footer-actions">
           <button
             type="button"
             onClick={handleNavigatePrev}
             aria-label="Previous question"
             disabled={navigationIndex <= 0}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#e5e7eb] text-xs font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#e5e7eb] text-xs font-semibold text-[#53635b] hover:text-[#1c1917] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Prev</span>
@@ -4168,7 +4117,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             onClick={handleNavigateNext}
             aria-label="Next question"
             disabled={navigationIndex >= navigableQuestions.length - 1}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#e5e7eb] text-xs font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#e5e7eb] text-xs font-semibold text-[#53635b] hover:text-[#1c1917] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -4184,7 +4133,6 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                   handleConfirmSubmit();
                 }
               }}
-              disabled={answeredCount === 0}
               className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[var(--reading-accent)] hover:bg-[var(--reading-accent-deep)] transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <span>Submit Test</span>
@@ -4348,7 +4296,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               }}
                               className={`p-1 rounded-md transition-colors cursor-pointer ${
                                 speakingWord === item.term
-                                  ? 'text-[#1d4ed8] bg-[#eff6ff]'
+                                  ? 'text-[#1d4ed8] bg-[#eaf2ec]'
                                   : 'text-stone-400 hover:text-[#1d4ed8] hover:bg-stone-100'
                               }`}
                               title="Listen to native British pronunciation"
@@ -4411,7 +4359,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                       value={notebookSearch}
                       onChange={(e) => setNotebookSearch(e.target.value)}
                       placeholder="Search saved words..."
-                      className="flex-1 text-xs text-stone-900 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[#2563eb] font-sans"
+                      className="flex-1 text-xs text-stone-900 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[#285c43] font-sans"
                     />
                     {notebookSearch && (
                       <button
@@ -4501,7 +4449,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                 }}
                                 className={`p-1 rounded-md transition-colors cursor-pointer ${
                                   speakingWord === word.term
-                                    ? 'text-[#1d4ed8] bg-[#eff6ff]'
+                                    ? 'text-[#1d4ed8] bg-[#eaf2ec]'
                                     : 'text-stone-400 hover:text-[#1d4ed8] hover:bg-stone-100'
                                 }`}
                                 title="Listen to pronunciation"
@@ -4601,7 +4549,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 • Paragraph A: key experiment findings
 • Paragraph B: contrast in statistical data
 • Target keywords: horticulture, artificial pollination..."
-                className="flex-1 w-full p-3.5 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] focus:bg-[#ffffff] resize-none font-mono leading-relaxed"
+                className="flex-1 w-full p-3.5 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#285c43]/20 focus:border-[#285c43] focus:bg-[#ffffff] resize-none font-mono leading-relaxed"
               />
             </div>
 
