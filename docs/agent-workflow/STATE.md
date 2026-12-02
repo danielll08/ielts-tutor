@@ -1,7 +1,7 @@
 # IELTS Tutor workflow state
 
 - Leader workspace: `id:c1edeecf-ca63-40e5-b591-7d45e11e60f2::/home/daniel/orca/workspaces/ielts-tutor/full-upgrade`
-- Leader terminal: this Devin session (take-over on 2026-12-02; previous recorded leader was the main checkout `/home/daniel/orca/projects/ielts-tutor`, Codex terminal `term_6343ccbd`, told to stop).
+- Leader terminal: `term_fe233850-09ad-43a0-80d5-b957e05ebb09` — fresh Devin session in this worktree (handoff on 2026-12-02 ~01:55 because the first leader session hit the context limit; history: take-over from Codex terminal `term_6343ccbd` in the main checkout earlier that day).
 - Integration branch: `master`. Deploy = push `master` to `origin` (github.com/danielll08/ielts-tutor). User explicitly authorized push ("làm xong cứ đẩy hết lên github"), overriding the older "local integration only" line.
 - Product scope: [PRODUCT.md](../../PRODUCT.md)
 - Design: [DESIGN.md](../../DESIGN.md) + base design `~/orca/agent-policy/DESIGN-goc.md`
