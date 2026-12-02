@@ -35,7 +35,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
 
   return (
     <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div role="dialog" aria-modal="true" aria-labelledby="prompt-bank-title" className="ui-dialog max-w-3xl w-full flex flex-col">
+      <div role="dialog" aria-modal="true" aria-labelledby="prompt-bank-title" className="ui-dialog harmonize max-w-3xl w-full flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
           <div className="flex items-center gap-2.5">

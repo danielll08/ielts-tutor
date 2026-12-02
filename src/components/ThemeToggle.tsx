@@ -15,7 +15,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
   useEffect(() => {
     let saved = false;
     try {
-      saved = localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+      const param = new URLSearchParams(window.location.search).get('theme');
+      saved = param ? param === 'dark' : localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
     } catch (e) {}
     setIsDark(saved);
     document.documentElement.classList.toggle('dark', saved);
@@ -37,7 +38,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
     <button
       type="button"
       onClick={toggle}
-      className={`w-9 h-9 flex items-center justify-center rounded-xl border border-stone-200 bg-[#ffffff] text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-colors cursor-pointer ${className}`}
+      className={`w-9 h-9 flex items-center justify-center rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface)] text-[var(--ui-muted)] hover:text-[var(--ui-heading)] hover:bg-[var(--ui-tint)] transition-colors cursor-pointer ${className}`}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >

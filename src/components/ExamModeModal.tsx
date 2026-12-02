@@ -25,7 +25,7 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="exam-mode-title"
-        className="ui-dialog w-full max-w-lg p-5 sm:p-7 space-y-5"
+        className="ui-dialog harmonize w-full max-w-lg p-5 sm:p-7 space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

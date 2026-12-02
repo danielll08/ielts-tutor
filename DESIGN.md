@@ -2,22 +2,29 @@
 
 Use the existing study workspace as the visual reference. The interface uses DM Serif Display for page and section headings and DM Sans for controls, labels and body text. Keep passage text spacious and set counts and time in tabular numerals.
 
-| Role | Colour |
-| --- | --- |
-| Workspace background | `#f5f7f7` |
-| Main text | `#1c1917` |
-| Heading text | `#203e38` |
-| Primary action | `#285c43` with white text |
-| Selected pane | `#deebe2` with `#1f4634` text |
-| Shared tint and Overview practice panel | `#e7f0ea` |
-| Card and dialog surface | `#ffffff` |
-| Secondary surface | `#f0f4f2` |
-| Secondary text | `#55665e` |
-| Divider / interactive field border | `#dce5df` / `#afc1b5` |
+| Role | Token | Colour |
+| --- | --- | --- |
+| Workspace background | `--background` | `#f5f7f7` |
+| Main text | `--foreground` | `#1c1917` |
+| Heading text | `--ui-heading` | `#203e38` |
+| Primary action | `--ui-accent` | `#285c43` with white text |
+| Primary action hover | `--ui-accent-hover` | `#204b36` |
+| Deep brand surface (exam bar, tiles) | `--ui-accent-deep` | `#1f4634` |
+| Selected pane | `--ui-selected` | `#deebe2` with `#1f4634` text |
+| Shared tint and Overview practice panel | `--ui-tint` | `#e7f0ea` |
+| Card and dialog surface | `--ui-surface` | `#ffffff` |
+| Secondary surface | `--ui-subtle` | `#f0f4f2` |
+| Secondary text | `--ui-muted` | `#55665e` |
+| Divider / interactive field border | `--ui-line` / `--ui-field-line` | `#dce5df` / `#afc1b5` |
+| Success (done states, streaks) | `--ui-success` | `#47875f` on `--ui-success-tint` `#e1efe6` |
+| Danger | `--ui-danger` | `#a23245` |
+| Caution | `--ui-caution` | `#78510b` |
 
-Use the shared CSS roles for workspace surfaces, catalog cards, navigation and dialogs. Spacing follows 4, 8, 12, 16, 24, 32 and 48 px. Use 10 px control corners, 14 px image corners, 22 px card and dialog corners and full rounding for compact labels. Cards use a soft shadow. Add a stronger shadow on card hover and dialogs. Primary controls use a 44 px minimum and a visible green focus outline.
+Use the shared CSS roles for workspace surfaces, catalog cards, navigation and dialogs. Spacing follows 4, 8, 12, 16, 24, 32 and 48 px (`--ui-space-1` … `--ui-space-7`). Use 10 px control corners, 14 px image corners, 22 px card and dialog corners and full rounding for compact labels. Cards float on a soft green-tinted shadow (`--ui-shadow`), never a border plus a shadow together. Add a stronger shadow (`--ui-shadow-lift`) plus a 2 px lift on card hover; dialogs use `--ui-shadow-dialog` with no border. Primary controls use a 44 px minimum and a visible green focus outline. Motion uses `--ease-out` at 160 ms (`--ui-fast`) and 260 ms (`--ui-med`).
 
-Dark parity follows the same roles with `#18221d` background, `#222f28` surface, `#eef2ef` text, `#e6f0e9` headings and the `#b5dabf` accent over `#182d21` text for primary buttons. Shared surfaces and dialogs inherit these tokens when the test room activates dark mode.
+One accent, one family: the green palette above is the only accent system on non-reading screens. Views still carrying legacy blue (`brand-*`, `#2563eb`, `#1e40af`), Duolingo hues (`#247a68`, `#ff9600`, `#ffc800`) or cool greys are rendered inside a `.harmonize` scope that remaps those utilities to the shared tokens, serif display headings and floating cards — no markup changes needed. New markup should use the tokens directly instead of relying on `.harmonize`.
+
+Dark parity follows the same roles with `#18221d` background, `#222f28` surface, `#eef2ef` text, `#e6f0e9` headings and the `#b5dabf` accent over `#182d21` text for primary buttons. Deep brand is `#1c3a2b`, selected `#33523f` with `#e4f2e8` text, and success `#8cc29b` on `#2b4133`. Shared surfaces and dialogs inherit these tokens when the test room activates dark mode.
 
 Catalog heroes use a real cover photo paired with a readable caption on a flat tinted surface. On mobile, the caption and cover follow the catalog summary.
 

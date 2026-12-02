@@ -363,7 +363,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const nextIdx = journey.findIndex((s) => !s.done);
 
   return (
-    <div className="study-dashboard max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+    <div className="study-dashboard harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
       <header className="dashboard-welcome">
         <div>
           {user && <p className="dashboard-greeting">{`Welcome back, ${firstName}`}</p>}
@@ -382,10 +382,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="dashboard-main-row">
         <section className="dashboard-banner">
           <div className="dashboard-banner-copy">
-            <span className="dashboard-banner-label">
-              <span aria-hidden="true" />
-              Your daily practice
-            </span>
             <h2>
               {expiredDraft ? 'Your timed practice ended' : readingDraft ? 'Pick up where you left off' : 'Start with a Reading passage'}
             </h2>

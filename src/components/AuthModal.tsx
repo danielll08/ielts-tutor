@@ -130,7 +130,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-title"
-        className="ui-dialog max-w-3xl w-full grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+        className="ui-dialog harmonize max-w-3xl w-full grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
       >
         {/* Brand panel */}
         <div className="hidden md:flex flex-col justify-between gap-8 p-8 ui-dialog-brand">

@@ -276,21 +276,7 @@
   min-width: 0;
   z-index: 1;
 }
-.dashboard-banner-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ui-accent);
-  font-size: 11px;
-}
-.dashboard-banner-label > span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #649f78;
-}
 .dashboard-banner h2 {
-  margin-top: 15px;
   color: var(--ui-heading);
   font-family: var(--ui-display);
   font-size: clamp(34px, 3.4vw, 47px);
@@ -455,7 +441,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #40724f;
+  color: var(--ui-accent);
   font-size: 11px;
   cursor: pointer;
 }
@@ -470,8 +456,9 @@
   align-items: center;
   gap: 12px;
   padding: 19px 17px;
-  border: 1px solid var(--ui-line);
-  border-radius: 13px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-media);
+  box-shadow: var(--ui-shadow);
   background: var(--ui-surface);
 }
 .dashboard-metric-icon,
@@ -483,21 +470,12 @@
   place-items: center;
   border-radius: 11px;
 }
-.dashboard-metric-icon--peach {
-  background: #faece4;
-  color: #be845c;
-}
-.dashboard-metric-icon--mint {
-  background: #e7f2ec;
-  color: #568971;
-}
-.dashboard-metric-icon--lavender {
-  background: #eeeaf5;
-  color: #9680b4;
-}
+.dashboard-metric-icon--peach,
+.dashboard-metric-icon--mint,
+.dashboard-metric-icon--lavender,
 .dashboard-metric-icon--sand {
-  background: #f6f0df;
-  color: #b39852;
+  background: var(--ui-tint);
+  color: var(--ui-accent);
 }
 .dashboard-metric-label {
   display: block;
@@ -559,12 +537,15 @@
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 .dashboard-focus-card:hover {
-  border-color: var(--ui-field-line);
+  transform: translateY(-2px);
   box-shadow: var(--ui-shadow-lift);
+}
+.dashboard-focus-card:active {
+  transform: translateY(0);
 }
 .dashboard-focus-image {
   position: relative;
@@ -657,7 +638,7 @@
   height: 80px;
 }
 .dashboard-weekly .bg-\[\#ff9600\] {
-  background-color: #acbb89;
+  background-color: var(--ui-accent);
 }
 .workspace-shell .reveal > * {
   animation: none;
@@ -672,17 +653,6 @@
 }
 .editorial-hero-copy {
   max-width: 800px;
-}
-.editorial-hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--ui-accent);
-  font-size: 12px;
-}
-.editorial-hero-kicker svg {
-  width: 17px;
-  height: 17px;
 }
 .editorial-hero h1 {
   margin-top: 15px;
@@ -707,22 +677,24 @@
 .editorial-hero-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 15px 35px;
-  margin-top: 24px;
+  gap: 8px 18px;
+  margin-top: 22px;
 }
 .editorial-hero-stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 5px;
 }
 .editorial-hero-stats dd {
   color: var(--ui-heading);
-  font-size: 23px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .editorial-hero-stats dt {
   color: var(--ui-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 @media (max-width: 1279px) {
@@ -989,18 +961,28 @@
   gap: 9px;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid var(--ui-line);
+  border: 1px solid transparent;
   border-radius: var(--ui-radius-control);
+  box-shadow: var(--ui-shadow);
   background: var(--ui-surface);
   color: var(--ui-accent);
   text-align: left;
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
+  transition:
+    box-shadow var(--ui-fast),
+    background-color var(--ui-fast),
+    transform var(--ui-fast);
 }
 
 .dashboard-practice-links button:hover {
   background: var(--ui-tint);
+  box-shadow: var(--ui-shadow-lift);
+}
+
+.dashboard-practice-links button:active {
+  transform: scale(0.98);
 }
 
 .dashboard-practice-links button svg {
@@ -1143,11 +1125,9 @@
   }
 }
 
-html.dark .dashboard-practice-links button,
-html.dark .reading-pane-switch {
-  border-color: #3c5148;
-  background: #222d28;
-  color: #e0eae4;
+html.dark .dashboard-practice-links button {
+  background: var(--ui-surface);
+  color: #b5dabf;
 }
 
 html.dark .dashboard-practice-links small,
@@ -1155,7 +1135,16 @@ html.dark .reading-pane-switch button {
   color: #c2d6ca;
 }
 
-html.dark .dashboard-practice-links button:hover,
+html.dark .dashboard-practice-links button:hover {
+  background: var(--ui-tint);
+}
+
+html.dark .reading-pane-switch {
+  border-color: #3c5148;
+  background: #222d28;
+  color: #e0eae4;
+}
+
 html.dark .reading-pane-switch button[aria-pressed='true'] {
   background: #2d473a;
   color: #f3f9f5;
@@ -1681,4 +1670,270 @@ html.dark .reading-room[data-guided] .reading-questions-pane {
 
 .study-guide-page > :not(header):not(nav) {
   margin-top: 18px;
+}
+
+/* ===== Harmonized views =====
+   One accent, one family: inside .harmonize, legacy blue and cool-grey
+   utility classes resolve to the shared tokens, so every non-reading
+   screen carries the same palette without touching its markup. */
+.harmonize :is(
+  .text-\[\#1d4ed8\], .text-\[\#2563eb\], .text-\[\#1e40af\], .text-\[\#0ea5e9\],
+  .text-\[\#14b8a6\], .text-\[\#0d9488\], .text-\[\#58a700\],
+  .text-brand-500, .text-brand-600, .text-brand-700, .text-brand-800
+) {
+  color: var(--ui-accent);
+}
+.harmonize :is(
+  .hover\:text-\[\#1d4ed8\]:hover, .hover\:text-\[\#2563eb\]:hover,
+  .group:hover .group-hover\:text-\[\#1d4ed8\]
+) {
+  color: var(--ui-accent);
+}
+.harmonize :is(
+  .text-\[\#e08600\], .text-\[\#b38600\], .text-\[\#e6a800\], .text-\[\#c77700\]
+) {
+  color: var(--ui-accent);
+}
+.harmonize :is(.text-\[\#ff4b4b\]) {
+  color: var(--ui-danger);
+}
+.harmonize :is(.text-violet-600, .text-violet-700, .text-violet-800, .text-purple-600, .text-purple-700, .text-purple-800) {
+  color: var(--ui-muted);
+}
+.harmonize :is(.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-emerald-800) {
+  color: var(--ui-success);
+}
+.harmonize :is(.text-\[\#3c3c3c\]) {
+  color: var(--ui-heading);
+}
+.harmonize :is(.text-\[\#4b4b4b\], .text-\[\#534a43\]) {
+  color: var(--foreground);
+}
+.harmonize :is(.text-\[\#6b6b6b\], .text-\[\#686868\], .text-\[\#8a8a8a\], .text-\[\#a6a6a6\], .text-\[\#7a7a7a\]) {
+  color: var(--ui-muted);
+}
+.harmonize :is(
+  .bg-\[\#eff6ff\], .bg-\[\#dbeafe\], .bg-\[\#eff6ff\]\/70, .bg-\[\#f5f9ff\], .bg-\[\#ccfbf1\],
+  .bg-brand-50, .bg-brand-100
+) {
+  background-color: var(--ui-tint);
+}
+.harmonize :is(.hover\:bg-\[\#eff6ff\]:hover, .hover\:bg-\[\#dbeafe\]:hover) {
+  background-color: var(--ui-tint);
+}
+.harmonize :is(.group:hover .group-hover\:bg-\[\#eff6ff\]) {
+  background-color: var(--ui-tint);
+}
+.harmonize :is(.bg-violet-50, .bg-purple-50, .bg-brand-50\/40) {
+  background-color: var(--ui-subtle);
+}
+.harmonize :is(.placeholder\:text-\[\#8a8a8a\]::placeholder, .placeholder\:text-stone-400::placeholder) {
+  color: var(--ui-muted);
+}
+.harmonize :is(.hover\:text-\[\#3c3c3c\]:hover) {
+  color: var(--ui-heading);
+}
+.harmonize :is(.accent-\[\#2563eb\], .accent-brand-600) {
+  accent-color: var(--ui-accent);
+}
+.harmonize :is(.bg-emerald-50, .bg-emerald-50\/70, .bg-emerald-50\/60, .bg-emerald-50\/50, .bg-\[\#ecfdf5\]) {
+  background-color: var(--ui-success-tint);
+}
+.harmonize :is(
+  .bg-\[\#2563eb\], .bg-\[\#1d4ed8\], .bg-\[\#1e40af\], .bg-\[\#14b8a6\], .bg-\[\#ff9600\], .bg-\[\#ffc800\],
+  .bg-brand-600, .bg-brand-700, .bg-brand-900\/70
+) {
+  background-color: var(--ui-accent);
+}
+.harmonize :is(.bg-\[\#eff6ff\]\/20) {
+  background-color: var(--ui-tint);
+}
+.harmonize :is(.bg-brand-900, .bg-brand-950) {
+  background-color: var(--ui-accent-deep);
+}
+.harmonize :is(.bg-\[\#3c3c3c\], .hover\:bg-\[\#3c3c3c\]:hover) {
+  background-color: var(--ui-accent-deep);
+}
+.harmonize :is(.text-brand-900, .text-brand-950) {
+  color: var(--ui-heading);
+}
+.harmonize :is(.border-\[\#2563eb\]\/20, .border-\[\#2563eb\]\/50) {
+  border-color: rgb(40 92 67 / 28%);
+}
+.harmonize :is(.ring-\[\#2563eb\]\/20, .ring-\[\#2563eb\]\/30) {
+  --tw-ring-color: rgb(40 92 67 / 25%);
+}
+.harmonize :is(.bg-\[\#f7f9fc\], .bg-\[\#f1f4f8\], .bg-\[\#fafbfc\], .bg-\[\#f5f7fa\], .bg-\[\#e5e7eb\], .bg-\[\#f5f7f7\], .bg-stone-50, .bg-stone-100) {
+  background-color: var(--ui-subtle);
+}
+.harmonize :is(.bg-\[\#58a700\], .bg-\[\#5f8c1f\], .bg-\[\#6aab19\]) {
+  background-color: var(--ui-success);
+}
+.harmonize :is(
+  .hover\:bg-stone-50:hover, .hover\:bg-stone-100:hover, .hover\:bg-\[\#f7f9fc\]:hover,
+  .hover\:bg-stone-200:hover
+) {
+  background-color: var(--ui-tint);
+}
+.harmonize :is(
+  .border-\[\#bfdbfe\], .border-\[\#dbeafe\], .border-b-\[\#bfdbfe\],
+  .border-brand-100, .border-brand-200, .border-brand-500, .border-brand-700\/60
+) {
+  border-color: var(--ui-line);
+}
+.harmonize :is(
+  .border-\[\#2563eb\], .border-\[\#1d4ed8\], .border-\[\#1e40af\],
+  .border-b-\[\#1d4ed8\], .border-b-\[\#1e40af\],
+  .border-brand-600, .border-brand-700
+) {
+  border-color: var(--ui-accent);
+}
+.harmonize :is(.border-b-\[\#e5e7eb\], .border-b-\[\#dcdfe4\], .border-\[\#e5e7eb\], .border-\[\#dcdfe4\], .border-\[\#cfd4da\], .border-\[\#cedfcf\], .border-\[\#efe8df\], .border-\[\#99f6e4\], .border-stone-100, .border-stone-200, .border-stone-200\/90, .border-stone-300) {
+  border-color: var(--ui-line);
+}
+.harmonize :is(.border-\[\#0d9488\]) {
+  border-color: var(--ui-accent);
+}
+.harmonize :is(.border-b-\[\#f1f4f8\], .border-t-\[\#f1f4f8\], .border-\[\#f1f4f8\]) {
+  border-color: var(--ui-line);
+}
+.harmonize :is(.hover\:border-\[\#bfdbfe\]:hover, .hover\:border-\[\#2563eb\]:hover, .hover\:border-stone-300:hover, .hover\:border-\[\#cfd4da\]:hover, .hover\:border-\[\#c2c7ce\]:hover) {
+  border-color: var(--ui-field-line);
+}
+.harmonize :is(.ring-\[\#eff6ff\], .ring-brand-200, .ring-\[\#f7f9fc\]) {
+  --tw-ring-color: var(--ui-tint);
+}
+.harmonize :is(.divide-\[\#f1f4f8\], .divide-stone-100) > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--ui-line);
+}
+.harmonize .bg-emerald-500 {
+  background-color: var(--ui-success);
+}
+.harmonize .bg-emerald-300 {
+  background-color: #b9d4c2;
+}
+.harmonize .border-emerald-200 {
+  border-color: #c7ddcf;
+}
+.harmonize .from-\[\#1e40af\].via-\[\#9a5a3a\].to-\[\#60a5fa\] {
+  background: var(--ui-accent-deep);
+}
+
+/* legacy Duolingo greens -> shared accent family */
+.harmonize :is(.text-\[\#247a68\], .text-\[\#1e695b\], .text-\[\#1b5049\], .text-\[\#956800\]) {
+  color: var(--ui-accent);
+}
+.harmonize :is(.bg-\[\#247a68\], .bg-\[\#1e695b\]) {
+  background-color: var(--ui-accent);
+}
+.harmonize :is(.bg-\[\#1b5049\]) {
+  background-color: var(--ui-accent-deep);
+}
+.harmonize :is(.bg-\[\#edf5f1\]) {
+  background-color: var(--ui-tint);
+}
+.harmonize :is(.bg-\[\#ff9600\]\/55) {
+  background-color: rgb(40 92 67 / 45%);
+}
+.harmonize :is(.border-\[\#247a68\], .border-\[\#1e695b\]) {
+  border-color: var(--ui-accent);
+}
+.harmonize :is(.border-\[\#cce4d9\]) {
+  border-color: var(--ui-line);
+}
+.harmonize :is(.hover\:border-\[\#247a68\]\/40:hover) {
+  border-color: var(--ui-field-line);
+}
+.harmonize :is(.ring-\[\#edf5f1\]) {
+  --tw-ring-color: var(--ui-tint);
+}
+.harmonize :is(.focus\:ring-\[\#247a68\]\/20:focus, .focus\:ring-\[\#247a68\]\/20:focus-visible) {
+  --tw-ring-color: rgb(40 92 67 / 18%);
+}
+.harmonize :is(.accent-\[\#247a68\]) {
+  accent-color: var(--ui-accent);
+}
+
+/* one type hierarchy: display headings go serif, body text never "black" */
+.harmonize .font-extrabold,
+.harmonize .font-black {
+  font-weight: 700;
+}
+.harmonize :is(h1, h2, h3, h4):is(.font-bold, .font-extrabold, .font-black) {
+  font-family: var(--ui-display);
+  font-weight: 400;
+  color: var(--ui-heading);
+  letter-spacing: -0.015em;
+}
+
+/* floating cards: no heavy outlines */
+.harmonize .border-2 {
+  border-width: 1px;
+}
+.harmonize .rounded-2xl.border-2,
+.harmonize .rounded-3xl.border-2 {
+  border-color: transparent;
+  box-shadow: var(--ui-shadow);
+}
+.harmonize .border-t-2 {
+  border-top-width: 1px;
+}
+.harmonize .btn-3d {
+  border-bottom-width: 1px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* ===== Dark harmonize ===== */
+html.dark .harmonize :is(.bg-\[\#ffffff\], .bg-white) {
+  background-color: var(--ui-surface);
+}
+html.dark .harmonize :is(.bg-\[\#f7f9fc\], .bg-\[\#f1f4f8\], .bg-\[\#fafbfc\], .bg-\[\#f5f7fa\], .bg-\[\#e5e7eb\], .bg-\[\#f5f7f7\], .bg-stone-50, .bg-stone-100) {
+  background-color: var(--ui-subtle);
+}
+html.dark .harmonize :is(.text-\[\#3c3c3c\], .text-\[\#1c1917\]) {
+  color: var(--ui-heading);
+}
+html.dark .harmonize :is(.text-\[\#4b4b4b\], .text-\[\#534a43\], .text-\[\#6b6b6b\], .text-\[\#686868\], .text-\[\#8a8a8a\], .text-\[\#a6a6a6\], .text-\[\#7a7a7a\]) {
+  color: var(--ui-muted);
+}
+html.dark .harmonize :is(.bg-\[\#eff6ff\], .bg-\[\#dbeafe\], .bg-\[\#eff6ff\]\/70, .bg-\[\#f5f9ff\], .bg-\[\#ccfbf1\], .bg-brand-50, .bg-brand-100, .bg-\[\#edf5f1\]) {
+  background-color: var(--ui-tint);
+}
+html.dark .harmonize :is(.bg-violet-50, .bg-purple-50, .bg-brand-50\/40) {
+  background-color: var(--ui-subtle);
+}
+html.dark .harmonize :is(.bg-emerald-50, .bg-emerald-50\/70, .bg-emerald-50\/60, .bg-emerald-50\/50, .bg-\[\#ecfdf5\]) {
+  background-color: var(--ui-success-tint);
+}
+html.dark .harmonize :is(.bg-\[\#ffc800\]) {
+  background-color: var(--ui-accent);
+}
+html.dark .harmonize .rounded-2xl.border-2,
+html.dark .harmonize .rounded-3xl.border-2 {
+  border-color: transparent;
+  box-shadow: var(--ui-shadow);
+}
+html.dark .harmonize :is(.text-stone-400, .text-stone-500, .text-stone-600) {
+  color: var(--ui-muted);
+}
+html.dark .harmonize :is(.text-stone-700, .text-stone-800, .text-stone-900) {
+  color: var(--foreground);
+}
+html.dark .harmonize :is(.bg-stone-200, .bg-stone-300, .bg-\[\#eef2f6\], .bg-\[\#f0f2f5\]) {
+  background-color: var(--ui-subtle);
+}
+html.dark .harmonize :is(.bg-\[\#1e40af\], .bg-\[\#2563eb\], .bg-brand-600, .bg-brand-700, .bg-brand-900\/70) {
+  background-color: var(--ui-tint);
+  color: var(--ui-accent);
+}
+html.dark .harmonize :is(.bg-\[\#ff9600\], .bg-\[\#14b8a6\], .bg-\[\#247a68\], .bg-\[\#1e695b\], .bg-\[\#58a700\], .bg-\[\#5f8c1f\], .bg-\[\#6aab19\]) {
+  background-color: var(--ui-tint);
+  color: var(--ui-accent);
+}
+html.dark .harmonize :is(.bg-\[\#1b5049\]) {
+  background-color: var(--ui-accent-deep);
+}
+html.dark .harmonize :is(.bg-emerald-500) {
+  background-color: var(--ui-success);
 }

@@ -108,7 +108,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="ui-dialog w-full max-w-xl p-5 sm:p-8"
+        className="ui-dialog harmonize w-full max-w-xl p-5 sm:p-8"
       >
         <div className="flex items-center justify-between gap-3">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ui-accent)]">

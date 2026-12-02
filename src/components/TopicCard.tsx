@@ -169,7 +169,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
           <button
             onClick={onGenerateAITopic}
             disabled={isGeneratingAI}
-            className="flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-brand-600 hover:from-purple-700 hover:to-brand-700 rounded-xl shadow-sm hover:shadow transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-[var(--ui-accent)] hover:bg-[var(--ui-accent-hover)] rounded-xl transition-all disabled:opacity-50"
           >
             {isGeneratingAI ? (
               <>

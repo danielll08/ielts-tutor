@@ -177,6 +177,32 @@ export default function Home() {
     }
   }, []);
 
+  // Deep links: ?tab=<module> opens a module directly; ?tab=writing&exam=1 opens
+  // the writing room on the featured topic.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab') as AppTab | null;
+    const tabs: AppTab[] = ['home', 'writing', 'reading', 'history', 'vocab', 'guides', 'profile', 'mistakes', 'achievements'];
+    if (!tab || !tabs.includes(tab)) return;
+    setActiveTab(tab);
+    if (tab === 'writing' && params.get('exam') === '1') {
+      setSelectedTopic(FEATURED_WRITING_TOPIC);
+      setExamMode('exam');
+    }
+  }, []);
+
+  // Deep links for dialogs: ?modal=dictionary|settings|topics|mode
+  useEffect(() => {
+    const modal = new URLSearchParams(window.location.search).get('modal');
+    if (modal === 'dictionary') setIsDictionaryOpen(true);
+    if (modal === 'settings') setIsSettingsOpen(true);
+    if (modal === 'topics') setIsTopicModalOpen(true);
+    if (modal === 'mode') {
+      setPendingTopic(FEATURED_WRITING_TOPIC);
+      setIsModeModalOpen(true);
+    }
+  }, []);
+
   // Autosave the essay draft for the open task, and warn before closing the tab mid-exam
   useEffect(() => {
     if (examMode !== 'exam') return;
@@ -451,6 +477,7 @@ export default function Home() {
         )}
 
         {activeTab === 'guides' && (
+          <div className="harmonize">
           <GuidesView
             initialType={guideType}
             onPractiseType={handlePractiseType}
@@ -459,9 +486,11 @@ export default function Home() {
               setExamMode('catalog');
             }}
           />
+          </div>
         )}
 
         {activeTab === 'mistakes' && (
+          <div className="harmonize">
           <MistakesView
             onPractiseType={handlePractiseType}
             onGoGuides={(type) => { setGuideType(type); setActiveTab('guides'); }}
@@ -470,11 +499,12 @@ export default function Home() {
               setActiveTab('reading');
             }}
           />
+          </div>
         )}
 
-        {activeTab === 'achievements' && <AchievementsView />}
+        {activeTab === 'achievements' && <div className="harmonize"><AchievementsView /></div>}
 
-        {activeTab === 'vocab' && <VocabTrainer passageId={vocabPassageId} onOpenDictionary={(w) => handleOpenDictionary(w)} />}
+        {activeTab === 'vocab' && <div className="harmonize"><VocabTrainer passageId={vocabPassageId} onOpenDictionary={(w) => handleOpenDictionary(w)} /></div>}
 
         {/* ======================================================== */}
         {/* VIEW 1: WRITING MODULE                                  */}
@@ -483,7 +513,7 @@ export default function Home() {
           <>
             {/* 1A. CATALOG VIEW: Browse & Select Test Prompt */}
             {examMode === 'catalog' && (
-              <div className="practice-library practice-library--writing reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+              <div className="practice-library practice-library--writing harmonize reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
                 <LibraryHero
                   subject="writing"
                   title="IELTS Writing practice"
@@ -555,7 +585,7 @@ export default function Home() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
                       <div className="relative flex-1 min-w-0 sm:flex-none sm:w-56">
-                        <Search className="w-3.5 h-3.5 text-[#657569] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Search className="w-3.5 h-3.5 text-[var(--ui-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="text"
                           value={writingSearch}
@@ -571,14 +601,14 @@ export default function Home() {
 
                 {/* Cards Grid with Timed & Untimed Options */}
                 {searchedTopics.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#cedfcf] bg-[#ffffff] px-6 py-12 text-center">
-                    <p className="text-sm font-semibold text-[#6b6b6b]">
+                  <div className="rounded-2xl border border-dashed border-[var(--ui-field-line)] bg-[var(--ui-surface)] px-6 py-12 text-center">
+                    <p className="text-sm font-semibold text-[var(--ui-muted)]">
                       No prompts match &quot;{writingSearch.trim()}&quot;
                     </p>
                     <button
                       type="button"
                       onClick={() => setWritingSearch('')}
-                      className="mt-2 text-sm font-bold text-[#367451] hover:underline cursor-pointer"
+                      className="mt-2 text-sm font-bold text-[var(--ui-accent)] hover:underline cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -608,7 +638,7 @@ export default function Home() {
                               {/* Best Band */}
                               {bestBand !== undefined && (
                                 <div>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#edf5f0] border border-[#cedfcf] text-[11px] font-bold text-[#367451]">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--ui-tint)] text-[11px] font-bold text-[var(--ui-accent)]">
                                     <Award className="w-3 h-3" />
                                     Best · Band {bestBand.toFixed(1)}
                                   </span>
@@ -650,7 +680,7 @@ export default function Home() {
                                 className="library-button"
                                 title="Self-paced practice without time limits"
                               >
-                                <BookOpen className="w-3.5 h-3.5 text-[#6b6b6b]" />
+                                <BookOpen className="w-3.5 h-3.5 text-[var(--ui-muted)]" />
                                 <span>Practice</span>
                               </button>
                             </div>
@@ -662,16 +692,16 @@ export default function Home() {
                 )}
 
                 {/* Bottom Callout Banner (Figma Design) */}
-                <div className="bg-[#edf5f0] border border-[#cedfcf] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
+                <div className="bg-[var(--ui-tint)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
                   <div className="flex items-start sm:items-center gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#ffffff] text-[#367451] flex items-center justify-center flex-shrink-0">
-                      <Sparkles className="w-5 h-5 text-[#367451]" />
+                    <div className="w-9 h-9 rounded-xl bg-[var(--ui-surface)] text-[var(--ui-accent)] flex items-center justify-center flex-shrink-0">
+                      <Sparkles className="w-5 h-5 text-[var(--ui-accent)]" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-sm text-[#3c3c3c]">
+                      <h4 className="font-bold text-sm text-[var(--ui-heading)]">
                         A little planning goes a long way.
                       </h4>
-                      <p className="text-xs text-[#6b6b6b] mt-0.5">
+                      <p className="text-xs text-[var(--ui-muted)] mt-0.5">
                         Use Untimed Practice to organize your ideas before you challenge yourself against the clock.
                       </p>
                     </div>
@@ -679,7 +709,7 @@ export default function Home() {
 
                   <button
                     onClick={() => setActiveTab('history')}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-2 rounded-lg bg-[#3d7a57] hover:bg-[#367451] transition-all flex-shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-2 rounded-lg bg-[var(--ui-accent)] hover:bg-[var(--ui-accent-hover)] transition-all flex-shrink-0 cursor-pointer"
                   >
                     <span>View practice records</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -690,9 +720,9 @@ export default function Home() {
 
             {/* 1B. REAL EXAM ROOM: ONLY THIS TEST APPEARS ON SCREEN */}
             {examMode === 'exam' && (
-              <div className="min-h-screen lg:h-screen bg-[#ffffff] flex flex-col lg:overflow-hidden">
-                {/* Official Exam Header - CD-IELTS styling */}
-                <div className="bg-[#1e40af] text-white px-6 py-3 flex items-center justify-between z-30 shadow-md border-b border-white/10 flex-wrap gap-3 flex-shrink-0">
+              <div className="harmonize min-h-screen lg:h-screen bg-[var(--ui-surface)] flex flex-col lg:overflow-hidden">
+                {/* Official Exam Header - deep green brand bar */}
+                <div className="bg-[var(--ui-accent-deep)] text-white px-6 py-3 flex items-center justify-between z-30 shadow-md border-b border-white/10 flex-wrap gap-3 flex-shrink-0">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={handleExitExam}
@@ -709,7 +739,7 @@ export default function Home() {
                         <span className="text-xs font-bold text-white tracking-wide uppercase">
                           IELTS on Computer
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-brand-300 font-mono tabular-nums">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10 text-emerald-200 font-mono tabular-nums">
                           Candidate ID: 041832
                         </span>
                       </div>
@@ -750,10 +780,10 @@ export default function Home() {
 
                     <button
                       onClick={() => handleOpenDictionary()}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-brand-200 bg-brand-900/70 hover:bg-brand-800 rounded-lg border border-brand-700/60 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-50 bg-white/10 hover:bg-white/20 rounded-lg border border-white/20 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
                       title="Look up words in Oxford & Cambridge Dictionaries"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-brand-300" />
+                      <BookOpen className="w-3.5 h-3.5 text-emerald-200" />
                       <span>Lexicon (OALD / CALD)</span>
                     </button>
 
@@ -764,7 +794,7 @@ export default function Home() {
                 {/* Exam Split Screen: one full-height workspace, task on the left, writing on the right */}
                 <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
                   {/* Left Panel: Examination Task Prompt & Chart */}
-                  <section className="lg:w-[44%] lg:min-h-0 lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-stone-200 bg-[#ffffff]">
+                  <section className="lg:w-[44%] lg:min-h-0 lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-stone-200 bg-[var(--ui-surface)]">
                     <div className="max-w-2xl mx-auto px-6 sm:px-8 py-6 space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                         <span className="text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
@@ -811,7 +841,7 @@ export default function Home() {
                                 <button
                                   type="button"
                                   onClick={() => playPronunciation(v.term)}
-                                  className="p-1 rounded text-stone-400 hover:text-[#1d4ed8] hover:bg-stone-200 transition-colors flex-shrink-0 cursor-pointer"
+                                  className="p-1 rounded text-stone-400 hover:text-[var(--ui-accent)] hover:bg-[var(--ui-tint)] transition-colors flex-shrink-0 cursor-pointer"
                                   title={`Listen to pronunciation of ${v.term}`}
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />
@@ -843,7 +873,7 @@ export default function Home() {
 
             {/* 1C. RESULT REPORT VIEW: Deep Feedback & Band Descriptors */}
             {examMode === 'results' && gradingResult && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+              <div className="harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
                 <div className="flex items-center justify-between pb-4 border-b border-stone-200">
                   <button
                     onClick={() => setExamMode('catalog')}
@@ -902,7 +932,7 @@ export default function Home() {
         {/* VIEW 3: SUBMISSION ARCHIVE (HISTORY)                    */}
         {/* ======================================================== */}
         {activeTab === 'history' && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <HistoryView
               writingHistory={history}
               readingHistory={readingHistory}
@@ -922,6 +952,7 @@ export default function Home() {
         {/* VIEW 4: PROFILE (ACCOUNT)                               */}
         {/* ======================================================== */}
         {activeTab === 'profile' && (
+          <div className="harmonize">
           <ProfileView
             readingHistory={readingHistory}
             writingHistory={history}
@@ -929,6 +960,7 @@ export default function Home() {
             onGoHistory={() => setActiveTab('history')}
             onRestartOnboarding={() => setOnboardingOpen(true)}
           />
+          </div>
         )}
       </main>
 

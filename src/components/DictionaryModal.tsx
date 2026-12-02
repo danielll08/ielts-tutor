@@ -350,7 +350,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
   return (
     <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6" onClick={onClose}>
       <div
-        className="ui-dialog w-full max-w-5xl flex flex-col"
+        className="ui-dialog harmonize w-full max-w-5xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

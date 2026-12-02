@@ -3,7 +3,8 @@ import React from 'react';
 type HeroTone = 'green' | 'blue' | 'purple' | 'orange' | 'yellow';
 
 interface EditorialHeroProps {
-  kicker: string;
+  /** Legacy eyebrow label — no longer rendered (craft floor bans kickers). */
+  kicker?: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
@@ -14,7 +15,6 @@ interface EditorialHeroProps {
 }
 
 export const EditorialHero: React.FC<EditorialHeroProps> = ({
-  kicker,
   title,
   subtitle,
   actions,
@@ -35,10 +35,6 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
           icon ? 'editorial-hero-copy sm:pr-20' : 'editorial-hero-copy'
         }
       >
-        <span className="editorial-hero-kicker">
-          {icon && <span aria-hidden="true">{icon}</span>}
-          {kicker}
-        </span>
         <h1>{title}</h1>
         {subtitle && <p className="editorial-hero-subtitle">{subtitle}</p>}
         {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}
