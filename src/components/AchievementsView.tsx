@@ -62,13 +62,17 @@ export const AchievementsView: React.FC = () => {
   return (
     <div className="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <EditorialHero
-        kicker="Achievements"
         title={
           <>
             Badges you <em>earned.</em>
           </>
         }
         subtitle="Milestones for reading, writing, vocabulary and steady practice. Locked badges show how close you are."
+        actions={
+          <a href="/?tab=reading" className="study-button study-button--primary">
+            Practise Reading
+          </a>
+        }
         tone="yellow"
         icon={<Trophy className="w-7 h-7" />}
         stats={[

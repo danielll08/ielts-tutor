@@ -124,6 +124,23 @@
   background: var(--ui-accent);
   color: var(--ui-on-accent);
 }
+.library-feature-cta {
+  display: inline-flex;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 12px;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-tint);
+  color: var(--ui-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.library-feature:hover .library-feature-cta {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
 .library-feature:focus-visible {
   outline-offset: -3px;
 }
@@ -183,12 +200,15 @@
 .lesson-cover-badge--writing {
   color: var(--ui-accent);
 }
+.practice-library .library-pick-copy .text-rose-700,
 .lesson-cover-badge--hard {
   color: var(--ui-danger);
 }
+.practice-library .library-pick-copy .text-amber-700,
 .lesson-cover-badge--medium {
   color: var(--ui-caution);
 }
+.practice-library .library-pick-copy .text-emerald-700,
 .lesson-cover-badge--easy {
   color: var(--ui-accent);
 }
@@ -387,12 +407,6 @@
 .library-filter-tab:hover {
   color: var(--ui-heading);
 }
-.library-filter-tab[aria-pressed='true'] {
-  background: var(--ui-surface);
-  color: var(--ui-accent);
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgb(23 54 38 / 10%);
-}
 .library-search {
   width: 100%;
   min-height: 44px;
@@ -423,6 +437,9 @@
 }
 
 @media (max-width: 767px) {
+  .library-hero--reading .library-feature-copy {
+    flex-wrap: wrap;
+  }
   .library-hero {
     grid-template-columns: 1fr;
     border-radius: var(--ui-radius-card);

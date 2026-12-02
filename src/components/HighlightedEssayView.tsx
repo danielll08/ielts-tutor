@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { HighlightItem } from '@/types/ielts';
-import { Sparkles, AlertCircle, AlertTriangle, Check, ArrowRight, X } from 'lucide-react';
+import { Sparkles, AlertCircle, AlertTriangle, Check, ArrowRight, X, Star, PenLine } from 'lucide-react';
 
 interface HighlightedEssayViewProps {
   essay: string;
@@ -59,17 +59,17 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
             styleClasses = `bg-emerald-100/90 text-emerald-950 border-b-2 border-emerald-600 hover:bg-emerald-200 font-semibold ${
               isSelected ? 'ring-2 ring-emerald-500 ring-offset-1' : ''
             }`;
-            badgeIcon = <span className="inline-block text-[10px] ml-0.5 text-emerald-700">★</span>;
+            badgeIcon = <Star size={12} className="ml-0.5 inline-block text-emerald-700" aria-hidden="true" />;
           } else if (matchItem.type === 'major_error') {
             styleClasses = `bg-rose-100 text-rose-950 line-through decoration-rose-600 decoration-2 border-b-2 border-rose-500 hover:bg-rose-200 ${
               isSelected ? 'ring-2 ring-rose-500 ring-offset-1' : ''
             }`;
-            badgeIcon = <span className="inline-block text-[10px] ml-0.5 text-rose-600">⚠</span>;
+            badgeIcon = <AlertTriangle size={12} className="ml-0.5 inline-block text-rose-600" aria-hidden="true" />;
           } else {
             styleClasses = `bg-amber-100 text-amber-950 border-b-2 border-amber-500 hover:bg-amber-200 ${
               isSelected ? 'ring-2 ring-amber-500 ring-offset-1' : ''
             }`;
-            badgeIcon = <span className="inline-block text-[10px] ml-0.5 text-amber-600">✎</span>;
+            badgeIcon = <PenLine size={12} className="ml-0.5 inline-block text-amber-600" aria-hidden="true" />;
           }
 
           return (

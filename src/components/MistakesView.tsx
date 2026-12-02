@@ -59,7 +59,6 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
   return (
     <div className="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <EditorialHero
-        kicker="Mistake notebook"
         title={
           <>
             Learn from <em>every miss.</em>
@@ -76,9 +75,9 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
       />
 
       {loaded && mistakes.length === 0 ? (
-        <section className="rounded-3xl border-2 border-[#e5e7eb] bg-white p-10 text-center animate-pop-in">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#14b8a6] text-white">
-            <BookOpen className="w-7 h-7" />
+        <section className="workspace-empty-state p-8 sm:p-10 animate-pop-in">
+          <div className="workspace-empty-icon">
+            <BookOpen size={24} aria-hidden="true" />
           </div>
           <p className="mt-4 font-black text-lg text-[#3c3c3c]">
             No mistakes yet — finish a Reading test to start your notebook.
@@ -86,7 +85,7 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
           <button
             type="button"
             onClick={onGoReading}
-            className="btn-3d mt-5 inline-flex h-11 items-center gap-2 rounded-2xl border-[#0d9488] bg-[#14b8a6] px-5 text-sm font-extrabold uppercase tracking-wide text-white cursor-pointer"
+            className="study-button study-button--primary mt-5"
           >
             Go to Reading
             <ArrowRight className="w-4 h-4" />

@@ -64,15 +64,42 @@ export function Navbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const modulesRef = useRef<HTMLElement>(null);
+  const [navEdges, setNavEdges] = useState({ left: false, right: false });
 
   useEffect(() => {
-    modulesRef.current
-      ?.querySelector<HTMLButtonElement>('[aria-current="page"]')
-      ?.scrollIntoView({
-        block: 'nearest',
-        inline: 'nearest',
-        behavior: 'instant',
-      });
+    const nav = modulesRef.current;
+    if (!nav) return;
+
+    const updateEdges = () => {
+      const left = nav.scrollLeft > 1;
+      const right = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 1;
+      setNavEdges((edges) => edges.left === left && edges.right === right ? edges : { left, right });
+    };
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(nav);
+    Array.from(nav.children).forEach((link) => observer.observe(link));
+    nav.addEventListener('scroll', updateEdges, { passive: true });
+    updateEdges();
+
+    return () => {
+      observer.disconnect();
+      nav.removeEventListener('scroll', updateEdges);
+    };
+  }, []);
+
+  useEffect(() => {
+    const nav = modulesRef.current;
+    const current = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !current) return;
+
+    const viewport = nav.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    const gutter = 16;
+    if (item.left < viewport.left + gutter) {
+      nav.scrollLeft += item.left - viewport.left - gutter;
+    } else if (item.right > viewport.right - gutter) {
+      nav.scrollLeft += item.right - viewport.right + gutter;
+    }
   }, [activeTab]);
 
   useEffect(() => {
@@ -124,20 +151,22 @@ export function Navbar({
           </span>
           <span>IELTS Tutor</span>
         </button>
-        <nav className="workspace-links" aria-label="Modules" ref={modulesRef}>
-          {MAIN_LINKS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              className="workspace-nav-link"
-              aria-current={activeTab === id ? 'page' : undefined}
-              onClick={() => navigate(id)}
-            >
-              <Icon size={17} aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+        <div className="workspace-links-wrap" data-overflow-left={navEdges.left} data-overflow-right={navEdges.right}>
+          <nav className="workspace-links" aria-label="Modules" ref={modulesRef}>
+            {MAIN_LINKS.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className="workspace-nav-link"
+                aria-current={activeTab === id ? 'page' : undefined}
+                onClick={() => navigate(id)}
+              >
+                <Icon size={17} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
         <div className="workspace-topbar-actions">
           {!user && (
             <>

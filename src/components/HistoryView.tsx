@@ -131,9 +131,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
   if (totalTests === 0) {
     return (
-      <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 shadow-xs p-10 sm:p-14 text-center max-w-xl mx-auto my-8 space-y-6">
-        <div className="w-16 h-16 rounded-2xl bg-[#eff6ff] border border-[#2563eb]/20 flex items-center justify-center text-[#1d4ed8] mx-auto">
-          <History className="w-8 h-8 text-[#1d4ed8]" />
+      <div className="workspace-empty-state p-8 sm:p-14 max-w-xl mx-auto my-8 space-y-6">
+        <div className="workspace-empty-icon">
+          <History size={24} aria-hidden="true" />
         </div>
         <div>
           <h3 className="text-xl font-bold text-stone-900 mb-2">No Examination Records Found</h3>
@@ -141,19 +141,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             Your completed IELTS Reading tests and Writing evaluations will be automatically archived here with comprehensive band breakdowns and diagnostic reports.
           </p>
         </div>
-        <div className="flex items-center justify-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button
             onClick={onGoToReading}
-            className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#2563eb] hover:bg-[#1d4ed8] transition-all shadow-xs active:scale-95 cursor-pointer flex items-center gap-2"
+            className="study-button study-button--primary"
           >
-            <BookOpen className="w-4 h-4" />
+            <BookOpen size={16} aria-hidden="true" />
             <span>Practice Reading</span>
           </button>
           <button
             onClick={onGoToWriting}
-            className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-stone-800 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition-all shadow-xs active:scale-95 cursor-pointer flex items-center gap-2"
+            className="study-button study-button--quiet"
           >
-            <PenTool className="w-4 h-4 text-stone-700" />
+            <PenTool size={16} aria-hidden="true" />
             <span>Practice Writing</span>
           </button>
         </div>

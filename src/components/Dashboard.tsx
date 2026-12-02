@@ -816,7 +816,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="date"
                 value={examDate}
                 onChange={(e) => handleExamDateChange(e.target.value)}
-                className="mt-1 w-full rounded-xl border-2 border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1.5 text-sm font-semibold text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#247a68]/20 cursor-pointer"
+                className="mt-1 w-full rounded-xl border-2 border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1.5 text-sm font-semibold text-[#3c3c3c] cursor-pointer"
               />
             </div>
           </div>
@@ -1055,7 +1055,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           [skill]: Number(e.target.value),
                         }))
                       }
-                      className="mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] py-1.5 text-sm font-bold text-[#3c3c3c] text-center focus:outline-none focus:ring-2 focus:ring-[#247a68]/20 cursor-pointer"
+                      className="mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] py-1.5 text-sm font-bold text-[#3c3c3c] text-center cursor-pointer"
                     >
                       {Array.from({ length: 19 }, (_, i) => i * 0.5).map(
                         (b) => (
@@ -1099,15 +1099,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
         </div>
         {stats.activity.length === 0 ? (
-          <div className="mt-4 rounded-3xl border-2 border-dashed border-[#dcdfe4] py-10 text-center">
-            <History className="w-7 h-7 text-[#dcdfe4] mx-auto" />
-            <p className="mt-2 text-sm font-semibold text-[#6b6b6b]">
-              No tests yet
-            </p>
-            <p className="text-xs text-[#686868]">
-              Your Reading and Writing attempts will appear here.
-            </p>
-          </div>
+          <p className="mt-2 text-sm text-[var(--ui-muted)]">
+            No practice yet. Your Reading and Writing attempts will appear here.
+          </p>
         ) : (
           <ul className="mt-3 divide-y divide-[#f1f4f8]">
             {stats.activity.slice(0, 5).map((a) => (

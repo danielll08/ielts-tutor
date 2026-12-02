@@ -34,7 +34,7 @@ export function LibraryHero({ subject, title, description, stats, featured }: Li
         type="button"
         onClick={featured.onSelect}
         className="library-feature group"
-        aria-label={`Practise ${featured.title}`}
+        aria-label={subject === 'reading' ? `Practise passage: ${featured.title}` : `Practise ${featured.title}`}
       >
         <LessonCover
           src={featured.imageUrl}
@@ -48,7 +48,11 @@ export function LibraryHero({ subject, title, description, stats, featured }: Li
             <span className="library-feature-topic">{featured.label}</span>
             <span className="library-feature-title">{featured.title}</span>
           </span>
-          <span className="library-feature-arrow"><ArrowUpRight size={23} aria-hidden="true" /></span>
+          {subject === 'reading' ? (
+            <span className="library-feature-cta">Practise passage <ArrowUpRight size={16} aria-hidden="true" /></span>
+          ) : (
+            <span className="library-feature-arrow"><ArrowUpRight size={23} aria-hidden="true" /></span>
+          )}
         </span>
       </button>
     </section>
