@@ -98,18 +98,17 @@ export const SelectionLookupTooltip: React.FC<SelectionLookupTooltipProps> = ({ 
     >
       <button
         type="button"
-        onMouseDown={(e) => {
-          e.preventDefault(); // Prevent losing selection before click
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => {
           e.stopPropagation();
           onLookup(selectedWord);
           setSelectedWord(null);
           setCoords(null);
         }}
-        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1e40af] border border-stone-700 shadow-xl text-xs font-semibold text-white hover:bg-[#1d4ed8] transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer whitespace-nowrap ring-1 ring-white/10"
+        className="flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--ui-accent)] shadow-[var(--ui-shadow-lift)] text-xs font-semibold text-[var(--ui-on-accent)] hover:bg-[var(--ui-accent-hover)] transition-colors motion-reduce:transition-none active:scale-[0.98] cursor-pointer whitespace-nowrap ring-1 ring-white/10"
       >
-        <BookOpen className="w-3.5 h-3.5 text-brand-400" />
-        <span>Define: <strong className="text-white font-medium">"{selectedWord}"</strong></span>
-        <span className="text-[10px] text-stone-400 ml-0.5">OALD / CALD</span>
+        <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>Define: <strong className="font-medium">"{selectedWord}"</strong></span>
       </button>
     </div>
   );

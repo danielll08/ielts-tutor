@@ -301,12 +301,12 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         <button
           type="button"
           disabled
-          className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border-2 border-[#e5e7eb] bg-white px-4 text-sm font-extrabold text-[#3c3c3c] opacity-60 cursor-not-allowed"
+          className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-[var(--ui-field-line)] bg-[var(--ui-surface)] px-4 text-sm font-extrabold text-[var(--ui-muted)] cursor-not-allowed"
         >
           <GoogleGIcon />
           Continue with Google
         </button>
-        <p className="mt-1.5 text-center text-[11px] text-[#8a8a8a]">
+        <p className="mt-1.5 text-center text-[11px] text-[var(--ui-muted)]">
           Google sign-in is not set up yet.
         </p>
       </div>
@@ -322,8 +322,8 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         }`}
       />
       {verifying && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-full border-2 border-[#e5e7eb] bg-white text-sm font-bold text-[#6b6b6b]">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#2563eb]/30 border-t-[#2563eb]" />
+        <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-full border border-[var(--ui-field-line)] bg-[var(--ui-surface)] text-sm font-bold text-[var(--ui-muted)]">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--ui-line)] border-t-[var(--ui-accent)]" />
           Signing you in…
         </div>
       )}

@@ -9,7 +9,17 @@ Use the existing study workspace as the visual reference. The interface uses DM 
 | Heading text | `#203e38` |
 | Primary action | `#285c43` with white text |
 | Selected pane | `#deebe2` with `#1f4634` text |
-| Overview practice panel | `#deeee3` |
+| Shared tint and Overview practice panel | `#e7f0ea` |
+| Card and dialog surface | `#ffffff` |
+| Secondary surface | `#f0f4f2` |
+| Secondary text | `#55665e` |
+| Divider / interactive field border | `#dce5df` / `#afc1b5` |
+
+Use the shared CSS roles for workspace surfaces, catalog cards, navigation and dialogs. Spacing follows 4, 8, 12, 16, 24, 32 and 48 px. Use 10 px control corners, 14 px image corners, 22 px card and dialog corners and full rounding for compact labels. Cards use a soft shadow. Add a stronger shadow on card hover and dialogs. Primary controls use a 44 px minimum and a visible green focus outline.
+
+Dark parity follows the same roles with `#18221d` background, `#222f28` surface, `#eef2ef` text, `#e6f0e9` headings and the `#b5dabf` accent over `#182d21` text for primary buttons. Shared surfaces and dialogs inherit these tokens when the test room activates dark mode.
+
+Catalog heroes use a real cover photo paired with a readable caption on a flat tinted surface. On mobile, the caption and cover follow the catalog summary.
 
 Use the green accent for actions and selection. Use subdued green, red and neutral states for correct, incorrect and unanswered questions. Give each state a text label or accessible name.
 

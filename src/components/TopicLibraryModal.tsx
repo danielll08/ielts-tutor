@@ -34,18 +34,19 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-[#ffffff] rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-stone-200">
+    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div role="dialog" aria-modal="true" aria-labelledby="prompt-bank-title" className="ui-dialog max-w-3xl w-full flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="w-5 h-5 text-brand-600" />
-            <h2 className="text-lg font-bold text-stone-900">Official IELTS Writing Prompt Bank</h2>
+            <BookOpen className="w-5 h-5 text-[var(--ui-accent)]" />
+            <h2 id="prompt-bank-title" className="ui-dialog-title">Official IELTS Writing Prompt Bank</h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close writing prompt library"
-            className="text-stone-400 hover:text-stone-600 p-1.5 rounded-lg hover:bg-stone-200/50 transition-colors"
+            className="ui-dialog-close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -60,7 +61,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by keyword, topic or theme..."
-              className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-stone-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+              className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-stone-200 focus:border-[var(--ui-accent)] focus:ring-2 focus:ring-[var(--ui-tint)]"
             />
           </div>
 
@@ -135,7 +136,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
                       )}
                     </div>
                     {isSelected && (
-                      <span className="flex items-center gap-1 text-xs font-bold text-brand-600 bg-brand-100 px-2 py-0.5 rounded-full">
+                      <span className="flex items-center gap-1 text-xs font-bold text-[var(--ui-accent)] bg-brand-100 px-2 py-0.5 rounded-full">
                         <Check className="w-3.5 h-3.5" /> Selected
                       </span>
                     )}

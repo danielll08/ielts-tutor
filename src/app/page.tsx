@@ -486,8 +486,8 @@ export default function Home() {
               <div className="practice-library practice-library--writing reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
                 <LibraryHero
                   subject="writing"
-                  title="Find your words. Build your confidence."
-                  description="Turn an interesting idea into a stronger essay. Explore visual reports, real-world debates and letters, with detailed feedback to guide your next draft."
+                  title="IELTS Writing practice"
+                  description="Practise visual reports, essays and letters. Get feedback against the IELTS Writing criteria after submitting."
                   stats={[
                     { value: DEFAULT_TOPICS.length, label: 'Writing prompts' },
                     { value: history.length, label: 'Essays submitted' },
@@ -507,14 +507,14 @@ export default function Home() {
                   }}
                 />
 
-                {/* Section Toolbar: "Choose your writing challenge" + "+ Draft New Topic" */}
+                {/* Section Toolbar: "Browse writing prompts" + "+ Draft New Topic" */}
                 <div className="space-y-4 pt-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <h2 className="library-section-heading">
-                        Choose your writing challenge
+                        Browse writing prompts
                       </h2>
-                      <span className="text-xs text-[#5e7266]">
+                      <span className="text-xs text-[var(--ui-muted)]">
                         {searchedTopics.length} prompts
                       </span>
                     </div>
@@ -640,7 +640,7 @@ export default function Home() {
                                 className="library-button library-button--primary"
                                 title="Simulate official exam with countdown timer"
                               >
-                                <Clock className="w-3.5 h-3.5 text-white/90" />
+                                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Timed test</span>
                               </button>
 
@@ -781,7 +781,7 @@ export default function Home() {
                       </h2>
 
                       {/* Prompt wording styled like real paper booklet */}
-                      <div className="bg-stone-50 border-l-4 border-stone-800 rounded-r-lg p-4 text-stone-800 text-sm leading-relaxed whitespace-pre-line font-serif">
+                      <div className="bg-[var(--ui-subtle)] rounded-[var(--ui-radius-media)] p-4 text-[var(--ui-heading)] text-sm leading-relaxed whitespace-pre-line font-serif">
                         {selectedTopic.prompt}
                       </div>
 
@@ -936,11 +936,7 @@ export default function Home() {
       {examMode !== 'exam' && !isReadingExam && (
         <footer className="workspace-footer">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans">
-            <div className="flex items-center gap-2">
-              <span>IELTS Tutor</span>
-              <span className="workspace-footer-dot" aria-hidden="true">·</span>
-              <span>A little better, every day.</span>
-            </div>
+            <span>IELTS Tutor</span>
             <div>Your practice. Your pace.</div>
           </div>
         </footer>

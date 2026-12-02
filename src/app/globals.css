@@ -4,7 +4,37 @@
 
 :root {
   --background: #f5f7f7;
-  --foreground: #233d3b;
+  --foreground: #1c1917;
+  --ui-heading: #203e38;
+  --ui-muted: #55665e;
+  --ui-danger: #a23245;
+  --ui-caution: #78510b;
+  --ui-brand-panel: #285c43;
+  --ui-accent: var(--ui-brand-panel);
+  --ui-accent-hover: #204b36;
+  --ui-on-accent: #ffffff;
+  --ui-tint: #e7f0ea;
+  --ui-surface: #ffffff;
+  --ui-subtle: #f0f4f2;
+  --ui-line: #dce5df;
+  --ui-field-line: #afc1b5;
+  --ui-overlay: rgb(19 32 25 / 52%);
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 24px;
+  --ui-space-6: 32px;
+  --ui-space-7: 48px;
+  --ui-radius-control: 10px;
+  --ui-radius-media: 14px;
+  --ui-radius-card: 22px;
+  --ui-radius-pill: 999px;
+  --ui-shadow: 0 1px 2px rgb(23 54 38 / 4%), 0 8px 24px -14px rgb(23 54 38 / 19%);
+  --ui-shadow-lift: 0 12px 32px -14px rgb(23 54 38 / 28%);
+  --ui-shadow-dialog: 0 24px 72px -18px rgb(14 32 23 / 38%);
+  --ui-display: 'DM Serif Display', Georgia, serif;
+  --ui-fast: 160ms ease;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --primary-light: #eff6ff;
@@ -194,3 +224,74 @@ html.dark .hl-evidence { background-color: rgba(250, 214, 70, 0.18); box-shadow:
 }
 .animate-shake { animation: shake 0.6s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .animate-shake { animation: none; } }
+
+.ui-dialog-overlay {
+  background: var(--ui-overlay);
+  backdrop-filter: blur(3px);
+  padding-block: max(var(--ui-space-3), env(safe-area-inset-top)) max(var(--ui-space-3), env(safe-area-inset-bottom));
+}
+.ui-dialog {
+  min-width: 0;
+  max-height: min(90dvh, 920px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-surface);
+  color: var(--foreground);
+  box-shadow: var(--ui-shadow-dialog);
+}
+.ui-dialog-title {
+  color: var(--ui-heading);
+  font-family: var(--ui-display);
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.ui-dialog-brand {
+  background: var(--ui-brand-panel);
+  color: #fff;
+}
+.ui-dialog :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  min-height: 44px;
+  border-color: var(--ui-field-line);
+  background-color: var(--ui-surface);
+  color: var(--foreground);
+  font-size: 16px;
+}
+.ui-dialog :is(input, select, textarea)::placeholder {
+  color: var(--ui-muted);
+}
+.ui-dialog-close {
+  display: inline-grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-subtle);
+  color: var(--ui-muted);
+  cursor: pointer;
+  transition: background-color var(--ui-fast), transform var(--ui-fast);
+}
+.ui-dialog-close:hover {
+  background: var(--ui-tint);
+  color: var(--ui-heading);
+}
+.ui-dialog-close:active {
+  transform: scale(0.96);
+}
+:is(.workspace-shell, .ui-dialog) :focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-dialog-overlay,
+  .ui-dialog-close,
+  .ui-dialog button {
+    animation: none;
+    transition: none;
+  }
+}

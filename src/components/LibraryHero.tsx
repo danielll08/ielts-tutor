@@ -49,8 +49,6 @@ export function LibraryHero({ subject, title, description, stats, featured }: Li
           sizes="(max-width: 767px) 100vw, 560px"
           priority
         />
-        <span className="library-feature-shade" aria-hidden="true" />
-        <span className="library-feature-label">Featured {subject === 'reading' ? 'passage' : 'prompt'}</span>
         <span className="library-feature-copy">
           <span>
             <span className="library-feature-topic">{featured.label}</span>

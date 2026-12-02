@@ -103,21 +103,21 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#3c3c3c]/40 backdrop-blur-sm p-4">
+    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="w-full max-w-xl rounded-3xl bg-[#ffffff] shadow-2xl border border-[#e5e7eb] p-6 sm:p-8 max-h-[92vh] overflow-y-auto"
+        className="ui-dialog w-full max-w-xl p-5 sm:p-8"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1d4ed8]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ui-accent)]">
             Step {step} of 3
           </p>
           <button
             type="button"
             onClick={handleSkip}
-            className="text-xs font-semibold text-[#8a8a8a] hover:text-[#3c3c3c] transition-colors cursor-pointer"
+            className="text-xs font-semibold text-[var(--ui-muted)] hover:text-[#3c3c3c] transition-colors cursor-pointer"
           >
             Skip for now
           </button>
@@ -128,7 +128,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
             <span
               key={segment}
               className={`h-1.5 flex-1 rounded-full ${
-                segment <= step ? 'bg-[#2563eb]' : 'bg-[#e5e7eb]'
+                segment <= step ? 'bg-[var(--ui-accent)]' : 'bg-[#e5e7eb]'
               }`}
             />
           ))}
@@ -136,10 +136,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
 
         {step === 1 && (
           <div className="mt-7">
-            <h2 id="onboarding-title" className="font-display text-2xl font-semibold text-[#3c3c3c]">
+            <h2 id="onboarding-title" className="ui-dialog-title">
               What band are you aiming for?
             </h2>
-            <p className="mt-1 text-sm text-[#8a8a8a]">Pick the score you are working towards.</p>
+            <p className="mt-1 text-sm text-[var(--ui-muted)]">Pick the score you are working towards.</p>
 
             <div className="mt-5 grid grid-cols-4 gap-2">
               {BANDS.map((band) => {
@@ -151,8 +151,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     onClick={() => setTargetBand(band)}
                     className={`h-11 rounded-xl text-sm font-bold tabular-nums border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#2563eb] text-white border-[#2563eb]'
-                        : 'bg-[#ffffff] text-[#3c3c3c] border-[#e5e7eb] hover:border-[#bfdbfe] hover:bg-[#eff6ff]'
+                        ? 'bg-[var(--ui-accent)] text-[var(--ui-on-accent)] border-[#2563eb]'
+                        : 'bg-[#ffffff] text-[#3c3c3c] border-[var(--ui-line)] hover:border-[var(--ui-field-line)] hover:bg-[var(--ui-tint)]'
                     }`}
                   >
                     {band.toFixed(1)}
@@ -165,20 +165,20 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
 
         {step === 2 && (
           <div className="mt-7">
-            <h2 id="onboarding-title" className="font-display text-2xl font-semibold text-[#3c3c3c]">
+            <h2 id="onboarding-title" className="ui-dialog-title">
               When is your exam?
             </h2>
-            <p className="mt-1 text-sm text-[#8a8a8a]">We will shape your weekly plan around the date.</p>
+            <p className="mt-1 text-sm text-[var(--ui-muted)]">We will shape your weekly plan around the date.</p>
 
             <div className="mt-4">
               <label
                 htmlFor="onboarding-exam-date"
-                className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5"
+                className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ui-muted)] mb-1.5"
               >
                 Exam date
               </label>
               <div className="relative">
-                <CalendarDays className="w-4 h-4 text-[#8a8a8a] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <CalendarDays className="w-4 h-4 text-[var(--ui-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="onboarding-exam-date"
                   type="date"
@@ -186,10 +186,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                   min={todayInput()}
                   disabled={noExam}
                   onChange={(event) => setExamDate(event.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] pl-9 pr-3 text-sm text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-11 w-full rounded-xl border border-[var(--ui-line)] bg-[#ffffff] pl-9 pr-3 text-sm text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[var(--ui-accent)]/20 focus:border-[var(--ui-accent)] disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
-              <label className="mt-2.5 inline-flex items-center gap-2 text-xs font-medium text-[#6b6b6b] cursor-pointer">
+              <label className="mt-2.5 inline-flex items-center gap-2 text-xs font-medium text-[var(--ui-muted)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={noExam}
@@ -203,7 +203,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
               </label>
             </div>
 
-            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b]">
+            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ui-muted)]">
               Your current level
             </p>
             <div className="mt-2 space-y-2">
@@ -216,24 +216,24 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     onClick={() => setLevel(item.id)}
                     className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#2563eb] bg-[#eff6ff]'
-                        : 'border-[#e5e7eb] bg-[#ffffff] hover:border-[#bfdbfe]'
+                        ? 'border-[#2563eb] bg-[var(--ui-tint)]'
+                        : 'border-[var(--ui-line)] bg-[#ffffff] hover:border-[var(--ui-field-line)]'
                     }`}
                   >
                     <span>
                       <span
                         className={`block text-sm font-bold ${
-                          isSelected ? 'text-[#1d4ed8]' : 'text-[#3c3c3c]'
+                          isSelected ? 'text-[var(--ui-accent)]' : 'text-[#3c3c3c]'
                         }`}
                       >
                         {item.title}
                       </span>
-                      <span className="block text-xs text-[#8a8a8a]">{item.desc}</span>
+                      <span className="block text-xs text-[var(--ui-muted)]">{item.desc}</span>
                     </span>
                     <span
                       className={`w-4 h-4 rounded-full border flex-shrink-0 ${
                         isSelected
-                          ? 'bg-[#2563eb] border-[#2563eb]'
+                          ? 'bg-[var(--ui-accent)] border-[#2563eb]'
                           : 'border-[#cfd4da] bg-[#ffffff]'
                       }`}
                     />
@@ -246,10 +246,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
 
         {step === 3 && (
           <div className="mt-7">
-            <h2 id="onboarding-title" className="font-display text-2xl font-semibold text-[#3c3c3c]">
+            <h2 id="onboarding-title" className="ui-dialog-title">
               What should we focus on?
             </h2>
-            <p className="mt-1 text-sm text-[#8a8a8a]">We will put the extra practice where it counts.</p>
+            <p className="mt-1 text-sm text-[var(--ui-muted)]">We will put the extra practice where it counts.</p>
 
             <div className="mt-4 grid grid-cols-3 gap-2">
               {FOCUSES.map((item) => {
@@ -261,18 +261,18 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                     onClick={() => setFocus(item.id)}
                     className={`rounded-xl border px-3 py-4 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#2563eb] bg-[#eff6ff]'
-                        : 'border-[#e5e7eb] bg-[#ffffff] hover:border-[#bfdbfe]'
+                        ? 'border-[#2563eb] bg-[var(--ui-tint)]'
+                        : 'border-[var(--ui-line)] bg-[#ffffff] hover:border-[var(--ui-field-line)]'
                     }`}
                   >
                     <span
                       className={`block text-sm font-bold ${
-                        isSelected ? 'text-[#1d4ed8]' : 'text-[#3c3c3c]'
+                        isSelected ? 'text-[var(--ui-accent)]' : 'text-[#3c3c3c]'
                       }`}
                     >
                       {item.title}
                     </span>
-                    <span className="mt-1 block text-[11px] leading-snug text-[#8a8a8a]">
+                    <span className="mt-1 block text-[11px] leading-snug text-[var(--ui-muted)]">
                       {item.desc}
                     </span>
                   </button>
@@ -280,10 +280,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
               })}
             </div>
 
-            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b]">
+            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ui-muted)]">
               Daily goal
             </p>
-            <div className="mt-2 inline-flex rounded-xl border border-[#e5e7eb] bg-[#f7f9fc] p-1">
+            <div className="mt-2 inline-flex rounded-xl border border-[var(--ui-line)] bg-[var(--ui-subtle)] p-1">
               {[1, 2, 3].map((goal) => (
                 <button
                   key={goal}
@@ -291,15 +291,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
                   onClick={() => setDailyGoal(goal)}
                   className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     dailyGoal === goal
-                      ? 'bg-[#2563eb] text-white'
-                      : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
+                      ? 'bg-[var(--ui-accent)] text-[var(--ui-on-accent)]'
+                      : 'text-[var(--ui-muted)] hover:text-[#3c3c3c]'
                   }`}
                 >
                   {goal}
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-[#8a8a8a]">
+            <p className="mt-1.5 text-[11px] text-[var(--ui-muted)]">
               {dailyGoal} test{dailyGoal === 1 ? '' : 's'} per day
             </p>
           </div>
@@ -318,7 +318,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
           <button
             type="button"
             onClick={() => setStep((current) => Math.max(1, current - 1))}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] hover:bg-[#f7f9fc] transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-[var(--ui-muted)] hover:text-[#3c3c3c] hover:bg-[var(--ui-subtle)] transition-colors cursor-pointer ${
               step === 1 ? 'invisible' : ''
             }`}
           >
@@ -330,7 +330,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ open, user, 
             type="button"
             onClick={next}
             disabled={!canContinue}
-            className="btn-3d px-5 py-2.5 rounded-xl bg-[#2563eb] border-[#1d4ed8] text-white text-sm font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-3d px-5 py-2.5 rounded-xl bg-[var(--ui-accent)] border-[#1d4ed8] text-[var(--ui-on-accent)] text-sm font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {step === 3 ? 'Start practising' : 'Continue'}
           </button>

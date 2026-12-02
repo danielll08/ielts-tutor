@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 
 type HeroTone = 'green' | 'blue' | 'purple' | 'orange' | 'yellow';
 
@@ -13,14 +13,6 @@ interface EditorialHeroProps {
   icon?: React.ReactNode;
 }
 
-const TONES: Record<HeroTone, string> = {
-  green: '#4e8062',
-  blue: '#4d8281',
-  purple: '#8b77a4',
-  orange: '#b58b65',
-  yellow: '#a38f53',
-};
-
 export const EditorialHero: React.FC<EditorialHeroProps> = ({
   kicker,
   title,
@@ -28,13 +20,9 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
   actions,
   aside,
   stats,
-  tone = 'green',
   icon,
 }) => (
-  <section
-    className="editorial-hero"
-    style={{ '--hero-accent': TONES[tone] } as React.CSSProperties}
-  >
+  <section className="editorial-hero">
     <div
       className={
         aside
