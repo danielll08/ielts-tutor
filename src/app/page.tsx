@@ -187,6 +187,8 @@ export default function Home() {
     setActiveTab(tab);
     if (tab === 'writing' && params.get('exam') === '1') {
       setSelectedTopic(FEATURED_WRITING_TOPIC);
+      setIsTimedMode(true);
+      setEssay(loadWritingDrafts()[FEATURED_WRITING_TOPIC.id] || '');
       setExamMode('exam');
     }
   }, []);
@@ -236,6 +238,7 @@ export default function Home() {
   };
 
   const handleStartExamWithMode = (topic: IELTSTopic, isTimed: boolean) => {
+    setActiveTab('writing');
     setSelectedTopic(topic);
     setIsTimedMode(isTimed);
     setEssay(loadWritingDrafts()[topic.id] || '');
