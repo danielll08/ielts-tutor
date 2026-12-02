@@ -198,8 +198,12 @@ export default function Home() {
     const modal = new URLSearchParams(window.location.search).get('modal');
     if (modal === 'dictionary') setIsDictionaryOpen(true);
     if (modal === 'settings') setIsSettingsOpen(true);
-    if (modal === 'topics') setIsTopicModalOpen(true);
+    if (modal === 'topics') {
+      setActiveTab('writing');
+      setIsTopicModalOpen(true);
+    }
     if (modal === 'mode') {
+      setActiveTab('writing');
       setPendingTopic(FEATURED_WRITING_TOPIC);
       setIsModeModalOpen(true);
     }

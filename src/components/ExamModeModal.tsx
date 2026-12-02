@@ -3,6 +3,7 @@
 import React from 'react';
 import { Clock, BookOpen, X, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { IELTSTopic } from '@/types/ielts';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 interface ExamModeModalProps {
   isOpen: boolean;
@@ -17,16 +18,18 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
   topic,
   onSelectMode,
 }) => {
+  const { dialogRef, onOverlayMouseDown } = useDialogA11y(isOpen, onClose);
+
   if (!isOpen || !topic) return null;
 
   return (
-    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={onOverlayMouseDown}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="exam-mode-title"
         className="ui-dialog harmonize w-full max-w-lg p-5 sm:p-7 space-y-5"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-stone-100">
@@ -51,6 +54,7 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
           {/* Option 1: Timed Exam */}
           <button
             type="button"
+            data-dialog-autofocus
             onClick={() => {
               onSelectMode(true);
               onClose();

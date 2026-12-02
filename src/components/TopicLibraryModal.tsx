@@ -5,6 +5,7 @@ import { IELTSTopic } from '@/types/ielts';
 import { DEFAULT_TOPICS } from '@/data/defaultTopics';
 import { LessonCover } from './LessonCover';
 import { BookOpen, Search, X, Check, Clock, FileText, BarChart2 } from 'lucide-react';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 interface TopicLibraryModalProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
 }) => {
   const [filterType, setFilterType] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const { dialogRef, onOverlayMouseDown } = useDialogA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -34,8 +36,8 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
   });
 
   return (
-    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div role="dialog" aria-modal="true" aria-labelledby="prompt-bank-title" className="ui-dialog harmonize max-w-3xl w-full flex flex-col">
+    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200" onMouseDown={onOverlayMouseDown}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="prompt-bank-title" className="ui-dialog harmonize max-w-3xl w-full flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
           <div className="flex items-center gap-2.5">
@@ -58,6 +60,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              data-dialog-autofocus
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by keyword, topic or theme..."
@@ -88,7 +91,7 @@ export const TopicLibraryModal: React.FC<TopicLibraryModalProps> = ({
         </div>
 
         {/* Topic List */}
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start auto-rows-max">
           {filteredTopics.length === 0 ? (
             <div className="text-center py-12 text-stone-400">
               <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-50" />

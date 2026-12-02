@@ -6,6 +6,7 @@ import { DictionaryLookupResult, DictionarySense } from '@/types/dictionary';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
 import { VOCAB_ENRICHMENT } from '@/data/vocabEnrichment';
 import { SavedVocabWord } from '@/types/reading';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 interface DictionaryModalProps {
   isOpen: boolean;
@@ -204,8 +205,8 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
   const [history, setHistory] = useState<string[]>([]);
   const [showSuggest, setShowSuggest] = useState(false);
   const [savedTerms, setSavedTerms] = useState<string[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
   const requestRef = useRef(0);
+  const { dialogRef, onOverlayMouseDown } = useDialogA11y(isOpen, onClose);
 
   useEffect(() => {
     setHistory(readJSON<string[]>(HISTORY_KEY, []));
@@ -218,19 +219,9 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
     if (w) {
       setQuery(w);
       lookup(w);
-    } else {
-      setTimeout(() => inputRef.current?.focus(), 80);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialWord]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
 
   const remember = (word: string) => {
     setHistory((prev) => {
@@ -348,10 +339,10 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
     : undefined;
 
   return (
-    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6" onClick={onClose}>
+    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6" onMouseDown={onOverlayMouseDown}>
       <div
+        ref={dialogRef}
         className="ui-dialog harmonize w-full max-w-5xl flex flex-col"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Dictionary"
@@ -367,7 +358,7 @@ export const DictionaryModal: React.FC<DictionaryModalProps> = ({ isOpen, onClos
           >
             <Search className="w-5 h-5 text-stone-400 absolute left-4 pointer-events-none" />
             <input
-              ref={inputRef}
+              data-dialog-autofocus
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Eye, EyeOff, GraduationCap, X } from 'lucide-react';
 import { PublicUser, signIn, signUp } from '@/lib/auth';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 interface AuthModalProps {
   open: boolean;
@@ -41,6 +42,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const { dialogRef, onOverlayMouseDown } = useDialogA11y(open, onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -60,23 +62,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }, 60);
     return () => window.clearTimeout(timer);
   }, [open, mode]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open, onClose]);
 
   const strength = useMemo(() => {
     if (!password) return 0;
@@ -122,11 +107,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <div
       className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      onMouseDown={onOverlayMouseDown}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-title"
@@ -232,6 +216,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <input
                   id="auth-name"
                   ref={nameRef}
+                  data-dialog-autofocus
                   type="text"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
@@ -249,6 +234,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <input
                 id="auth-email"
                 ref={emailRef}
+                data-dialog-autofocus
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Key, Eye, EyeOff, Save, CheckCircle, AlertTriangle, ExternalLink, X } from 'lucide-react';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [currentKey, setCurrentKey] = useState(apiKey);
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
+  const { dialogRef, onOverlayMouseDown } = useDialogA11y(isOpen, onClose);
 
   useEffect(() => {
     setCurrentKey(apiKey);
@@ -36,8 +38,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div role="dialog" aria-modal="true" aria-labelledby="api-settings-title" className="ui-dialog harmonize max-w-lg w-full">
+    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200" onMouseDown={onOverlayMouseDown}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="api-settings-title" className="ui-dialog harmonize max-w-lg w-full">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
           <div className="flex items-center gap-2">
             <Key className="w-5 h-5 text-[var(--ui-accent)]" />
@@ -61,6 +63,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="relative">
               <input
                 id="anthropic-api-key"
+                data-dialog-autofocus
                 type={showKey ? 'text' : 'password'}
                 value={currentKey}
                 onChange={(e) => setCurrentKey(e.target.value)}
