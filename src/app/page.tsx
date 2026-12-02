@@ -203,6 +203,12 @@ export default function Home() {
     }
   }, []);
 
+  // Surface saved essay drafts on catalog cards ("Resume draft")
+  const [writingDraftIds, setWritingDraftIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (examMode === 'catalog') setWritingDraftIds(new Set(Object.keys(loadWritingDrafts())));
+  }, [examMode]);
+
   // Autosave the essay draft for the open task, and warn before closing the tab mid-exam
   useEffect(() => {
     if (examMode !== 'exam') return;
@@ -645,6 +651,16 @@ export default function Home() {
                                 </div>
                               )}
 
+                              {/* Saved draft */}
+                              {writingDraftIds.has(item.id) && (
+                                <div>
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--ui-subtle)] text-[11px] font-bold text-[var(--ui-muted)]">
+                                    <FileText className="w-3 h-3" />
+                                    Draft saved
+                                  </span>
+                                </div>
+                              )}
+
                               {/* Title */}
                               <h3 className="lesson-card-title">
                                 <button type="button" onClick={() => handlePromptSelectMode(item)} className="lesson-title-button">
@@ -678,10 +694,10 @@ export default function Home() {
                                 type="button"
                                 onClick={() => handleStartExamWithMode(item, false)}
                                 className="library-button"
-                                title="Self-paced practice without time limits"
+                                title={writingDraftIds.has(item.id) ? 'Continue your saved draft' : 'Self-paced practice without time limits'}
                               >
                                 <BookOpen className="w-3.5 h-3.5 text-[var(--ui-muted)]" />
-                                <span>Practice</span>
+                                <span>{writingDraftIds.has(item.id) ? 'Resume draft' : 'Practice'}</span>
                               </button>
                             </div>
                           </div>

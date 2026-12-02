@@ -366,7 +366,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
     <div className="study-dashboard harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
       <header className="dashboard-welcome">
         <div>
-          {user && <p className="dashboard-greeting">{`Welcome back, ${firstName}`}</p>}
+          {user && (
+            <p className="dashboard-greeting">
+              {`${
+                Date.now() - new Date(user.createdAt).getTime() < 24 * 60 * 60 * 1000
+                  ? 'Welcome'
+                  : 'Welcome back'
+              }, ${firstName}`}
+            </p>
+          )}
           <h1>Your IELTS practice</h1>
         </div>
         <button
