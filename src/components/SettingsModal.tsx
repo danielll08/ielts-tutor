@@ -36,16 +36,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-[#ffffff] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-stone-200">
+    <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div role="dialog" aria-modal="true" aria-labelledby="api-settings-title" className="ui-dialog harmonize max-w-lg w-full">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
           <div className="flex items-center gap-2">
-            <Key className="w-5 h-5 text-brand-600" />
-            <h2 className="text-lg font-bold text-stone-800">Claude API Credentials</h2>
+            <Key className="w-5 h-5 text-[var(--ui-accent)]" />
+            <h2 id="api-settings-title" className="ui-dialog-title">Claude API Credentials</h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 p-1.5 rounded-lg hover:bg-stone-200/50 transition-colors"
+            aria-label="Close dialog"
+            className="ui-dialog-close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -53,20 +55,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         <div className="p-6 space-y-5">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">
+            <label htmlFor="anthropic-api-key" className="block text-sm font-semibold text-stone-700 mb-2">
               Anthropic API Key
             </label>
             <div className="relative">
               <input
+                id="anthropic-api-key"
                 type={showKey ? 'text' : 'password'}
                 value={currentKey}
                 onChange={(e) => setCurrentKey(e.target.value)}
                 placeholder="sk-ant-..."
-                className="w-full px-4 py-2.5 pr-11 rounded-xl border border-stone-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 text-sm font-mono transition-all"
+                className="w-full px-4 py-2.5 pr-11 rounded-xl border border-stone-300 focus:border-[var(--ui-accent)] focus:ring-2 focus:ring-[var(--ui-tint)] text-sm font-mono transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowKey(!showKey)}
+                aria-label={showKey ? "Hide API key" : "Show API key"}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
               >
                 {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -78,19 +82,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 href="https://console.anthropic.com/settings/keys"
                 target="_blank"
                 rel="noreferrer"
-                className="text-brand-600 hover:underline font-medium inline-flex items-center gap-0.5"
+                className="text-[var(--ui-accent)] hover:underline font-medium inline-flex items-center gap-0.5"
               >
                 Obtain key on Anthropic Console <ExternalLink className="w-3 h-3" />
               </a>
             </p>
           </div>
 
-          <div className="bg-brand-50/70 border border-brand-200 rounded-xl p-3.5 flex items-start gap-3 text-xs text-brand-950">
-            <AlertTriangle className="w-4 h-4 text-brand-600 mt-0.5 flex-shrink-0" />
+          <div className="bg-[var(--ui-tint)] rounded-xl p-3.5 flex items-start gap-3 text-xs text-[var(--ui-heading)]">
+            <AlertTriangle className="w-4 h-4 text-[var(--ui-accent)] mt-0.5 flex-shrink-0" />
             <div>
               <p className="font-semibold mb-0.5">Secure Local Storage</p>
               <p>
-                Your API Key is kept in your browser's local storage and used exclusively to communicate with Claude Sonnet 5.5 for IELTS evaluation. You can also define <code className="bg-brand-100 px-1 py-0.5 rounded font-mono">ANTHROPIC_API_KEY</code> directly in <code className="bg-brand-100 px-1 py-0.5 rounded font-mono">.env.local</code>.
+                Your API Key is kept in your browser's local storage and used exclusively to communicate with Claude Sonnet 5.5 for IELTS evaluation. You can also define <code className="bg-[var(--ui-surface)] px-1 py-0.5 rounded font-mono">ANTHROPIC_API_KEY</code> directly in <code className="bg-[var(--ui-surface)] px-1 py-0.5 rounded font-mono">.env.local</code>.
               </p>
             </div>
           </div>
@@ -99,17 +103,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="flex items-center justify-end gap-3 px-6 py-4 bg-stone-50 border-t border-stone-100">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-stone-600 hover:bg-stone-200/60 rounded-xl transition-colors"
+            className="min-h-11 px-4 py-2 text-sm font-medium text-stone-600 hover:bg-stone-200/60 rounded-xl transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={saved}
-            className={`flex items-center gap-2 px-5 py-2 text-sm font-bold rounded-xl text-white shadow-sm transition-all ${
+            className={`flex items-center gap-2 min-h-11 px-4 sm:px-5 py-2 text-sm font-bold rounded-xl shadow-sm transition-all ${
               saved
-                ? 'bg-emerald-600'
-                : 'bg-brand-600 hover:bg-brand-700 active:scale-95'
+                ? 'bg-emerald-700 text-white'
+                : 'bg-[var(--ui-accent)] text-[var(--ui-on-accent)] hover:bg-[var(--ui-accent-hover)] active:scale-[0.98]'
             }`}
           >
             {saved ? (

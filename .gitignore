@@ -32,3 +32,6 @@ next-env.d.ts
 
 # Local UI verification evidence
 /.ui-gate/
+
+# Scratch
+/.tmp/

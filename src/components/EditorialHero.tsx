@@ -1,9 +1,10 @@
-﻿import React from 'react';
+import React from 'react';
 
 type HeroTone = 'green' | 'blue' | 'purple' | 'orange' | 'yellow';
 
 interface EditorialHeroProps {
-  kicker: string;
+  /** Legacy eyebrow label — no longer rendered (craft floor bans kickers). */
+  kicker?: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
@@ -13,28 +14,15 @@ interface EditorialHeroProps {
   icon?: React.ReactNode;
 }
 
-const TONES: Record<HeroTone, string> = {
-  green: '#4e8062',
-  blue: '#4d8281',
-  purple: '#8b77a4',
-  orange: '#b58b65',
-  yellow: '#a38f53',
-};
-
 export const EditorialHero: React.FC<EditorialHeroProps> = ({
-  kicker,
   title,
   subtitle,
   actions,
   aside,
   stats,
-  tone = 'green',
   icon,
 }) => (
-  <section
-    className="editorial-hero"
-    style={{ '--hero-accent': TONES[tone] } as React.CSSProperties}
-  >
+  <section className="editorial-hero">
     <div
       className={
         aside
@@ -47,10 +35,6 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
           icon ? 'editorial-hero-copy sm:pr-20' : 'editorial-hero-copy'
         }
       >
-        <span className="editorial-hero-kicker">
-          {icon && <span aria-hidden="true">{icon}</span>}
-          {kicker}
-        </span>
         <h1>{title}</h1>
         {subtitle && <p className="editorial-hero-subtitle">{subtitle}</p>}
         {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}

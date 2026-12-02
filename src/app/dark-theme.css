@@ -199,3 +199,55 @@ html.dark .hover\:text-\[\#4b4b4b\]:hover { color: hsl(0 0% 79.4%); }
 html.dark .hover\:border-\[\#cfd4da\]:hover { border-color: hsl(213 0% 25.3%); }
 html.dark .focus\:bg-\[\#ffffff\]:focus { background-color: hsl(0 0% 11.5%); }
 
+
+/* Shared practice surfaces and dialogs use the same roles in both themes. */
+html.dark {
+  color-scheme: dark;
+  --background: #18221d;
+  --foreground: #eef2ef;
+  --ui-heading: #e6f0e9;
+  --ui-muted: #b7c7bc;
+  --ui-danger: #ffb0b7;
+  --ui-caution: #f1ce8a;
+  --ui-accent: #b5dabf;
+  --ui-accent-hover: #cae7d0;
+  --ui-on-accent: #182d21;
+  --ui-tint: #2c4337;
+  --ui-surface: #222f28;
+  --ui-subtle: #293931;
+  --ui-line: #3c5145;
+  --ui-field-line: #6a8575;
+  --ui-overlay: rgb(7 13 9 / 72%);
+  --ui-accent-deep: #1c3a2b;
+  --ui-selected: #33523f;
+  --ui-selected-text: #e4f2e8;
+  --ui-success: #8cc29b;
+  --ui-success-tint: #2b4133;
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / 16%), 0 8px 24px -14px rgb(0 0 0 / 48%);
+  --ui-shadow-lift: 0 12px 32px -14px rgb(0 0 0 / 55%);
+  --ui-shadow-dialog: 0 24px 72px -18px rgb(0 0 0 / 68%);
+}
+
+html.dark .workspace-shell,
+html.dark .ui-dialog {
+  color: var(--foreground);
+  background: var(--background);
+}
+html.dark .ui-dialog {
+  background: var(--ui-surface);
+}
+html.dark .ui-dialog :is(.bg-\[\#ffffff\], .bg-\[\#f7f9fc\], .bg-stone-50) {
+  background-color: var(--ui-subtle);
+}
+html.dark .ui-dialog :is(.border-stone-100, .border-stone-200, .border-stone-300, .border-\[\#e5e7eb\]) {
+  border-color: var(--ui-line);
+}
+html.dark .workspace-shell :is(.dashboard-panel, .dashboard-achievements) .text-stone-500,
+html.dark .ui-dialog :is(.text-stone-400, .text-stone-500, .text-stone-600, .text-\[\#6b6b6b\], .text-\[\#8a8a8a\]) {
+  color: var(--ui-muted);
+}
+html.dark .ui-dialog :is(.text-stone-700, .text-stone-800, .text-stone-900, .text-\[\#3c3c3c\]) {
+  color: var(--foreground);
+}
+
+/* Metric chips already use the tint family in both themes. */

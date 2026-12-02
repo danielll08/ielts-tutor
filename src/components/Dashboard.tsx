@@ -363,10 +363,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const nextIdx = journey.findIndex((s) => !s.done);
 
   return (
-    <div className="study-dashboard max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+    <div className="study-dashboard harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
       <header className="dashboard-welcome">
         <div>
-          {user && <p className="dashboard-greeting">{`Welcome back, ${firstName}`}</p>}
+          {user && (
+            <p className="dashboard-greeting">
+              {`${
+                Date.now() - new Date(user.createdAt).getTime() < 24 * 60 * 60 * 1000
+                  ? 'Welcome'
+                  : 'Welcome back'
+              }, ${firstName}`}
+            </p>
+          )}
           <h1>Your IELTS practice</h1>
         </div>
         <button
@@ -382,10 +390,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="dashboard-main-row">
         <section className="dashboard-banner">
           <div className="dashboard-banner-copy">
-            <span className="dashboard-banner-label">
-              <span aria-hidden="true" />
-              Your daily practice
-            </span>
             <h2>
               {expiredDraft ? 'Your timed practice ended' : readingDraft ? 'Pick up where you left off' : 'Start with a Reading passage'}
             </h2>
@@ -445,7 +449,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <aside className="dashboard-goal">
           <div className="dashboard-goal-heading">
             <Target size={17} aria-hidden="true" />
-            <span>Aim a little higher</span>
+            <span>Band goal</span>
           </div>
           <div className="dashboard-goal-ring">
             <svg viewBox="0 0 140 140" aria-hidden="true">
@@ -454,7 +458,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 cy="70"
                 r="60"
                 fill="none"
-                stroke="#edf1ee"
+                stroke="var(--ui-line)"
                 strokeWidth="6"
               />
             </svg>
@@ -559,17 +563,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <section className="dashboard-focus-section" aria-label="Practice areas">
         <div className="dashboard-section-heading">
           <div>
-            <h2>What will you explore today?</h2>
-            <p>Follow your curiosity. Find your focus.</p>
+            <h2>Practice by skill</h2>
           </div>
-          <span>At your own pace</span>
         </div>
         <div className="dashboard-focus-grid">
           {[
             {
               name: 'Reading',
               description:
-                'New ideas. Different perspectives. Sharper reading.',
+                'Read passages and practise IELTS question types.',
               stat: `${stats.readingCount} passages completed`,
               count: `${DEFAULT_READING_PASSAGES.length} passages`,
               Icon: BookOpen,
@@ -579,7 +581,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             },
             {
               name: 'Writing',
-              description: 'Find your voice, then make every word count.',
+              description: 'Practise Task 1 reports and Task 2 essays.',
               stat: `${stats.writingCount} essays completed`,
               count: `${DEFAULT_TOPICS.length} prompts`,
               Icon: PenTool,
@@ -589,9 +591,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
             },
             {
               name: 'Vocabulary',
-              description: 'Discover the words you’ll want to use again.',
+              description: 'Review saved words in their original context.',
               stat: 'Flashcards & matching practice',
-              count: 'Your word bank',
+              count: '',
               Icon: Layers,
               onClick: onGoVocab,
               image: '/images/library/language-extinction.webp',
@@ -599,9 +601,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
             },
             {
               name: 'Study guides',
-              description: 'Understand the method behind a good answer.',
+              description: 'Learn a method and work through an example.',
               stat: 'Strategies, examples & common traps',
-              count: 'A clearer method',
+              count: '',
               Icon: GraduationCap,
               onClick: onGoGuides,
               image: '/images/library/university-education.webp',
@@ -630,7 +632,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     src={image}
                     sizes="(max-width: 639px) 50vw, (max-width:1279px) 40vw, 300px"
                   />
-                  <span className="dashboard-focus-count">{count}</span>
+                  {count && <span className="dashboard-focus-count">{count}</span>}
                 </span>
                 <span className="dashboard-focus-body">
                   <span className="dashboard-focus-title">

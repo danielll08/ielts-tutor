@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -122,12 +122,7 @@ export function Navbar({
           <span className="workspace-brand-mark">
             <BookOpen size={21} aria-hidden="true" />
           </span>
-          <span>
-            IELTS Tutor
-            <span className="workspace-brand-subtitle">
-              A little better, every day.
-            </span>
-          </span>
+          <span>IELTS Tutor</span>
         </button>
         <nav className="workspace-links" aria-label="Modules" ref={modulesRef}>
           {MAIN_LINKS.map(({ id, label, Icon }) => (
@@ -196,7 +191,7 @@ export function Navbar({
                   <ChevronDown size={14} aria-hidden="true" />
                 </>
               ) : (
-                <MoreHorizontal size={20} />
+                <MoreHorizontal size={20} aria-hidden="true" />
               )}
             </button>
             {menuOpen && (

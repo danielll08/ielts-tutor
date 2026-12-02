@@ -20,7 +20,7 @@ const BENEFITS = [
 ];
 
 const inputClass =
-  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa] transition-colors';
+  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[var(--ui-tint)] focus:border-[var(--ui-accent)] transition-colors';
 
 const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5';
 
@@ -121,7 +121,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#3c3c3c]/40 backdrop-blur-sm p-4"
+      className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -129,11 +129,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={mode === 'signup' ? 'Create your account' : 'Sign in'}
-        className="max-w-3xl w-full rounded-3xl overflow-hidden bg-[#ffffff] shadow-2xl grid md:grid-cols-[1fr_1.1fr] max-h-[92vh] overflow-y-auto"
+        aria-labelledby="auth-title"
+        className="ui-dialog harmonize max-w-3xl w-full grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
       >
         {/* Brand panel */}
-        <div className="hidden md:flex flex-col justify-between gap-8 p-8 bg-gradient-to-br from-[#1e40af] via-[#9a5a3a] to-[#2563eb] text-white">
+        <div className="hidden md:flex flex-col justify-between gap-8 p-8 ui-dialog-brand">
           <div>
             <div className="flex items-center gap-2.5">
               <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -142,7 +142,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span className="font-display text-lg font-semibold tracking-tight">IELTS Tutor</span>
             </div>
 
-            <h2 className="mt-9 font-display text-3xl leading-tight font-semibold">
+            <h2 className="mt-9 font-[family-name:var(--ui-display)] text-3xl leading-tight">
               Your band, one test at a time.
             </h2>
 
@@ -162,14 +162,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Form panel */}
         <div className="p-6 sm:p-8">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-[#f7f9fc] border border-[#e5e7eb]">
+            <div className="inline-flex p-1 rounded-xl bg-[var(--ui-subtle)] border border-[var(--ui-line)]">
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   mode === 'signin'
-                    ? 'bg-[#ffffff] text-[#3c3c3c] shadow-xs'
-                    : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
+                    ? 'bg-[var(--ui-surface)] text-[var(--ui-heading)] shadow-sm'
+                    : 'text-[var(--ui-muted)] hover:text-[var(--ui-heading)]'
                 }`}
               >
                 Sign in
@@ -177,10 +177,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={() => switchMode('signup')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   mode === 'signup'
-                    ? 'bg-[#ffffff] text-[#3c3c3c] shadow-xs'
-                    : 'text-[#6b6b6b] hover:text-[#3c3c3c]'
+                    ? 'bg-[var(--ui-surface)] text-[var(--ui-heading)] shadow-sm'
+                    : 'text-[var(--ui-muted)] hover:text-[var(--ui-heading)]'
                 }`}
               >
                 Create account
@@ -190,16 +190,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="p-1.5 rounded-lg text-[#8a8a8a] hover:text-[#3c3c3c] hover:bg-[#f7f9fc] transition-colors cursor-pointer"
+              className="ui-dialog-close"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <h3 className="mt-6 font-display text-2xl font-semibold text-[#3c3c3c]">
-            {mode === 'signup' ? 'Create your account' : 'Welcome back'}
-          </h3>
-          <p className="mt-1 text-sm text-[#8a8a8a]">
+          <h2 id="auth-title" className="ui-dialog-title mt-6">
+            {mode === 'signup' ? 'Create your account' : 'Sign in'}
+          </h2>
+          <p className="mt-1 text-sm text-[var(--ui-muted)]">
             {mode === 'signup'
               ? 'A local account keeps your progress on this device.'
               : 'Sign in to pick up where you left off.'}
@@ -276,7 +276,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a8a8a] hover:text-[#3c3c3c] p-1 rounded cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--ui-muted)] hover:text-[var(--ui-heading)] grid size-10 place-items-center rounded cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -311,7 +311,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="btn-3d w-full h-11 rounded-xl bg-[#2563eb] border-[#1d4ed8] text-white text-sm font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="study-button study-button--primary w-full cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading
                 ? mode === 'signup'
@@ -336,7 +336,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => switchMode(mode === 'signin' ? 'signup' : 'signin')}
-              className="font-bold text-[#1d4ed8] hover:underline cursor-pointer"
+              className="font-bold text-[var(--ui-accent)] hover:underline cursor-pointer"
             >
               {mode === 'signin' ? 'Create an account' : 'Sign in'}
             </button>
