@@ -44,13 +44,19 @@ Contract: `src/types/reading.ts` (leader-owned; existing question types cover al
 - TRIVIAL "Welcome back" greeting for brand-new accounts → sent to Dev 1.
 - Limitation (not a bug): dictionary lookup and AI grading need an Anthropic API key — not present on this machine; live grading/dictionary quality untested.
 
-## Wave-end phase (running)
+## Wave-end phase (running — checkpoint for handoff)
 
-- Production build on master 02b7926: PASS (rc=0). Serving at http://localhost:3120 for audits.
-- Tester re-run on integrated build: ctx_a11879837852 (devin, tester-e2e worktree).
-- 20-point check: 5 read-only helpers in background (consistent design, phone, states, real-user flows, before-launch).
-- Wave audit /40: 1 fresh-context auditor in background.
+- Production build on master 02b7926: PASS (rc=0). Serving at http://localhost:3120 (npx next start -p 3120 in main checkout; log .tmp-next-start.log — delete at wave end).
+- Tester re-run on integrated build: ctx_a11879837852 (devin, tester-e2e worktree) — in progress, x-*.png screenshots landing in tests/screenshots/.
+- 20-point check results so far (full list in `.tmp/wave-end-findings.md`):
+  - Group 1 consistent design: DONE, no P0/P1; P2 off-token difficulty labels + two chip conventions + empty-state icon treatments.
+  - Group 5 before launch: DONE — **P1 no favicon** (no icon files anywhere, layout.tsx has no icons field) + P3 achievements CTA + P3 icon-only featured CTA.
+  - Group 4 real-user flows: DONE — **P1 Settings/ExamMode/TopicLibrary modals not keyboard-accessible** (no focus trap/Escape/backdrop, ~41 tabs to Close) + P2 focus escape in Dictionary/Auth + P2 focus ring 18% opacity + P2 Vietnamese labels in English results UI + P3 icon-only buttons no aria-label + P3 tabs don't pushState + P3 date field 4 tab stops.
+  - Group 2 phone: RUNNING (32+ screenshots so far); Group 3 states: RUNNING (52 files); Auditor: RUNNING (59 files).
+- Fix rows to create after all reports land: favicon (P1), modal a11y (P1), then the P2 batch (off-token difficulty labels, chip convention, focus escape, focus ring, empty-state icons, VN-label decision) and leftovers below.
 - Open leftovers from Dev 1 report: glyph badges ★⚠✎ in HighlightedEssayView.tsx:62-72 + ReadingModule.tsx; EditorialHero kicker prop ignored at MistakesView/AchievementsView call sites; DM Serif via Google Fonts (accepted); mobile exam header wraps at 390px (verify); LibraryHero/navbar — dev1 could not repro, tester re-checking.
+- NEXT STEPS: collect remaining reports → group P0/P1 (+ worthwhile P2) into 1-2 fix rows on disjoint files → fresh devin worker(s) → review → merge → final tester confirmation → archive worker workspaces (archive-workspace.cjs) → write .tmp/final-report.md + post worktree comment → Vietnamese final report per checklist.
+- Done means pushed to origin/master (deploy = GitHub push, user-authorized).
 
 ## Open branches
 
