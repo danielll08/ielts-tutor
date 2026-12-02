@@ -22,7 +22,7 @@
 
 - Keep the existing green/ivory study-workspace identity (already aligned with the base design: warm light background, one muted accent, DM Serif Display + DM Sans). "Upgrade" = polish, coherence, states, motion and craft — not a palette swap.
 - DOL-style means: exam room with passage left / questions right, each scrolling independently from 1024 px, question navigator, highlight + dictionary, timer bar, grouped rendering per question type, results with band score and per-question explanations; mobile keeps the pane-switch behaviour already documented in DESIGN.md.
-- Content automation = Orca scheduled automation (codex provider) running a documented prompt that adds one forecast-aligned passage, plus `scripts/` tooling for authoring/validating content. Registered by the leader at wave end.
+- Content automation = Orca scheduled automation running a documented prompt that adds one forecast-aligned passage, plus `scripts/` tooling for authoring/validating content. REGISTERED 2026-12-02: automation `ielts-tutor monthly forecast passage` (id 00900661-f295-4a31-9000-84ec6718d8c2), cron `0 9 1 * *` (monthly, day 1, 09:00), provider devin, new worktree per run; adds one validated passage on branch `auto/forecast-content-YYYY-MM` (branch is pushed for a human/leader to merge — automation does not merge to master).
 - New content is authored for IELTS Tutor in forecast/recent-real-exam style; no verbatim copying of Cambridge tests (copyright).
 
 ## Assignment board (wave: full upgrade)
