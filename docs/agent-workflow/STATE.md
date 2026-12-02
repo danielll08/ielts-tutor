@@ -29,7 +29,7 @@
 
 | # | Assignment | Owner (agent, worktree) | Owned files | Checklist items | Waits for | Branch | Status |
 |---|------------|-------------------------|-------------|------------------|-----------|--------|--------|
-| 1 | UI owner: design tokens refresh, shared styles, Overview/Dashboard reference screen, navbar, modals, library/catalog, all non-reading screens; cleanup of dead reading styles at the end | Dev 1 (devin; was codex — reassigned after codex usage limit, dispatch ctx_e87236c4f5f6) | `src/app/page.tsx`, `src/app/globals.css`, `src/app/workspace.css`, `src/app/library.css`, `src/app/dark-theme.css`, `src/components/` except `ReadingModule.tsx`, `ReadingGuidedReview.tsx`, `reading/**`; `DESIGN.md`, `PRODUCT.md` | 1, 2, 3 | contract commit | `danielll08/dev1-ui-owner` | working |
+| 1 | UI owner: tokens, shared styles, all non-reading screens, dead-CSS cleanup, deep links | Dev 1 (devin, released) | `src/app/**` except `reading.css`, `src/components/` except reading-owned, `DESIGN.md`, `PRODUCT.md` | 1, 2, 3 | — | `danielll08/dev1-ui-owner` | DONE — merged 02b7926 pushed. Review: 2 WILL BREAK deep-link bugs found and fixed (c58da0d). tsc clean, build pass, UI gate done (15 screenshots + finish review). |
 | 2 | DOL-style Reading room + review nits | Dev 2 (devin, released) | `src/components/ReadingModule.tsx`, `src/components/ReadingGuidedReview.tsx`, `src/components/reading/**`, `src/app/reading.css` | 4, 1, 3 | — | `danielll08/dev2-reading-room` | DONE — merged e8398ff + nits 312c0f1, both pushed. Review SHIP, UI gate done. Tablet navigator nit kept intentionally. |
 | 3 | Forecast-realistic Reading content (new passages, all question types, explanations, vocab) + content tooling (`scripts/`) + automation docs | Dev 3 (devin, released) | `src/data/**`, `scripts/**`, `docs/content-forecast.md`, `README.md` | 5 | — | `danielll08/dev3-forecast-content` | MERGED at 9a7d4eb, pushed to origin/master. Review fix (potato Q6-9 summaryTemplate) applied; validate 0 err, tsc clean. Automation registered (00900661, monthly day-1 09:00). |
 | 4 | Tester: walk every screen and core flow at 1440/390 px, end-to-end like a learner | Tester (devin, released; will re-run on the integrated build at wave end) | `tests/**` | 2 | — | `danielll08/tester-e2e` | SWEEP DONE — plan covered, bugs routed; tests/ committed + pushed (1d4037b). Wave-end re-test pending. |
@@ -43,6 +43,14 @@ Contract: `src/types/reading.ts` (leader-owned; existing question types cover al
 - LOW writing catalog has no resume-draft affordance on topic cards → sent to Dev 1 (design call).
 - TRIVIAL "Welcome back" greeting for brand-new accounts → sent to Dev 1.
 - Limitation (not a bug): dictionary lookup and AI grading need an Anthropic API key — not present on this machine; live grading/dictionary quality untested.
+
+## Wave-end phase (running)
+
+- Production build on master 02b7926: PASS (rc=0). Serving at http://localhost:3120 for audits.
+- Tester re-run on integrated build: ctx_a11879837852 (devin, tester-e2e worktree).
+- 20-point check: 5 read-only helpers in background (consistent design, phone, states, real-user flows, before-launch).
+- Wave audit /40: 1 fresh-context auditor in background.
+- Open leftovers from Dev 1 report: glyph badges ★⚠✎ in HighlightedEssayView.tsx:62-72 + ReadingModule.tsx; EditorialHero kicker prop ignored at MistakesView/AchievementsView call sites; DM Serif via Google Fonts (accepted); mobile exam header wraps at 390px (verify); LibraryHero/navbar — dev1 could not repro, tester re-checking.
 
 ## Open branches
 
