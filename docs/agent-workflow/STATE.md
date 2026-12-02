@@ -36,6 +36,12 @@
 
 Contract: `src/types/reading.ts` (leader-owned; existing question types cover all needs — change requests route through the leader). Hot-file resolution: `workspace.css` keeps single owner Dev 1; Dev 2 styles its screens in the new `reading.css` scoped under `.reading-room`; `page.tsx` single owner Dev 1 — Dev 2 keeps the `ReadingModule` exported API unchanged.
 
+## Tester findings (routed)
+
+- P3 selection toolbar leaks over submit modal/results/guided review → sent to Dev 2 (ReadingModule), fold into current work.
+- P3 blue/purple accents in Writing + History empty states vs DESIGN.md green → sent to Dev 1, fold into token work.
+- Limitation (not a bug): dictionary lookup and AI grading need an Anthropic API key — not present on this machine; live grading/dictionary quality untested.
+
 ## Open branches
 
 - `danielll08/full-upgrade` (leader working branch, fast-forwarded to master c13f72e)
