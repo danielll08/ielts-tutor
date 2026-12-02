@@ -1,13 +1,42 @@
 # IELTS Tutor workflow state
 
-- Leader workspace: `id:c1edeecf-ca63-40e5-b591-7d45e11e60f2::/home/daniel/orca/projects/ielts-tutor`
-- Integration branch: `master`
+- Leader workspace: `id:c1edeecf-ca63-40e5-b591-7d45e11e60f2::/home/daniel/orca/workspaces/ielts-tutor/full-upgrade`
+- Leader terminal: this Devin session (take-over on 2026-12-02; previous recorded leader was the main checkout `/home/daniel/orca/projects/ielts-tutor`, Codex terminal `term_6343ccbd`, told to stop).
+- Integration branch: `master`. Deploy = push `master` to `origin` (github.com/danielll08/ielts-tutor). User explicitly authorized push ("làm xong cứ đẩy hết lên github"), overriding the older "local integration only" line.
 - Product scope: [PRODUCT.md](../../PRODUCT.md)
-- Design: [DESIGN.md](../../DESIGN.md)
-- Current wave: Vocabulary recall sessions of up to five words, with due scheduling and a direct link from the finished Reading passage. Study guides lead with one example and connect the mistake type, guide and matching practice.
-- Verification: production build and Chromium checks at 390 and 1440 px. Local screenshots use the `.ui-gate/studies-*` prefix.
-- Prior guided Reading redesign landed locally at `5c89e67`.
-- Prior Reading repairs for timed deadlines, drafts and retakes landed locally at `9573dcd`.
-- Writing rubric landed locally at `b764f8a` and was verified with a local mock of Claude. Live grading quality has not been benchmarked.
-- Prior wave: Reading practice flow shipped locally at `3c3f5db`. Local screenshots at 390 px and 1440 px are in `.ui-gate/`.
-- Landing: local integration only. Publishing, pushing and deployment require explicit authorization.
+- Design: [DESIGN.md](../../DESIGN.md) + base design `~/orca/agent-policy/DESIGN-goc.md`
+- Agents allowed this wave: Codex and Devin Free only (no paid Devin, no Claude).
+- Memory floor: start a worker only while `free -m` available >= 2000 MB. Heavy checks (build, browser) through `~/.cache/orca-heavy-check.lock`, one at a time.
+- Verification per round: `npx tsc --noEmit`, `npm run build`, headless screenshots at 1440 px and 390 px for every changed screen.
+
+## User checklist (verbatim, 2026-12-02)
+
+1. "nâng cấp toàn bộ website ielts" — upgrade the whole site.
+2. "Mọi chỗ cứ test xong làm test xong lại đến khi nào cực kì đẹp và hoàn hảo thì thôi" — test-fix-test loop until beautiful and perfect.
+3. "đặc biệt là cần phải giao diện đẹp tôi cần thứ đó" — beautiful UI is priority #1.
+4. "chức năng reading như bên dol ielts ấy như vậy là tốt nhất" — DOL-style Reading: split passage/questions panes scrolling independently, all question types (T/F/NG, matching headings, multiple choice, summary/sentence completion), highlight, timer, scoring + answer explanations.
+5. "Nghiên cứu thêm nhiều đề bài ielts cho 1 con devin tự động 1 tháng set up thêm bài nhưng bài phải sát với đề thi thật giống forecast" — research real forecast-style exam topics, add many passages close to real exams, and set up an automated mechanism that keeps adding tests on a schedule.
+6. "làm xong cứ đẩy hết lên github" — push everything to GitHub when done.
+
+## Assumptions (user asleep, full authority granted — no questions asked)
+
+- Keep the existing green/ivory study-workspace identity (already aligned with the base design: warm light background, one muted accent, DM Serif Display + DM Sans). "Upgrade" = polish, coherence, states, motion and craft — not a palette swap.
+- DOL-style means: exam room with passage left / questions right, each scrolling independently from 1024 px, question navigator, highlight + dictionary, timer bar, grouped rendering per question type, results with band score and per-question explanations; mobile keeps the pane-switch behaviour already documented in DESIGN.md.
+- Content automation = Orca scheduled automation (codex provider) running a documented prompt that adds one forecast-aligned passage, plus `scripts/` tooling for authoring/validating content. Registered by the leader at wave end.
+- New content is authored for IELTS Tutor in forecast/recent-real-exam style; no verbatim copying of Cambridge tests (copyright).
+
+## Assignment board (wave: full upgrade)
+
+| # | Assignment | Owner (agent, worktree) | Owned files | Checklist items | Waits for | Branch | Status |
+|---|------------|-------------------------|-------------|------------------|-----------|--------|--------|
+| 1 | UI owner: design tokens refresh, shared styles, Overview/Dashboard reference screen, navbar, modals, library/catalog, all non-reading screens; cleanup of dead reading styles at the end | Dev 1 (codex) | `src/app/page.tsx`, `src/app/globals.css`, `src/app/workspace.css`, `src/app/library.css`, `src/app/dark-theme.css`, `src/components/` except `ReadingModule.tsx`, `ReadingGuidedReview.tsx`, `reading/**`; `DESIGN.md`, `PRODUCT.md` | 1, 2, 3 | contract commit | `danielll08/dev1-ui-owner` | started |
+| 2 | DOL-style Reading room: two-pane independent scroll, question groups UI, navigator, highlight/dictionary, timer, results + explanations, guided review, mobile pane-switch | Dev 2 (codex) | `src/components/ReadingModule.tsx`, `src/components/ReadingGuidedReview.tsx`, `src/components/reading/**` (new), `src/app/reading.css` (new) | 4, 1, 3 | contract commit | `danielll08/dev2-reading-room` | started |
+| 3 | Forecast-realistic Reading content (new passages, all question types, explanations, vocab) + content tooling (`scripts/`) + automation docs | Dev 3 (codex) | `src/data/**` (new files only), `scripts/**`, `docs/content-forecast.md` (new), `README.md` content section | 5 | contract commit | `danielll08/dev3-forecast-content` | started |
+| 4 | Tester: walk every screen and core flow at 1440/390 px, end-to-end like a learner | Tester (codex) | `tests/**` (new, own e2e files only) | 2 | branches pushed | `danielll08/tester-e2e` | started |
+
+Contract: `src/types/reading.ts` (leader-owned; existing question types cover all needs — change requests route through the leader). Hot-file resolution: `workspace.css` keeps single owner Dev 1; Dev 2 styles its screens in the new `reading.css` scoped under `.reading-room`; `page.tsx` single owner Dev 1 — Dev 2 keeps the `ReadingModule` exported API unchanged.
+
+## Open branches
+
+- `danielll08/full-upgrade` (leader working branch, fast-forwarded to master c13f72e)
+- `danielll08/dev1-ui-owner`, `danielll08/dev2-reading-room`, `danielll08/dev3-forecast-content`, `danielll08/tester-e2e` — worker branches
