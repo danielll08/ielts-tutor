@@ -57,9 +57,12 @@
 }
 
 .slide-lesson-deck button {
-  color: inherit;
   font: inherit;
   -webkit-tap-highlight-color: transparent;
+}
+
+.slide-lesson-deck button:not([class]) {
+  color: inherit;
 }
 
 .slide-lesson-deck button:focus-visible {
