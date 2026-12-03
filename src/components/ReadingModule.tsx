@@ -24,6 +24,7 @@ import { playPronunciation } from '@/lib/speech';
 import { ThemeToggle } from './ThemeToggle';
 import { LibraryHero } from './LibraryHero';
 import { LessonCover } from './LessonCover';
+import { SlideLessonDeck } from './slides/SlideLessonDeck';
 import {
   BookOpen,
   Clock,
@@ -268,6 +269,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
   const [examNotice, setExamNotice] = useState<string | null>(null);
 
   const [selectedPassage, setSelectedPassage] = useState<ReadingPassage>(DEFAULT_READING_PASSAGES[0]);
+  const [slideLessonPassage, setSlideLessonPassage] = useState<ReadingPassage | null>(null);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [evaluationResult, setEvaluationResult] = useState<ReadingEvaluationResult | null>(null);
 
@@ -2098,7 +2100,16 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           <span><FileText size={13} aria-hidden="true" />{totalQ} questions</span>
                           <span><Clock size={13} aria-hidden="true" />{passage.recommendedTimeMinutes} min</span>
                         </div>
-                        <div className="lesson-card-actions">
+                        <div className="lesson-card-actions lesson-card-actions--with-slides">
+                            <button
+                              type="button"
+                              onClick={() => setSlideLessonPassage(passage)}
+                              className="library-button slide-lesson-entry"
+                              title="Xem bài giảng dạng slide trước khi làm bài"
+                            >
+                              <Layers className="w-3.5 h-3.5" />
+                              <span>Bài giảng</span>
+                            </button>
                             <button
                               type="button"
                               onClick={() => handleStartExam(passage, false)}
@@ -2188,6 +2199,16 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             )}
           </section>
         </div>
+        {slideLessonPassage && (
+          <SlideLessonDeck
+            passage={slideLessonPassage}
+            onClose={() => setSlideLessonPassage(null)}
+            onStartPractice={(lessonPassage) => {
+              setSlideLessonPassage(null);
+              handleStartExam(lessonPassage, false);
+            }}
+          />
+        )}
       </div>
     );
   }
