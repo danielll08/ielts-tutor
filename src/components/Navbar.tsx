@@ -1,15 +1,18 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
   ChevronDown,
   GraduationCap,
+  Headphones,
   History,
   Home,
   Layers,
   LogOut,
+  Mic,
   MoreHorizontal,
   PenTool,
   Settings2,
@@ -42,6 +45,8 @@ interface NavbarProps {
 const MAIN_LINKS = [
   { id: 'home' as const, label: 'Overview', Icon: Home },
   { id: 'reading' as const, label: 'Reading', Icon: BookOpen },
+  { href: '/listening', label: 'Listening', Icon: Headphones },
+  { href: '/speaking', label: 'Speaking', Icon: Mic },
   { id: 'writing' as const, label: 'Writing', Icon: PenTool },
   { id: 'vocab' as const, label: 'Vocabulary', Icon: Layers },
   { id: 'guides' as const, label: 'Study guides', Icon: GraduationCap },
@@ -152,8 +157,8 @@ export function Navbar({
           <span>IELTS Tutor</span>
         </button>
         <div className="workspace-links-wrap" data-overflow-left={navEdges.left} data-overflow-right={navEdges.right}>
-          <nav className="workspace-links" aria-label="Modules" ref={modulesRef}>
-            {MAIN_LINKS.map(({ id, label, Icon }) => (
+          <nav className="workspace-links min-[1024px]:overflow-x-auto" aria-label="Modules" ref={modulesRef}>
+            {MAIN_LINKS.map(({ id, href, label, Icon }) => id ? (
               <button
                 key={id}
                 type="button"
@@ -164,6 +169,11 @@ export function Navbar({
                 <Icon size={17} aria-hidden="true" />
                 <span>{label}</span>
               </button>
+            ) : (
+              <Link key={href} href={href} className="workspace-nav-link">
+                <Icon size={17} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
             ))}
           </nav>
         </div>
