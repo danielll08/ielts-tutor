@@ -39,6 +39,15 @@ export async function withBrowser(width, run) {
     socket.addEventListener('message', ({ data }) => {
       const { id, method, result, error, params } = JSON.parse(data);
       if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails);
+      if (method === 'Runtime.consoleAPICalled' && params.type === 'error') {
+        errors.push({
+          type: 'console.error',
+          text: (params.args ?? []).map(({ value, description }) => value ?? description ?? '').join(' '),
+        });
+      }
+      if (method === 'Log.entryAdded' && params.entry.level === 'error') {
+        errors.push({ type: 'browser log', text: params.entry.text, url: params.entry.url });
+      }
       if (!pending.has(id)) return;
       const callback = pending.get(id);
       pending.delete(id);
@@ -93,6 +102,7 @@ export async function withBrowser(width, run) {
     };
     await send('Page.enable');
     await send('Runtime.enable');
+    await send('Log.enable');
     await send('Emulation.setDeviceMetricsOverride', {
       width, height: width <= 390 ? 844 : 900, deviceScaleFactor: 1, mobile: width <= 390,
     });

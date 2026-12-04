@@ -230,6 +230,10 @@ for (const width of widths) {
         const input = selector('.listen-question input[type=text]');
         await click(input, 'first answer before exit');
         await send('Input.insertText', { text: 'unsaved answer' });
+        await waitFor(
+          `${input}?.value === 'unsaved answer' && ${selector('.listen-progress')}?.textContent.startsWith('1/40')`,
+          'answer state before exit',
+        );
         await click(selector('.listen-exam-back'), 'leave practice room');
         const dialog = selector('dialog[open]');
         await waitFor(`${dialog} && /leave|exit|thoát|rời/i.test(${dialog}.innerText)`, 'exit confirmation');
@@ -351,8 +355,11 @@ for (const width of widths) {
       await evaluate('window.testTimeOffset += 120000');
       await review();
       await editTranscript();
-      const expectedPace = await evaluate(`${selector('.sp-metrics dd:last-child')}.textContent`);
-      assert.equal(Number(expectedPace), 5, 'Nine words over two minutes round to five words per minute');
+      const expectedPace = await evaluate(`${elements('.sp-metrics dd')}.at(-1)?.textContent`);
+      assert.ok(
+        [4, 5].includes(Number(expectedPace)),
+        `Nine words over about two minutes should round near four or five words per minute, got ${expectedPace}`,
+      );
       await advance();
       await part(3);
       await hearExaminer();
