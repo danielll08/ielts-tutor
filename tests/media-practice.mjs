@@ -81,7 +81,7 @@ for (const width of widths) {
       await waitFor(`${selector(audio)}?.readyState >= 1`, `${audio} metadata`, 12000);
       const duration = await evaluate(`${selector(audio)}.duration`);
       assert.ok(duration > 0, `${audio} duration ${duration}`);
-      await evaluate(`${selector(audio)}.play().then(() => true)`);
+      await evaluate(`${selector(audio)}.play().then(() => true)`, true);
       await waitFor(`${selector(audio)}.currentTime > 0 && !${selector(audio)}.paused`, `${audio} playback`);
       return duration;
     };
@@ -306,7 +306,7 @@ for (const width of widths) {
       await review();
       const playback = selector('.sp-review audio');
       await waitFor(`${playback}?.currentSrc.startsWith('blob:') && ${playback}.readyState >= 1`, 'recording blob metadata');
-      await evaluate(`${playback}.play().then(() => true)`);
+      await evaluate(`${playback}.play().then(() => true)`, true);
       await waitFor(`${playback}.currentTime > 0`, 'recorded playback');
       await editTranscript();
       if (width === 390) await shotAt('speaking-playback-and-metrics', '.sp-review audio');

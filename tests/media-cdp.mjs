@@ -66,23 +66,28 @@ export async function withBrowser(width, run) {
       });
       socket.send(JSON.stringify({ id, method, params }));
     });
-    const evaluate = async (expression) => {
+    const evaluate = async (expression, userGesture = false) => {
       const { result, exceptionDetails } = await send('Runtime.evaluate', {
-        expression, awaitPromise: true, returnByValue: true,
+        expression, awaitPromise: true, returnByValue: true, userGesture,
       });
       if (exceptionDetails) throw new Error(result.description || exceptionDetails.text);
       return result.value;
     };
     const waitFor = (expression, description, timeout) => until(() => evaluate(expression), description, timeout);
     const click = async (element, description) => {
-      const point = await waitFor(`(() => {
+      const locate = `(() => {
         const target = ${element};
         if (!target || target.disabled || !target.getClientRects().length) return null;
         target.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
         const { x, y, width, height } = target.getBoundingClientRect();
         const point = { x: x + width / 2, y: y + height / 2 };
         return target.contains(document.elementFromPoint(point.x, point.y)) ? point : null;
-      })()`, description);
+      })()`;
+      let point = await waitFor(locate, description);
+      if (width <= 390) {
+        await delay(100);
+        point = await waitFor(locate, description);
+      }
       if (width <= 390) {
         await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
         await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
