@@ -27,7 +27,7 @@
 | Legacy slides | Leader + reviewer | 807c6af and 2546c33 | Handoff | Incomplete review | Blocked after round two, Shift+Tab can escape the deck |
 | 0 | Listening UI owner | Standalone routes and scoped style. Navbar single owner, with no edits to page.tsx, workspace.css or ReadingModule.tsx | 1, 2 | Shared type contracts | Ready |
 | 1 | Codex Listening UI owner | src/app/listening, src/components/listening, src/components/Navbar.tsx | 1 | Shared contracts | Branch commit 62494fe on origin. Independent review started, UI and tester gates pending. Dispatch ctx_ad9b35a68d85 |
-| 2 | Codex Speaking | src/app/speaking, src/app/pricing, src/app/api/speaking-grade, src/components/speaking | 1, 2 | Shared contracts | Running in danielll08/speaking, dispatch ctx_b47bd4ca724d |
+| 2 | Codex Speaking | src/app/speaking, src/app/pricing, src/app/api/speaking-grade, src/components/speaking | 1, 2 | Shared contracts | Branch commit 8ac47c2 on origin. TypeScript and fixture audio checked at 390 and 1440. Independent code and finish review started. Dispatch ctx_b47bd4ca724d completed. |
 | 3 | Codex content | src/data/listening, src/data/speaking, public/audio, public/listening, content scripts and docs | 1, 2 | Shared contracts | Running in danielll08/content, dispatch ctx_136681d4479f |
 | 4 | Independent Codex tester | tests and ignored UI evidence | 1, 2 | Shared contracts, then feature branch commits | Coverage c249288 verified on origin. Tester idle by agreement, waiting for the candidate SHA and temporary URL. Dispatch ctx_cfbeecbadee0 |
 | 5 | Leader | Forecast automation configuration and integration, review, preview and archive | 1, 2 | Content scripts and checks | Forecast config verified. Feature integration pending. |
