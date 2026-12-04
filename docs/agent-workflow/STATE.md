@@ -2,7 +2,7 @@
 
 - Integration branch: master at origin. Preview at http://127.0.0.1:3120.
 - Leader workspace: c1edeecf-ca63-40e5-b591-7d45e11e60f2::/home/daniel/orca/workspaces/ielts-tutor/full-upgrade.
-- Leader terminal: term_b34097e0-7351-4dad-9bc0-8fabb5a6772a (Codex, 2026-12-04). Replaces term_07b8c5f1-cf70-4774-9097-a0f6eb5af829 after the Codex account switch.
+- Leader terminal: term_8b1c413c-fba6-43cb-9b89-17ac183b0b86 (Devin, 2026-12-04). Replaces term_b34097e0-7351-4dad-9bc0-8fabb5a6772a after Codex quota exhaustion; no Claude, no per-token models, and no Codex until its quota recovers.
 - Maintained product scope: PRODUCT.md. UI direction: DESIGN.md and the Orca base design.
 - Mode: Team, with Codex and quota Devin only. Workers require 2000 MB available. Browser and build checks share ~/.cache/orca-heavy-check.lock.
 
