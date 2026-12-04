@@ -12,7 +12,7 @@ export const harbourWorks = listeningTest('harbour-works', 'Harbour Works', [
           ['Number of people in the booking: ___', ['3', 'three'], 'Một người hủy, nên Alex đặt chỗ cho “three”.'],
           ['Date: 19 ___', 'June', 'Ngày 19 tháng Sáu có chỗ cho cả nhóm, còn tháng Năm đã kín.'],
           ['Meeting point: ___ steps', 'granite', 'Nhóm tập trung ở “granite steps”, cạnh phòng bán vé cũ.'],
-          ['Start time: ___ a.m.', ['9:15', '9.15', 'nine fifteen'], 'Khách được yêu cầu có mặt vào “nine fifteen” để chia thiết bị.'],
+          ['Start time: ___ a.m.', ['9:15', '9.15', '09:15', '09.15', 'nine fifteen'], 'Khách được yêu cầu có mặt vào “nine fifteen” để chia thiết bị.'],
         ])],
         lines: `
           2 Harbour Volunteers, how can I help?
@@ -144,11 +144,11 @@ export const harbourWorks = listeningTest('harbour-works', 'Harbour Works', [
     blocks: [
       {
         groups: [diagram('/listening/settling-column.svg', 'A vertical settling column with a top opening and bottom drain. Arrow 31 points to the grid over the opening, 32 to the ring across the column, 33 to the side outlet, 34 to the flexible line beneath the base, and 35 to the container under it.', [
-          ['31 • Screen over the opening: ___', 'mesh', 'Lớp “mesh” giữ lại lá và cành trước khi chúng lọt vào ống.'],
-          ['32 • Reference mark: ___', 'ring', '“Ring” là vòng đánh dấu mực chuẩn quanh thành ống.'],
-          ['33 • Adjustable side outlet: ___', 'valve', '“Valve” bên hông cho lấy mẫu ở một độ sâu cố định.'],
-          ['34 • Flexible line from the base: ___', 'hose', '“Hose” dẫn phần đậm đặc ra khỏi đáy.'],
-          ['35 • Bottom collection container: ___', 'bucket', 'Nhóm hứng phần thải trong “bucket” để mang đi xử lý.'],
+          ['Screen over the opening: ___', 'mesh', 'Lớp “mesh” giữ lại lá và cành trước khi chúng lọt vào ống.'],
+          ['Reference mark: ___', 'ring', '“Ring” là vòng đánh dấu mực chuẩn quanh thành ống.'],
+          ['Adjustable side outlet: ___', 'valve', '“Valve” bên hông cho lấy mẫu ở một độ sâu cố định.'],
+          ['Flexible line from the base: ___', 'hose', '“Hose” dẫn phần đậm đặc ra khỏi đáy.'],
+          ['Bottom collection container: ___', 'bucket', 'Nhóm hứng phần thải trong “bucket” để mang đi xử lý.'],
         ])],
         lines: `
           1 A river can carry sand and quite fine mineral particles at the same time. If we want to know how much of the finest material it contains, it helps to let some of the coarser material fall out of a sample first. The transparent column in today's drawing is a teaching version of an instrument we use for that purpose.

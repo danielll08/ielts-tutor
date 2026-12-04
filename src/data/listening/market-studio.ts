@@ -29,7 +29,7 @@ export const marketStudio = listeningTest('market-studio', 'Market Studio', [
       },
       {
         groups: [completion('form_completion', FORM, [
-          ['Drivers must leave the yard by ___ a.m.', ['8:40', '8.40', 'eight forty'], 'Xe phải rời sân trước “eight forty” để mở lối cho khách đi bộ.'],
+          ['Drivers must leave the yard by ___ a.m.', ['8:40', '8.40', '08:40', '08.40', 'eight forty'], 'Xe phải rời sân trước “eight forty” để mở lối cho khách đi bộ.'],
           ['Cover the supplied table with a ___ cloth.', 'plain', 'Martha yêu cầu khăn “plain” vì nền họa tiết làm khó thấy hàng bày.'],
           ['Attach items to the board using ___, not tape.', 'clips', 'Người bán dùng “clips” để gắn đồ và tránh keo dính.'],
           ['Bring ___ for handwritten price signs.', 'card', 'Owen cần mang “card” đủ cứng để bảng giá đứng trên bàn.'],
@@ -144,11 +144,11 @@ export const marketStudio = listeningTest('market-studio', 'Market Studio', [
     blocks: [
       {
         groups: [diagram('/listening/fabric-rig.svg', 'A horizontal fabric test rig. Arrow 31 points to the fixture holding the left end of a strip. Arrow 32 points to the cylindrical guide at the right. Arrow 33 points to the hanging mass. Arrow 34 points to the vertical measuring marks. Arrow 35 points to the transparent protection around the hanging side.', [
-          ['31 • Fixed holder: ___', 'clamp', 'Bộ phận giữ một đầu vải không dịch chuyển là “clamp”.'],
-          ['32 • Rounded guide: ___', 'roller', 'Đầu vải còn lại đi qua “roller” để đổi hướng với lực cản nhỏ.'],
-          ['33 • Suspended load: ___', 'weight', 'Giảng viên treo “weight” vào đầu vải đi xuống để tạo lực.'],
-          ['34 • Marked measurement guide: ___', 'scale', 'Đọc phần vải dịch chuyển bằng các vạch trên “scale”.'],
-          ['35 • Protective cover: ___', 'shield', '“Shield” trong suốt giữ người đứng ngoài đường rơi của quả cân.'],
+          ['Fixed holder: ___', 'clamp', 'Bộ phận giữ một đầu vải không dịch chuyển là “clamp”.'],
+          ['Rounded guide: ___', 'roller', 'Đầu vải còn lại đi qua “roller” để đổi hướng với lực cản nhỏ.'],
+          ['Suspended load: ___', 'weight', 'Giảng viên treo “weight” vào đầu vải đi xuống để tạo lực.'],
+          ['Marked measurement guide: ___', 'scale', 'Đọc phần vải dịch chuyển bằng các vạch trên “scale”.'],
+          ['Protective cover: ___', 'shield', '“Shield” trong suốt giữ người đứng ngoài đường rơi của quả cân.'],
         ])],
         lines: `
           1 When a shop describes some cloth as stretchy, that might mean several things. It could move a long way under quite a small pull. Or it may return nearly to its original size when the pull is removed. If we're designing a product, those are separate properties. This simple rig is a way of studying the first one.

@@ -144,11 +144,11 @@ export const weekendLibrary = listeningTest('weekend-library', 'Weekend Library'
     blocks: [
       {
         groups: [diagram('/listening/temperature-screen.svg', 'Cutaway of a temperature screen on a stand. Arrow 31 points to the slatted side. Arrow 32 points to the central measuring component. Arrow 33 points to the outer coating. Arrow 34 points to the wire opening at the bottom. Arrow 35 points to the surface under the stand.', [
-          ['31 • Openings in the side walls: ___', 'slots', 'Giảng viên gọi các khe cho không khí đi qua là “slots”.'],
-          ['32 • Component at the centre: ___', 'sensor', 'Thiết bị ở giữa vỏ che được gọi là “sensor”.'],
-          ['33 • Reflective surface treatment: ___', 'paint', 'Lớp “paint” trắng phản xạ phần lớn bức xạ tới.'],
-          ['34 • Wire opening at the base: ___', 'notch', 'Dây đi qua rãnh “notch” dưới đáy để tránh nước mưa.'],
-          ['35 • Preferred surface beneath the stand: ___', 'grass', 'Khi so sánh các vườn, nhóm dựng giá trên “grass”.'],
+          ['Openings in the side walls: ___', 'slots', 'Giảng viên gọi các khe cho không khí đi qua là “slots”.'],
+          ['Component at the centre: ___', 'sensor', 'Thiết bị ở giữa vỏ che được gọi là “sensor”.'],
+          ['Reflective surface treatment: ___', 'paint', 'Lớp “paint” trắng phản xạ phần lớn bức xạ tới.'],
+          ['Wire opening at the base: ___', 'notch', 'Dây đi qua rãnh “notch” dưới đáy để tránh nước mưa.'],
+          ['Preferred surface beneath the stand: ___', 'grass', 'Khi so sánh các vườn, nhóm dựng giá trên “grass”.'],
         ])],
         lines: `
           1 Private gardens are often missing from city temperature maps. A weather station on a rooftop can be excellent at recording the weather above the buildings, while telling us very little about the air where someone sits under a tree. Today we're looking at a simple field instrument that allows us to make useful comparisons at the scale of a single street.
