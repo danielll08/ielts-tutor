@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpenText, Check, Clock3, Headphones, RotateCcw, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ListeningTest } from '@/types/listening';
@@ -14,6 +15,7 @@ function formatTime(seconds: number) {
 }
 
 export function ListeningPractice({ test }: { test: ListeningTest }) {
+  const router = useRouter();
   const [part, setPart] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [remaining, setRemaining] = useState(practiceSeconds);
@@ -30,6 +32,7 @@ export function ListeningPractice({ test }: { test: ListeningTest }) {
   const questionPane = useRef<HTMLElement>(null);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const confirmation = useRef<HTMLDialogElement>(null);
+  const leaveConfirmation = useRef<HTMLDialogElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const pendingFocus = useRef<'part' | 'result' | null>(null);
 
@@ -135,7 +138,16 @@ export function ListeningPractice({ test }: { test: ListeningTest }) {
     <main className="listen-room">
       <header className="listen-exam-bar">
         <div className="listen-room-inner">
-          <Link href="/listening" className="listen-exam-back">
+          <Link
+            href="/listening"
+            className="listen-exam-back"
+            onClick={(event) => {
+              if (!result && answeredCount > 0) {
+                event.preventDefault();
+                leaveConfirmation.current?.showModal();
+              }
+            }}
+          >
             <ArrowLeft size={18} aria-hidden="true" /> Listening tests
           </Link>
           <div className="listen-exam-title">
@@ -297,6 +309,19 @@ export function ListeningPractice({ test }: { test: ListeningTest }) {
         <div>
           <form method="dialog"><button type="submit" autoFocus>Keep practising</button></form>
           <button type="button" className="listen-primary" onClick={submit}>Submit and grade</button>
+        </div>
+      </dialog>
+      <dialog className="listen-confirmation" ref={leaveConfirmation} aria-labelledby="listen-leave-title" aria-describedby="listen-leave-copy">
+        <h2 id="listen-leave-title">Leave this test?</h2>
+        <p id="listen-leave-copy">
+          You answered {answeredCount} of {allQuestions.length} questions. Leaving now discards those answers before grading.
+        </p>
+        <div>
+          <form method="dialog"><button type="submit" autoFocus>Keep practising</button></form>
+          <button type="button" className="listen-primary" onClick={() => {
+            leaveConfirmation.current?.close();
+            router.push('/listening');
+          }}>Leave test</button>
         </div>
       </dialog>
     </main>
