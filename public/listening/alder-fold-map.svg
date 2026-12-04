@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="title">
+  <title id="title">Alder Fold Reserve map</title>
+  <rect width="600" height="400" rx="15" fill="#f4f2e9"/>
+  <rect x="35" y="27" width="530" height="335" rx="26" fill="#e2ead5" stroke="#718968" stroke-width="2"/>
+  <ellipse cx="108" cy="190" rx="48" ry="65" fill="#a6d1d1" stroke="#497979" stroke-width="2"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 362V128L213 64 M300 128L388 64 M152 190H516 M300 286H440" stroke="#9c917a" stroke-width="18"/>
+    <path d="M300 362V128L213 64 M300 128L388 64 M152 190H516 M300 286H440" stroke="#fff9e9" stroke-width="13"/>
+  </g>
+  <path d="M281 357v11m38-11v11" stroke="#775f43" stroke-width="7"/>
+  <g fill="#263631" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">
+    <text x="101" y="196">Pond</text><text x="300" y="390">South gate</text><text x="74" y="58">N</text>
+  </g>
+  <path d="M74 98V69m-8 8 8-8 8 8" fill="none" stroke="#263631" stroke-width="2"/>
+  <g fill="#30584a">
+    <circle cx="213" cy="64" r="15"/><circle cx="388" cy="64" r="15"/><circle cx="152" cy="190" r="15"/>
+    <circle cx="440" cy="286" r="15"/><circle cx="516" cy="190" r="15"/>
+  </g>
+  <g fill="#fff" font-family="system-ui,sans-serif" font-size="16" font-weight="700" text-anchor="middle">
+    <text x="213" y="70">A</text><text x="388" y="70">B</text><text x="152" y="196">C</text>
+    <text x="440" y="292">D</text><text x="516" y="196">E</text>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-# Reading Content Forecast & Automation Pipeline
+# Monthly IELTS Practice Content
 
 *Last researched: 2026-12-02. Owner: content pipeline (Assignment 3).*
 
@@ -8,7 +8,8 @@ The user asked for new Reading passages "sát với đề thi thật giống for
 that match the topics and question mixes currently circulating in real IELTS Academic
 exams and published forecast lists — plus a mechanism that keeps adding them on a
 schedule. This document is the source of truth for both: §2 lists the topic research,
-§3 describes the monthly automation, §4 holds the exact automation prompt.
+§3 describes the Reading workflow, §4 records its Reading prompt, and §6
+describes the Listening and Speaking additions.
 
 ## 2. Topic research: what real exams are actually asking (late 2025 – 2026)
 
@@ -139,3 +140,77 @@ IELTS Academic Reading passage to this repo.
 | Date | Passage id | Difficulty | Cluster | Notes |
 |------|-----------|------------|---------|-------|
 | 2026-12-02 | rd-potato-history, rd-bilingual-brain, rd-thylacine, rd-satellite-age | P1, P2, P2, P3 | 1, 3, 2, 4 | Seed batch (this assignment), not an automation run |
+
+## 6. Monthly Listening and Speaking additions
+
+Keep the Reading workflow above. On the monthly content branch, also add one
+original Listening test and one original Speaking topic. Use recent topic
+reports for ideas where useful. Keep the scripts, questions and samples original,
+and avoid calling the material an actual exam or a prediction.
+
+- **Listening.** Add a topic file under `src/data/listening/` and register it in
+  `index.ts`. The authoring helpers assign question numbers from the ordered
+  groups. Write four parts with ten questions each. Use a two-voice everyday
+  conversation, an everyday monologue, a two-voice discussion in an educational
+  setting, and a lecture. Give the learner preview time before each block in
+  Parts 1–3 and play Part 4 continuously after a single preview. Keep the answer
+  evidence in question order. Rotate the six
+  supported group types and use plausible distractors. Include words and
+  spellings learners may reasonably give within the stated limits. Explain each
+  answer in Vietnamese using the relevant transcript detail and explain key
+  distractors where they occur. Put original map or diagram SVG files under
+  `public/listening/` and include descriptive alt text with the same layout,
+  letters or numbered callouts that a sighted learner gets.
+- **Speaking.** Add a topic to the `SPEAKING_TOPICS` collection under
+  `src/data/speaking/`. Give Parts 1 and 3 at least two distinct questions each
+  and give Part 2 a four-point cue card. Give every prompt three original model
+  responses at the Band 7, 8 and 9 practice levels. Use Part 1 for personal
+  experience and Part 3 for discussion, comparison and qualification. Band
+  labels on written examples model language and development. Actual bands also
+  depend on how the response is delivered, including pronunciation.
+
+### Render and validate
+
+Use Node 22 or later, the project's installed dependencies, Python 3.12 via
+`uv`, `curl`, and FFmpeg with `libmp3lame` and `ffprobe`. Run from the repo root.
+The renderer compiles the typed source, generates a voice script and writes
+22.05 kHz mono MP3 files from locally run Piper 1.5.0. Model downloads and
+intermediate data use the gitignored `.tmp` directory. Pass
+`PRACTICE_PYTHON=/path/to/python` to use an existing Python environment with
+`piper-tts==1.5.0` installed.
+
+```sh
+node scripts/practice-audio.mjs /audio/listening/<new-test-id>/
+node scripts/practice-audio.mjs /audio/speaking/<new-topic-id>/
+node scripts/practice-audio.mjs --validate
+npm run validate:content
+npx tsc --noEmit
+```
+
+Replace the example IDs before running. Omit the prefix to regenerate all
+practice audio. Audio follows the authored text and includes timed Listening
+preview and review pauses. Spoken passages are generated locally and use the
+published files at runtime. Regenerate a track when any of its spoken text
+changes. Audition the beginning, each cast change, and the end of each new
+Listening part, and check the examiner questions and cue card aloud. Compare
+the visuals to the directions in the recording and verify that each explanation
+can be supported by the transcript. The validator checks the numbering, question
+groups, options, word limits, alt text and labels, cue structure, sample coverage,
+exact media paths and durations. It decodes every MP3 with FFmpeg and checks
+that Listening audio contains the required timed pauses.
+
+Commit the registered data, original visuals, generated MP3s and the run-log
+entry together. Include all three new IDs in the monthly run log.
+
+### Voice attribution
+
+The renderer pins Piper voice revision `9642c3d66c983be64ac78d7c95eaa30aee17f638`.
+The tracks are generated speech of original scripts with level and pause
+adjustments. See the published [Piper voice model cards](https://huggingface.co/rhasspy/piper-voices/tree/9642c3d66c983be64ac78d7c95eaa30aee17f638/en/en_GB).
+The UK English voices use datasets published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Voice | Attribution |
+|-------|-------------|
+| Cori, narrator and examiner | Cori Samuel via LibriVox and NVIDIA Corporation, [Hi-Fi Multi-Speaker English TTS Dataset](https://www.openslr.org/109/) |
+| Alba, dialogue and lectures | [Scottish Voice Dataset](https://datashare.ed.ac.uk/handle/10283/3270), University of Edinburgh |
+| VCTK p226, dialogue and tours | Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, [CSTR VCTK Corpus version 0.92](https://datashare.ed.ac.uk/handle/10283/3443), University of Edinburgh |

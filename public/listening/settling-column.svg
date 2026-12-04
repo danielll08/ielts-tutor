@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="title">
+  <title id="title">Settling column with numbered callouts</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0l10 5-10 5z" fill="#2b423b"/>
+    </marker>
+    <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 0h6M0 0v6" stroke="#526055" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="400" rx="15" fill="#f4f2e9"/>
+  <path d="M199 63h150v198l-62 23h-25l-63-23z" fill="#e0ebdf" stroke="#41665b" stroke-width="3"/>
+  <path d="M200 127h148v132l-61 23h-24l-63-23z" fill="#a6cdca"/>
+  <path d="M202 247q56 13 144-3v15l-59 22h-24l-61-22z" fill="#c6a77f"/>
+  <path d="M192 127h163" stroke="#315b52" stroke-width="7"/>
+  <rect x="187" y="54" width="175" height="17" rx="3" fill="url(#grid)" stroke="#526055" stroke-width="2"/>
+  <path d="M349 192h46v21h22" fill="none" stroke="#526055" stroke-width="8"/>
+  <path d="M377 177h28m-13 0v15" stroke="#526055" stroke-width="5"/>
+  <path d="M272 284v18c0 17 43 10 67 13 16 2 25 7 25 22" fill="none" stroke="#526055" stroke-width="8"/>
+  <path d="M318 334h95l-14 43h-67z" fill="#c2d2bf" stroke="#41665b" stroke-width="3"/>
+  <g fill="none" stroke="#2b423b" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M126 54l66 9"/><path d="M126 126h57"/><path d="M481 163l-80 25"/>
+    <path d="M127 314l181 1"/><path d="M481 350l-67 8"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#263631" text-anchor="middle">
+    <text x="104" y="60">31</text><text x="104" y="133">32</text><text x="506" y="169">33</text>
+    <text x="104" y="321">34</text><text x="506" y="356">35</text>
+  </g>
+</svg>
