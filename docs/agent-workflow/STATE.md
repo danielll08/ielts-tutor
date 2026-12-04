@@ -29,7 +29,7 @@
 | 1 | Codex Listening UI owner | src/app/listening, src/components/listening, src/components/Navbar.tsx | 1 | Shared contracts | Running in danielll08/listening-room, dispatch ctx_adb2ea5dbe74 |
 | 2 | Codex Speaking | src/app/speaking, src/app/pricing, src/app/api/speaking-grade, src/components/speaking | 1, 2 | Shared contracts | Running in danielll08/speaking, dispatch ctx_f2de11fa0def |
 | 3 | Codex content | src/data/listening, src/data/speaking, public/audio, public/listening, content scripts and docs | 1, 2 | Shared contracts | Running in danielll08/content, dispatch ctx_cb9bc46def88 |
-| 4 | Independent Codex tester | tests and ignored UI evidence | 1, 2 | Shared contracts, then feature branch commits | Queued at eight working terminals |
+| 4 | Independent Codex tester | tests and ignored UI evidence | 1, 2 | Shared contracts, then feature branch commits | Running in danielll08/tester, dispatch ctx_bf00de089f16 |
 | 5 | Leader | Forecast automation configuration and integration, review, preview and archive | 1, 2 | Content scripts and checks | Forecast config verified. Feature integration pending. |
 
 - Shared contracts: src/types/listening.ts and src/types/speaking.ts. Content exports LISTENING_TESTS and SPEAKING_TOPICS from the respective index.ts. Standalone routes are /listening, /speaking and /pricing.
@@ -38,6 +38,6 @@
 
 - Verified master 4ad1150 and preview build NFSm6H3hGYUnloEWDiTer. Build, TypeScript and 1440/390 screenshots passed for row 6. Review found no scoped P0/P1. Workspace fix-ui-polish archived and read back isArchived true.
 - Kept fix-modals-a11y and slide-lessons branches and workspaces for their open review findings. The first pass and follow-up are on leader branch ielts-listening-speaking.
-- Orca Run run_f77ad891fedc. The tester uses the queue in .tmp/start-queued-workers.sh. Orca rejected launch-time Devin model selection, so the developer sessions use Codex.
+- Orca Run run_f77ad891fedc. All four terminals were verified live. Orca rejected launch-time Devin model selection, so the developer sessions use Codex.
 - Verified automation configuration on the original ID, same monthly schedule at 09:00 Asia/Saigon. Codex runs on master because Orca rejected enforcing a specific Devin model for schedules. The prompt waits for both content indexes and tooling on master before changing content. The next scheduled run has not been executed.
 - Original handoff checkpoint stays in Git on danielll08/full-upgrade.
