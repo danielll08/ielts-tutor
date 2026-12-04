@@ -110,8 +110,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   if (!user) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <section className="rounded-3xl border border-dashed border-[#bfdbfe] bg-[#ffffff] px-6 py-16 text-center">
-          <UserCircle className="w-12 h-12 mx-auto text-[#1d4ed8]" />
+        <section className="workspace-empty-state px-6 py-16">
+          <div className="workspace-empty-icon">
+            <UserCircle size={24} aria-hidden="true" />
+          </div>
           <h1 className="mt-4 font-display text-3xl font-semibold text-[#3c3c3c]">
             Sign in to see your profile
           </h1>
@@ -122,14 +124,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuth('signin')}
-              className="h-10 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition-colors cursor-pointer"
+              className="study-button study-button--primary"
             >
               Sign in
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth('signup')}
-              className="h-10 px-5 rounded-xl border border-[#cfd4da] text-[#3c3c3c] hover:bg-[#3c3c3c] hover:text-white text-sm font-bold transition-colors cursor-pointer"
+              className="study-button study-button--quiet"
             >
               Create account
             </button>

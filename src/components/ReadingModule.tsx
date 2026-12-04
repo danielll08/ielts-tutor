@@ -2371,6 +2371,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               onClick={() => setIsTimerRunning(!isTimerRunning)}
               className="p-0.5 hover:text-[var(--reading-accent-text)] text-stone-400 transition-colors cursor-pointer"
               title={isTimerRunning ? 'Pause timer' : 'Start timer'}
+              aria-label={isTimerRunning ? 'Pause timer' : 'Start timer'}
             >
               {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             </button>
@@ -2381,6 +2382,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
               }}
               className="p-0.5 hover:text-[var(--reading-accent-text)] text-stone-400 transition-colors cursor-pointer"
               title="Reset timer"
+              aria-label="Reset timer"
             >
               <RotateCcw className="w-3 h-3" />
             </button>
@@ -2444,11 +2446,16 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 : 'bg-[#f7f9fc] hover:bg-stone-100 text-stone-700 border-[#e5e7eb]'
             }`}
             title="Open Academic Vocabulary & Saved Notebook"
+            aria-label="Vocabulary notebook"
+            aria-expanded={isVocabDrawerOpen}
           >
             <Bookmark className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
             <span className="hidden sm:inline">Notebook</span>
             <span className="px-1.5 py-0.2 bg-[#ffffff] rounded-full text-[10px] font-mono border border-[#e5e7eb]">
-              {(selectedPassage.vocabularyList?.length || 0) + (savedVocabList.length > 0 ? ` · ${savedVocabList.length}★` : '')}
+              {selectedPassage.vocabularyList?.length || 0}
+              {savedVocabList.length > 0 && (
+                <> · {savedVocabList.length}<Star size={10} className="ml-0.5 inline-block" aria-hidden="true" /></>
+              )}
             </span>
           </button>
 
@@ -2462,6 +2469,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 : 'bg-[#f7f9fc] hover:bg-stone-100 text-stone-700 border-[#e5e7eb]'
             }`}
             title="Candidate Scratchpad for test notes & outlines"
+            aria-label="Test notes"
+            aria-pressed={isScratchpadOpen}
           >
             <FileEdit className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Notes</span>
@@ -2539,6 +2548,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
             onClick={handleToggleFullscreen}
             className="p-1.5 rounded-xl border border-[#e5e7eb] bg-[#f7f9fc] hover:bg-stone-100 text-[#53635b] hover:text-[#1c1917] transition-colors cursor-pointer shadow-2xs"
             title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen Exam Mode'}
+            aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen Exam Mode'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -3138,9 +3148,9 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 </div>
 
                 {guidedItems.length > 0 && (
-                  <div className="border-t border-stone-200 pt-4" lang="vi">
+                  <div className="border-t border-stone-200 pt-4">
                     <button id="reading-guided-start" type="button" className="study-button study-button--primary" onClick={() => openGuidedQuestion(0)}>
-                      {missedGuidedItems.length ? 'Chữa câu sai đầu tiên' : 'Xem cách giải từng câu'}
+                      {missedGuidedItems.length ? 'Review the first missed question' : 'Review questions step by step'}
                       <ArrowRight size={16} aria-hidden="true" />
                     </button>
                   </div>
@@ -4319,8 +4329,8 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                             }`}
                             title={isSaved ? 'Saved in personal Notebook' : 'Save to personal Notebook'}
                           >
-                            <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-500 text-amber-600' : 'text-stone-400'}`} />
-                            <span>{isSaved ? 'Saved ★' : 'Save'}</span>
+                            <Star aria-hidden="true" className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-500 text-amber-600' : 'text-stone-400'}`} />
+                            <span>{isSaved ? 'Saved' : 'Save'}</span>
                           </button>
                         </div>
 

@@ -3,8 +3,6 @@ import React from 'react';
 type HeroTone = 'green' | 'blue' | 'purple' | 'orange' | 'yellow';
 
 interface EditorialHeroProps {
-  /** Legacy eyebrow label — no longer rendered (craft floor bans kickers). */
-  kicker?: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
