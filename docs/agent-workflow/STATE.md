@@ -1,42 +1,36 @@
-# IELTS Tutor workflow state
+# IELTS Tutor — current checkpoint
 
-- Leader workspace: `id:c1edeecf-ca63-40e5-b591-7d45e11e60f2::/home/daniel/orca/workspaces/ielts-tutor/full-upgrade`
-- Leader terminal: this Devin session (take-over on 2026-12-02; previous recorded leader was the main checkout `/home/daniel/orca/projects/ielts-tutor`, Codex terminal `term_6343ccbd`, told to stop).
-- Integration branch: `master`. Deploy = push `master` to `origin` (github.com/danielll08/ielts-tutor). User explicitly authorized push ("làm xong cứ đẩy hết lên github"), overriding the older "local integration only" line.
-- Product scope: [PRODUCT.md](../../PRODUCT.md)
-- Design: [DESIGN.md](../../DESIGN.md) + base design `~/orca/agent-policy/DESIGN-goc.md`
-- Agents allowed this wave: Codex and Devin Free only (no paid Devin, no Claude).
-- Memory floor: start a worker only while `free -m` available >= 2000 MB. Heavy checks (build, browser) through `~/.cache/orca-heavy-check.lock`, one at a time.
-- Verification per round: `npx tsc --noEmit`, `npm run build`, headless screenshots at 1440 px and 390 px for every changed screen.
+- Integration branch: master at origin. Preview at http://127.0.0.1:3120.
+- Leader workspace: c1edeecf-ca63-40e5-b591-7d45e11e60f2::/home/daniel/orca/workspaces/ielts-tutor/full-upgrade.
+- Leader terminal: term_4edd0ccc-c29a-442c-abd1-f081fd42a8a0 (Codex, 2026-12-04). Former terminal term_fe233850-09ad-43a0-80d5-b957e05ebb09 was absent from Orca.
+- Maintained product scope: PRODUCT.md. UI direction: DESIGN.md and the Orca base design.
+- Mode: Team, with Codex and quota Devin only. Workers require 2000 MB available. Browser and build checks share ~/.cache/orca-heavy-check.lock.
 
-## User checklist (verbatim, 2026-12-02)
+## User checklist
 
-1. "nâng cấp toàn bộ website ielts" — upgrade the whole site.
-2. "Mọi chỗ cứ test xong làm test xong lại đến khi nào cực kì đẹp và hoàn hảo thì thôi" — test-fix-test loop until beautiful and perfect.
-3. "đặc biệt là cần phải giao diện đẹp tôi cần thứ đó" — beautiful UI is priority #1.
-4. "chức năng reading như bên dol ielts ấy như vậy là tốt nhất" — DOL-style Reading: split passage/questions panes scrolling independently, all question types (T/F/NG, matching headings, multiple choice, summary/sentence completion), highlight, timer, scoring + answer explanations.
-5. "Nghiên cứu thêm nhiều đề bài ielts cho 1 con devin tự động 1 tháng set up thêm bài nhưng bài phải sát với đề thi thật giống forecast" — research real forecast-style exam topics, add many passages close to real exams, and set up an automated mechanism that keeps adding tests on a schedule.
-6. "làm xong cứ đẩy hết lên github" — push everything to GitHub when done.
+1. "tiếp tục nâng cấp thêm đi có thêm phần listening với speaking đi"
+2. "tôi nghĩ là nên làm kiểu speaking có gói tính tiền ấy kiểu nó đọc xong mình tự chấm điểm."
 
-## Assumptions (user asleep, full authority granted — no questions asked)
+## Settled assumptions
 
-- Keep the existing green/ivory study-workspace identity (already aligned with the base design: warm light background, one muted accent, DM Serif Display + DM Sans). "Upgrade" = polish, coherence, states, motion and craft — not a palette swap.
-- DOL-style means: exam room with passage left / questions right, each scrolling independently from 1024 px, question navigator, highlight + dictionary, timer bar, grouped rendering per question type, results with band score and per-question explanations; mobile keeps the pane-switch behaviour already documented in DESIGN.md.
-- Content automation = Orca scheduled automation (codex provider) running a documented prompt that adds one forecast-aligned passage, plus `scripts/` tooling for authoring/validating content. Registered by the leader at wave end.
-- New content is authored for IELTS Tutor in forecast/recent-real-exam style; no verbatim copying of Cambridge tests (copyright).
+- Listening: pre-generate natural UK recordings at authoring time with multiple voices and commit them under public. DOL-style four-section room with an audio player, independent panes, all requested question types, a timer, score and explanations.
+- Speaking: prerecorded examiner, microphone answers, Chrome SpeechRecognition with manual transcript support, pace and filler metrics, band 7–9 examples and a self-assessment checklist. Parts 1, 2 and 3, with one minute of cue-card preparation and timed responses.
+- Premium AI grading is locked in the free workspace. Include a pricing page and a server-side grading hook gated by an API key; no real payment or checkout.
+- Launch with four complete original Listening tests and multiple Speaking topics. Extend the monthly forecast automation 00900661-f295-4a31-9000-84ec6718d8c2. Continue producing Reading forecast content.
 
-## Assignment board (wave: full upgrade)
+## Assignment board
 
-| # | Assignment | Owner (agent, worktree) | Owned files | Checklist items | Waits for | Branch | Status |
-|---|------------|-------------------------|-------------|------------------|-----------|--------|--------|
-| 1 | UI owner: design tokens refresh, shared styles, Overview/Dashboard reference screen, navbar, modals, library/catalog, all non-reading screens; cleanup of dead reading styles at the end | Dev 1 (codex) | `src/app/page.tsx`, `src/app/globals.css`, `src/app/workspace.css`, `src/app/library.css`, `src/app/dark-theme.css`, `src/components/` except `ReadingModule.tsx`, `ReadingGuidedReview.tsx`, `reading/**`; `DESIGN.md`, `PRODUCT.md` | 1, 2, 3 | contract commit | `danielll08/dev1-ui-owner` | started |
-| 2 | DOL-style Reading room: two-pane independent scroll, question groups UI, navigator, highlight/dictionary, timer, results + explanations, guided review, mobile pane-switch | Dev 2 (codex) | `src/components/ReadingModule.tsx`, `src/components/ReadingGuidedReview.tsx`, `src/components/reading/**` (new), `src/app/reading.css` (new) | 4, 1, 3 | contract commit | `danielll08/dev2-reading-room` | started |
-| 3 | Forecast-realistic Reading content (new passages, all question types, explanations, vocab) + content tooling (`scripts/`) + automation docs | Dev 3 (codex) | `src/data/**` (new files only), `scripts/**`, `docs/content-forecast.md` (new), `README.md` content section | 5 | contract commit | `danielll08/dev3-forecast-content` | started |
-| 4 | Tester: walk every screen and core flow at 1440/390 px, end-to-end like a learner | Tester (codex) | `tests/**` (new, own e2e files only) | 2 | branches pushed | `danielll08/tester-e2e` | started |
+| Row | Owner | Scope and owned files | Checklist | Dependency | Status |
+| --- | --- | --- | --- | --- | --- |
+| Legacy 5 | Leader + reviewer | 0c095ff, accessible modals, favicon, prompt library | Handoff | Incomplete review | Blocked after round two, conflicting dialog stacking and keyboard focus |
+| Legacy 6 | Leader + reviewer | 1fc20bc, mobile navigation and UI polish | Handoff | UI verification | Independent logic review passed |
+| Legacy slides | Leader + reviewer | 807c6af and 2546c33 | Handoff | Incomplete review | Blocked after round two, Shift+Tab can escape the deck |
+| 0 | Listening UI owner | Standalone routes and scoped style. Navbar single owner, with no edits to page.tsx, workspace.css or ReadingModule.tsx | 1, 2 | Shared type contracts | Ready |
+| 1 | Codex Listening UI owner | src/app/listening, src/components/listening, src/components/Navbar.tsx | 1 | Shared contracts | Ready |
+| 2 | Quota Devin Speaking | src/app/speaking, src/app/pricing, src/app/api/speaking-grade, src/components/speaking | 1, 2 | Shared contracts | Ready |
+| 3 | Quota Devin content | src/data/listening, src/data/speaking, public/audio, public/listening, content scripts and docs | 1, 2 | Shared contracts | Ready |
+| 4 | Independent Codex tester | tests and ignored UI evidence | 1, 2 | Shared contracts, then feature branch commits | Queued by machine cap |
+| 5 | Leader | Forecast automation configuration and integration, review, preview and archive | 1, 2 | Content scripts and checks | Pending |
 
-Contract: `src/types/reading.ts` (leader-owned; existing question types cover all needs — change requests route through the leader). Hot-file resolution: `workspace.css` keeps single owner Dev 1; Dev 2 styles its screens in the new `reading.css` scoped under `.reading-room`; `page.tsx` single owner Dev 1 — Dev 2 keeps the `ReadingModule` exported API unchanged.
-
-## Open branches
-
-- `danielll08/full-upgrade` (leader working branch, fast-forwarded to master c13f72e)
-- `danielll08/dev1-ui-owner`, `danielll08/dev2-reading-room`, `danielll08/dev3-forecast-content`, `danielll08/tester-e2e` — worker branches
+- Shared contracts: src/types/listening.ts and src/types/speaking.ts. Content exports LISTENING_TESTS and SPEAKING_TOPICS from the respective index.ts. Standalone routes are /listening, /speaking and /pricing.
+- Original handoff checkpoint stays in Git on the previous working branch. The candidate branches from master 02b7926.
