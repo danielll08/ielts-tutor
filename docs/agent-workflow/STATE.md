@@ -2,7 +2,7 @@
 
 - Integration branch: master at origin. Preview at http://127.0.0.1:3120.
 - Leader workspace: c1edeecf-ca63-40e5-b591-7d45e11e60f2::/home/daniel/orca/workspaces/ielts-tutor/full-upgrade.
-- Leader terminal: term_07b8c5f1-cf70-4774-9097-a0f6eb5af829 (Codex, 2026-12-04). Replaces term_4edd0ccc-c29a-442c-abd1-f081fd42a8a0 after the Orca restart.
+- Leader terminal: term_b34097e0-7351-4dad-9bc0-8fabb5a6772a (Codex, 2026-12-04). Replaces term_07b8c5f1-cf70-4774-9097-a0f6eb5af829 after the Codex account switch.
 - Maintained product scope: PRODUCT.md. UI direction: DESIGN.md and the Orca base design.
 - Mode: Team, with Codex and quota Devin only. Workers require 2000 MB available. Browser and build checks share ~/.cache/orca-heavy-check.lock.
 
@@ -26,10 +26,10 @@
 | Legacy 6 | Leader + reviewer | 1fc20bc, mobile navigation and UI polish | Handoff | UI verification | Landed at 4ad1150, production preview rebuilt, archived |
 | Legacy slides | Leader + reviewer | 807c6af and 2546c33 | Handoff | Incomplete review | Blocked after round two, Shift+Tab can escape the deck |
 | 0 | Listening UI owner | Standalone routes and scoped style. Navbar single owner, with no edits to page.tsx, workspace.css or ReadingModule.tsx | 1, 2 | Shared type contracts | Ready |
-| 1 | Codex Listening UI owner | src/app/listening, src/components/listening, src/components/Navbar.tsx | 1 | Shared contracts | Running in danielll08/listening-room, dispatch ctx_99561d0f08b2 |
-| 2 | Codex Speaking | src/app/speaking, src/app/pricing, src/app/api/speaking-grade, src/components/speaking | 1, 2 | Shared contracts | Running in danielll08/speaking, dispatch ctx_76ee0bf5b623 |
-| 3 | Codex content | src/data/listening, src/data/speaking, public/audio, public/listening, content scripts and docs | 1, 2 | Shared contracts | Running in danielll08/content, dispatch ctx_0dc7359eda3c |
-| 4 | Independent Codex tester | tests and ignored UI evidence | 1, 2 | Shared contracts, then feature branch commits | Running in danielll08/tester, dispatch ctx_889e8c49eef4 |
+| 1 | Codex Listening UI owner | src/app/listening, src/components/listening, src/components/Navbar.tsx | 1 | Shared contracts | Running in danielll08/listening-room, dispatch ctx_ad9b35a68d85 |
+| 2 | Codex Speaking | src/app/speaking, src/app/pricing, src/app/api/speaking-grade, src/components/speaking | 1, 2 | Shared contracts | Running in danielll08/speaking, dispatch ctx_b47bd4ca724d |
+| 3 | Codex content | src/data/listening, src/data/speaking, public/audio, public/listening, content scripts and docs | 1, 2 | Shared contracts | Running in danielll08/content, dispatch ctx_136681d4479f |
+| 4 | Independent Codex tester | tests and ignored UI evidence | 1, 2 | Shared contracts, then feature branch commits | Running in danielll08/tester, dispatch ctx_cfbeecbadee0 |
 | 5 | Leader | Forecast automation configuration and integration, review, preview and archive | 1, 2 | Content scripts and checks | Forecast config verified. Feature integration pending. |
 
 - Shared contracts: src/types/listening.ts and src/types/speaking.ts. Content exports LISTENING_TESTS and SPEAKING_TOPICS from the respective index.ts. Standalone routes are /listening, /speaking and /pricing.
@@ -39,6 +39,7 @@
 - Verified master 4ad1150 and preview build NFSm6H3hGYUnloEWDiTer. Build, TypeScript and 1440/390 screenshots passed for row 6. Review found no scoped P0/P1. Workspace fix-ui-polish archived and read back isArchived true.
 - Kept fix-modals-a11y and slide-lessons branches and workspaces for their open review findings. The first pass and follow-up are on leader branch ielts-listening-speaking.
 - After the Orca restart, resumed Run run_f77ad891fedc and relaunched all four Codex workers from the existing briefs, branches and worktrees. Each terminal was verified connected immediately after launch. All four branches started at 4ad1150 and retained uncommitted files from the interrupted sessions. Orca closed the old dispatches as abandoned.
+- After the Codex account switch on 2026-12-04, took over Run run_f77ad891fedc and reopened the four stopped tasks in their existing branches and worktrees. Orca reported all four new dispatches live and each terminal connected on its original branch immediately after launch. Sent each dispatch a recovery brief to run git status first and resume uncommitted work. Available memory before each launch was 3164 MB for tester, 2945 MB for content, 2480 MB for Speaking, and 2225 MB for Listening. The heavy-check lock was free before each start.
 - Confirmed origin/master still points to 4ad1150 and the main checkout's next-server responds on port 3120 with build NFSm6H3hGYUnloEWDiTer. Preserve the running server until a newer master is verified and pushed. Rebuild in /home/daniel/orca/projects/ielts-tutor and restart the preview at each promotion. Review and tester gates remain pending.
 - Verified automation configuration on the original ID, same monthly schedule at 09:00 Asia/Saigon. Codex runs on master because Orca rejected enforcing a specific Devin model for schedules. The prompt waits for both content indexes and tooling on master before changing content. The next scheduled run has not been executed.
 - Original handoff checkpoint stays in Git on danielll08/full-upgrade.
