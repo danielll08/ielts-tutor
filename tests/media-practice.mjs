@@ -27,6 +27,11 @@ for (const width of widths) {
       await waitFor(`location.href === ${quoted(url)} && !!${selector(ready)}`, `${path} ${ready}`, 20000);
     };
     const shot = (name) => cdp.screenshot(resolve(directory, `${width}-${name}.png`));
+    const shotAt = async (name, target, block = 'start') => {
+      await waitFor(`!!${selector(target)}`, target);
+      await evaluate(`${selector(target)}.scrollIntoView({ behavior: 'instant', block: ${quoted(block)} })`);
+      await shot(name);
+    };
     const step = async (name, run) => {
       try {
         await run();
@@ -92,10 +97,22 @@ for (const width of widths) {
     let tests = [];
     await step('listening-library', async () => {
       await go('/listening', '.listen-library');
+      assert.equal(await evaluate('innerWidth'), width, 'CSS viewport width');
+      await key('Tab', 'Tab', 9);
+      assert.ok(await evaluate('document.activeElement.matches("a:focus-visible, button:focus-visible")'), 'Keyboard enters visible navigation');
       tests = await evaluate(`${elements('.listen-test-card')}.map(node => node.getAttribute('href'))`);
       assert.ok(new Set(tests).size >= 4, `Expected four distinct Listening tests, found ${tests.length}`);
       await layout('listening-library', '.listen-test-card');
     });
+    if (process.env.EMPTY_LISTENING_URL) {
+      await step('listening-empty', async () => {
+        const url = new URL('/listening', process.env.EMPTY_LISTENING_URL).href;
+        await send('Page.navigate', { url });
+        await waitFor(`location.href === ${quoted(url)} && !!${selector('.listen-empty')}`, 'empty Listening library');
+        assert.equal(await evaluate(`${elements('.listen-test-card')}.length`), 0);
+        await layout('listening-empty', '.listen-empty a');
+      });
+    }
     const types = new Set();
     for (const [index, path] of tests.entries()) {
       await step(`listening-test-${index + 1}`, async () => {
@@ -118,6 +135,11 @@ for (const width of widths) {
           await waitFor(`${selector('#listen-question-title')}?.textContent.includes('Part ${part} questions')`, `Part ${part} questions`);
           const duration = await play();
           console.log(`MEDIA ${width} ${path} part ${part}: ${duration.toFixed(1)}s`);
+          if (part === 4 && await evaluate(`!!${selector('.listen-diagram img')}`)) {
+            await waitFor(`${selector('.listen-diagram img')}.complete && ${selector('.listen-diagram img')}.naturalWidth > 0`, 'Part 4 diagram image');
+            await waitFor(`!${selector('audio')}.paused && ${selector('audio')}.currentTime > 0`, 'Part 4 recording playing');
+            await shotAt('listening-part4-diagram-playing', '.listen-diagram', 'center');
+          }
           const positions = await evaluate(`${elements('.listen-question')}.map(node => Number(node.id.split('-').at(-1)))`);
           assert.equal(positions.length, 10);
           numbers.push(...positions);
@@ -166,6 +188,7 @@ for (const width of widths) {
         await click(button('Submit test'), 'submit test');
         await waitFor('!!document.querySelector("dialog[open]")', 'submit confirmation');
         assert.equal(await evaluate('document.activeElement.textContent.trim()'), 'Keep practising');
+        if (!index) await shot('listening-submit-confirmation');
         await key('Escape', 'Escape', 27);
         await waitFor('!document.querySelector("dialog[open]")', 'escape closes submit confirmation');
         await click(button('Submit test'), 'reopen submit confirmation');
@@ -181,8 +204,16 @@ for (const width of widths) {
           assert.ok(score >= 1);
           assert.ok(await evaluate(`!!${selector('[aria-label="Question 1, correct"]')}`));
         }
+        if (!index) await shot('listening-results-summary');
+        const explanationDisclosure = '.listen-review details';
+        if (await evaluate(`!!${selector(`${explanationDisclosure} summary`)}`)) {
+          await click(selector(`${explanationDisclosure} summary`), 'open answer explanation');
+          await waitFor(`${selector(explanationDisclosure)}?.open`, 'expanded answer explanation');
+        }
+        if (!index) await shotAt('listening-explanation', '.listen-review', 'center');
         await click(selector('.listen-transcript summary'), 'open transcript');
         assert.ok(await evaluate(`!!${selector('.listen-transcript[open] li')}`), 'Transcript contains recording lines');
+        if (!index) await shotAt('listening-transcript', '.listen-transcript[open] li');
         assert.match(await evaluate(`${selector('.listen-review')}.innerText`), /Accepted answer/);
         if (!index) await layout('listening-results', '.listen-submit');
         await click(button('Practise again'), 'restart Listening');
@@ -193,6 +224,25 @@ for (const width of widths) {
     await step('listening-item-types', async () => {
       assert.deepEqual([...types].sort(), [...groupTypes].sort());
     });
+    if (tests[0]) {
+      await step('listening-exit-confirmation', async () => {
+        await go(tests[0], '.listen-room');
+        const input = selector('.listen-question input[type=text]');
+        await click(input, 'first answer before exit');
+        await send('Input.insertText', { text: 'unsaved answer' });
+        await click(selector('.listen-exam-back'), 'leave practice room');
+        const dialog = selector('dialog[open]');
+        await waitFor(`${dialog} && /leave|exit|thoát|rời/i.test(${dialog}.innerText)`, 'exit confirmation');
+        await shot('listening-exit-confirmation');
+        await key('Escape', 'Escape', 27);
+        await waitFor(`!${dialog}`, 'cancel exit');
+        assert.equal(await evaluate(`${input}.value`), 'unsaved answer');
+        await click(selector('.listen-exam-back'), 'reopen exit confirmation');
+        const confirm = `[...${dialog}.querySelectorAll('a, button')].find(node => /^(leave|exit|thoát|rời)/i.test(node.textContent.trim()))`;
+        await click(confirm, 'confirm exit');
+        await waitFor('location.pathname === "/listening"', 'return to the Listening library');
+      });
+    }
 
     let topics = [];
     await step('speaking-library', async () => {
@@ -255,6 +305,7 @@ for (const width of widths) {
       await evaluate(`${playback}.play().then(() => true)`);
       await waitFor(`${playback}.currentTime > 0`, 'recorded playback');
       await editTranscript();
+      if (width === 390) await shotAt('speaking-playback-and-metrics', '.sp-review audio');
       const parts = await evaluate(`${elements('.sp-metrics dd')}.map(node => Number(node.textContent))`);
       assert.deepEqual(parts.slice(0, 2), [9, 2]);
       assert.ok(parts[2] > 0 && Number.isFinite(parts[2]), `Invalid pace ${parts[2]}`);
@@ -269,6 +320,10 @@ for (const width of widths) {
       assert.equal(criteria, 4);
       await click(selector('.sp-assessment label'), 'self-assessment checkbox');
       assert.ok(await evaluate(`!!${selector('.sp-assessment input:checked')}`));
+      if (width === 390) {
+        await shotAt('speaking-samples', '.sp-band-switch', 'center');
+        await shotAt('speaking-criteria-and-next', '.sp-next', 'end');
+      }
       await layout('speaking-review', '.sp-next');
       await advance();
       let reachedPart2 = false;
@@ -322,6 +377,9 @@ for (const width of widths) {
       assert.match(pricing, /Sắp ra mắt|Đang phát triển|Chưa mở|Coming soon|Dự kiến/i);
       assert.doesNotMatch(pricing, /thanh toán ngay|mua ngay|checkout/i);
       await layout('pricing', 'main a');
+      if (width === 390) {
+        await shotAt('pricing-premium-availability', '.sp-plan-availability', 'end');
+      }
     });
     for (const module of ['Reading', 'Writing']) {
       await step(`nearby-${module}`, async () => {
