@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="title">
+  <title id="title">Temperature screen with numbered callouts</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#2b423b"/>
+    </marker>
+  </defs>
+  <rect width="600" height="400" rx="15" fill="#f4f2e9"/>
+  <path d="M105 345h386v30H105z" fill="#bdd3a7"/>
+  <path d="M110 345h375m-360 0-4-12m24 12 7-14m17 14-5-10m227 10-3-11m25 11 6-13m18 13-4-9m25 9 3-14" fill="none" stroke="#688c5b" stroke-width="3"/>
+  <path d="M221 245l-29 100m175-100 29 100" fill="none" stroke="#637c67" stroke-width="11"/>
+  <path d="M222 249h145" stroke="#637c67" stroke-width="8"/>
+  <path d="M190 112h198v130H311v-12h-19v12H190z" fill="#fdfcf4" stroke="#607a6c" stroke-width="3"/>
+  <path d="M169 113l31-36h181l29 36z" fill="#fff" stroke="#607a6c" stroke-width="3"/>
+  <path d="M205 138h45m-45 17h45m-45 17h45m-45 17h45m-45 17h45" stroke="#82a08e" stroke-width="6"/>
+  <path d="M302 135v31m0 30v83q0 16 16 17" fill="none" stroke="#5a7263" stroke-width="3"/>
+  <rect x="291" y="164" width="22" height="33" rx="5" fill="#9f714c"/>
+  <g fill="none" stroke="#2b423b" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M125 165l77 4"/><path d="M468 163l-150 17"/><path d="M457 59l-78 26"/>
+    <path d="M137 266l154-27"/><path d="M456 311l-16 32"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#263631" text-anchor="middle">
+    <text x="104" y="171">31</text><text x="491" y="170">32</text><text x="480" y="64">33</text>
+    <text x="114" y="271">34</text><text x="474" y="308">35</text>
+  </g>
+</svg>

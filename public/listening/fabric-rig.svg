@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="title">
+  <title id="title">Fabric test rig with numbered callouts</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#2b423b"/>
+    </marker>
+  </defs>
+  <rect width="600" height="400" rx="15" fill="#f4f2e9"/>
+  <path d="M105 149h255v29H105zM128 178v157m205-157v157" fill="#d2c7ac" stroke="#827351" stroke-width="6"/>
+  <path d="M154 144h212a18 18 0 0 1 18 18v78" fill="none" stroke="#a8714e" stroke-width="8"/>
+  <rect x="131" y="132" width="37" height="25" rx="3" fill="#728e7c" stroke="#3e5b4d" stroke-width="2"/>
+  <circle cx="366" cy="160" r="12" fill="#b2c1aa" stroke="#3e5b4d" stroke-width="3"/>
+  <path d="M375 240h18l9 36h-36z" fill="#637e70" stroke="#3e5b4d" stroke-width="2"/>
+  <path d="M353 192h133v119H353z" fill="#cadeda" fill-opacity=".28" stroke="#5b847a" stroke-width="2"/>
+  <path d="M421 181v141m0-128h-15m15 15h-8m8 15h-15m15 15h-8m8 15h-15m15 15h-8m8 15h-15m15 15h-8m8 15h-15" fill="none" stroke="#374b42" stroke-width="2"/>
+  <g fill="none" stroke="#2b423b" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M104 91l45 39"/><path d="M400 84l-29 60"/><path d="M310 259h53"/>
+    <path d="M504 146l-79 46"/><path d="M522 286l-34-11"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#263631" text-anchor="middle">
+    <text x="88" y="86">31</text><text x="407" y="76">32</text><text x="290" y="266">33</text>
+    <text x="526" y="146">34</text><text x="544" y="293">35</text>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="title">
+  <title id="title">Fernbank Community Garden map</title>
+  <rect width="600" height="400" rx="15" fill="#f4f2e9"/>
+  <rect x="38" y="28" width="522" height="338" rx="30" fill="#e2ead5" stroke="#718968" stroke-width="2"/>
+  <ellipse cx="203" cy="240" rx="41" ry="23" fill="#a6d1d1" stroke="#497979"/>
+  <rect x="423" y="91" width="75" height="41" rx="6" fill="#f6e6c3" stroke="#827445"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M290 365V57 M112 127H290 M290 165H515 M515 58V315 M233 300H340" stroke="#9c917a" stroke-width="18"/>
+    <path d="M290 365V57 M112 127H290 M290 165H515 M515 58V315 M233 300H340" stroke="#fff9e9" stroke-width="13"/>
+  </g>
+  <path d="M270 361v11m40-11v11" stroke="#537a9a" stroke-width="7"/>
+  <g fill="#263631" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">
+    <text x="203" y="245">Pond</text>
+    <text x="460" y="117">Playground</text>
+    <text x="290" y="392">South gate</text>
+    <text x="74" y="58">N</text>
+  </g>
+  <path d="M74 98V69m-8 8 8-8 8 8" fill="none" stroke="#263631" stroke-width="2"/>
+  <g fill="#30584a">
+    <circle cx="112" cy="127" r="15"/><circle cx="290" cy="57" r="15"/>
+    <circle cx="515" cy="58" r="15"/><circle cx="416" cy="165" r="15"/>
+    <circle cx="233" cy="300" r="15"/><circle cx="340" cy="300" r="15"/>
+    <circle cx="515" cy="315" r="15"/>
+  </g>
+  <g fill="#fff" font-family="system-ui,sans-serif" font-size="16" font-weight="700" text-anchor="middle">
+    <text x="112" y="133">A</text><text x="290" y="63">B</text>
+    <text x="515" y="64">C</text><text x="416" y="171">D</text>
+    <text x="233" y="306">E</text><text x="340" y="306">F</text>
+    <text x="515" y="321">G</text>
+  </g>
+</svg>
