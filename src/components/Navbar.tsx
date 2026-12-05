@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
@@ -42,12 +42,15 @@ interface NavbarProps {
   hasApiKey: boolean;
 }
 
-const MAIN_LINKS = [
-  { id: 'home' as const, label: 'Overview', Icon: Home },
+const PRACTICE_LINKS = [
   { id: 'reading' as const, label: 'Reading', Icon: BookOpen },
   { href: '/listening', label: 'Listening', Icon: Headphones },
   { href: '/speaking', label: 'Speaking', Icon: Mic },
   { id: 'writing' as const, label: 'Writing', Icon: PenTool },
+];
+
+const MAIN_LINKS = [
+  { id: 'home' as const, label: 'Overview', Icon: Home },
   { id: 'vocab' as const, label: 'Vocabulary', Icon: Layers },
   { id: 'guides' as const, label: 'Study guides', Icon: GraduationCap },
 ];
@@ -70,6 +73,48 @@ export function Navbar({
   const menuRef = useRef<HTMLDivElement>(null);
   const modulesRef = useRef<HTMLElement>(null);
   const [navEdges, setNavEdges] = useState({ left: false, right: false });
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const practiceRef = useRef<HTMLDivElement>(null);
+  const [practiceAnchor, setPracticeAnchor] = useState({ left: 0, top: 0 });
+
+  const practiceActive = activeTab === 'reading' || activeTab === 'writing';
+
+  const togglePractice = () => {
+    if (!practiceOpen) {
+      const trigger = practiceRef.current?.querySelector('button');
+      if (trigger) {
+        const rect = trigger.getBoundingClientRect();
+        setPracticeAnchor({ left: rect.left, top: rect.bottom + 8 });
+      }
+    }
+    setPracticeOpen((open) => !open);
+  };
+
+  useEffect(() => {
+    if (!practiceOpen) return;
+    const closeOutside = (event: MouseEvent) => {
+      if (!practiceRef.current?.contains(event.target as Node)) setPracticeOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPracticeOpen(false);
+        practiceRef.current
+          ?.querySelector<HTMLButtonElement>('[aria-controls="workspace-practice-menu"]')
+          ?.focus();
+      }
+    };
+    const closeOnShift = () => setPracticeOpen(false);
+    document.addEventListener('mousedown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    window.addEventListener('resize', closeOnShift);
+    modulesRef.current?.addEventListener('scroll', closeOnShift, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('resize', closeOnShift);
+      modulesRef.current?.removeEventListener('scroll', closeOnShift);
+    };
+  }, [practiceOpen]);
 
   useEffect(() => {
     const nav = modulesRef.current;
@@ -158,22 +203,62 @@ export function Navbar({
         </button>
         <div className="workspace-links-wrap" data-overflow-left={navEdges.left} data-overflow-right={navEdges.right}>
           <nav className="workspace-links min-[1024px]:overflow-x-auto" aria-label="Modules" ref={modulesRef}>
-            {MAIN_LINKS.map(({ id, href, label, Icon }) => id ? (
-              <button
-                key={id}
-                type="button"
-                className="workspace-nav-link"
-                aria-current={activeTab === id ? 'page' : undefined}
-                onClick={() => navigate(id)}
-              >
-                <Icon size={17} aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            ) : (
-              <Link key={href} href={href} className="workspace-nav-link">
-                <Icon size={17} aria-hidden="true" />
-                <span>{label}</span>
-              </Link>
+            {MAIN_LINKS.map(({ id, label, Icon }, index) => (
+              <Fragment key={id}>
+                {index === 1 && (
+                  <div className="workspace-practice" ref={practiceRef}>
+                    <button
+                      type="button"
+                      className="workspace-nav-link"
+                      data-active={practiceActive || undefined}
+                      aria-expanded={practiceOpen}
+                      aria-controls="workspace-practice-menu"
+                      aria-haspopup="true"
+                      onClick={togglePractice}
+                    >
+                      <PenTool size={17} aria-hidden="true" />
+                      <span>Practice</span>
+                      <ChevronDown size={14} aria-hidden="true" data-open={practiceOpen || undefined} className="workspace-practice-caret" />
+                    </button>
+                    {practiceOpen && (
+                      <div
+                        id="workspace-practice-menu"
+                        className="workspace-practice-menu"
+                        style={{ left: practiceAnchor.left, top: practiceAnchor.top }}
+                      >
+                        {PRACTICE_LINKS.map(({ id, href, label, Icon }) => id ? (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-current={activeTab === id ? 'page' : undefined}
+                            onClick={() => {
+                              setPracticeOpen(false);
+                              navigate(id);
+                            }}
+                          >
+                            <Icon size={16} aria-hidden="true" />
+                            {label}
+                          </button>
+                        ) : (
+                          <Link key={href} href={href}>
+                            <Icon size={16} aria-hidden="true" />
+                            {label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="workspace-nav-link"
+                  aria-current={activeTab === id ? 'page' : undefined}
+                  onClick={() => navigate(id)}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              </Fragment>
             ))}
           </nav>
         </div>

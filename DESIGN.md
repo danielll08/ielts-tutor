@@ -40,5 +40,7 @@ Vocabulary opens with a short recall session or the next review time. Keep the w
 
 Lời chê của người dùng về sản phẩm này, mới nhất ở trên; phần trong ngoặc kép là nguyên văn. Chuyển từ `~/orca/agent-policy/DESIGN-goc.md` ngày 22/11/2026. Lời chê mới ghi tiếp vào đây (luật chung, mục "UI work"). Khi một lời chê trái với lời cũ hơn, lời mới hơn thắng.
 
+- 2026-12-04: "cái thanh này quá nhiều ấy" — navbar trên cùng có quá nhiều mục (Overview, Reading, Listening, Speaking, Writing, Vocabulary, Study guides + Sign in/Get started), nhìn chật và rối. Hướng xử lý: gom 4 kỹ năng vào một mục dropdown, giữ tối thiểu mục top-level.
+
 - 20/11/2026, IELTS Tutor (sau khi đổi phân cấp nội dung trong phòng Reading): “Cảm giác vẫn quá tệ”. Dùng luồng thao tác thực tế để tìm nguyên nhân. Màn chữa có thanh điều hướng riêng, bỏ cụm công cụ làm bài ở phía trên và giữ nút chuyển câu trong tầm tay.
 - 20/11/2026, IELTS Tutor (chữa Reading): “giao diện nhìn hơi xấu. Nó không nổi bật được cái ý mình cần biết chả biết tập trung vô đâu”. Đặt một kết luận ngắn đầu màn hình, nhấn đúng cụm quyết định trong dẫn chứng và thu gọn phần phân tích thêm.

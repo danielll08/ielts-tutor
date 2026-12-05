@@ -10,6 +10,7 @@
 
 1. "tiếp tục nâng cấp thêm đi có thêm phần listening với speaking đi"
 2. "tôi nghĩ là nên làm kiểu speaking có gói tính tiền ấy kiểu nó đọc xong mình tự chấm điểm."
+3. "cái thanh này quá nhiều ấy" (2026-12-04, kèm screenshot navbar — quá nhiều mục trên thanh điều hướng)
 
 ## Settled assumptions
 
