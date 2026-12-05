@@ -363,7 +363,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const nextIdx = journey.findIndex((s) => !s.done);
 
   return (
-    <div className="study-dashboard harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+    <div className="study-dashboard harmonize w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
       <header className="dashboard-welcome">
         <div>
           {user && (

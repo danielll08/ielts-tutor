@@ -109,7 +109,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   if (!user) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <section className="workspace-empty-state px-6 py-16">
           <div className="workspace-empty-icon">
             <UserCircle size={24} aria-hidden="true" />
@@ -236,7 +236,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Cover + identity */}
       <section>
         <div className="h-36 rounded-3xl bg-gradient-to-br from-[#1e40af] via-[#9a5a3a] to-[#60a5fa]" />

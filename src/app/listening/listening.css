@@ -11,7 +11,7 @@
 
 .listen-wrap,
 .listen-room-inner {
-  width: min(calc(100% - 48px), 1200px);
+  width: calc(100% - 48px);
   margin-inline: auto;
 }
 
@@ -179,7 +179,7 @@
 
 .listen-library-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: var(--ui-space-4);
 }
 

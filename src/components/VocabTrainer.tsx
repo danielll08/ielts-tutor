@@ -827,7 +827,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
   );
 
   return (
-    <div className="reveal max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="reveal w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <header className="study-tool-intro">
         <h1>Vocabulary</h1>
         <p>Recall each word from its sentence, then reveal the meaning and rate how well you remembered it.</p>

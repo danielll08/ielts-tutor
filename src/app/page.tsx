@@ -441,7 +441,7 @@ export default function Home() {
       <main className="flex-1 w-full mx-auto">
         {/* Error Notification */}
         {errorBanner && (
-          <div className="max-w-7xl mx-auto px-4 mt-6">
+          <div className="w-full mx-auto px-4 mt-6">
             <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-start justify-between gap-3 text-rose-800 text-sm shadow-sm">
               <div className="flex items-start gap-2.5">
                 <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
@@ -522,7 +522,7 @@ export default function Home() {
           <>
             {/* 1A. CATALOG VIEW: Browse & Select Test Prompt */}
             {examMode === 'catalog' && (
-              <div className="practice-library practice-library--writing harmonize reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+              <div className="practice-library practice-library--writing harmonize reveal w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
                 <LibraryHero
                   subject="writing"
                   title="IELTS Writing practice"
@@ -892,7 +892,7 @@ export default function Home() {
 
             {/* 1C. RESULT REPORT VIEW: Deep Feedback & Band Descriptors */}
             {examMode === 'results' && gradingResult && (
-              <div className="harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+              <div className="harmonize w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
                 <div className="flex items-center justify-between pb-4 border-b border-stone-200">
                   <button
                     onClick={() => setExamMode('catalog')}
@@ -925,7 +925,7 @@ export default function Home() {
         {/* VIEW 2: READING MODULE                                  */}
         {/* ======================================================== */}
         {activeTab === 'reading' && (
-          <div className={isReadingExam ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
+          <div className={isReadingExam ? '' : 'w-full mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
             <ReadingModule
               onOpenDictionary={handleOpenDictionary}
               onExamModeChange={(inExam) => setIsReadingExam(inExam)}
@@ -951,7 +951,7 @@ export default function Home() {
         {/* VIEW 3: SUBMISSION ARCHIVE (HISTORY)                    */}
         {/* ======================================================== */}
         {activeTab === 'history' && (
-          <div className="harmonize max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="harmonize w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <HistoryView
               writingHistory={history}
               readingHistory={readingHistory}
@@ -986,7 +986,7 @@ export default function Home() {
       {/* Workspace footer */}
       {examMode !== 'exam' && !isReadingExam && (
         <footer className="workspace-footer">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans">
+          <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans">
             <span>IELTS Tutor</span>
             <div>Your practice. Your pace.</div>
           </div>

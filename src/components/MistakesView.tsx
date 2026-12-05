@@ -57,7 +57,7 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
   const visible = typeFilter === 'all' ? pool : pool.filter((m) => typeKey(m.type) === typeFilter);
 
   return (
-    <div className="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="reveal w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <EditorialHero
         title={
           <>

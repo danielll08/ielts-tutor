@@ -6,7 +6,7 @@
 }
 
 .sp-frame {
-  width: min(100% - 48px, 1080px);
+  width: calc(100% - 48px);
   margin-inline: auto;
 }
 

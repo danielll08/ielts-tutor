@@ -13,9 +13,7 @@
 .workspace-header-inner {
   display: flex;
   min-height: 76px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: var(--ui-space-3) var(--ui-space-6);
+  padding: var(--ui-space-3) 32px;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
