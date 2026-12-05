@@ -2040,7 +2040,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
                 {pagedPassages.map((passage) => {
                   const totalQ = passage.questionGroups.reduce((s, g) => s + g.questions.length, 0);
                   const types = getPassageQuestionTypes(passage);

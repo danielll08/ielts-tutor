@@ -162,6 +162,16 @@
   transform: translateY(-2px);
   box-shadow: var(--ui-shadow-lift);
 }
+.lesson-card:active {
+  transform: translateY(0);
+  transition-duration: 60ms;
+}
+.lesson-card:hover .lesson-card-cover img {
+  transform: scale(1.03);
+}
+.lesson-card-cover img {
+  transition: transform 400ms var(--ease-out);
+}
 .lesson-card-cover {
   position: relative;
   display: block;

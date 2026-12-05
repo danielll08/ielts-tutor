@@ -40,6 +40,7 @@ Vocabulary opens with a short recall session or the next review time. Keep the w
 
 Lời chê của người dùng về sản phẩm này, mới nhất ở trên; phần trong ngoặc kép là nguyên văn. Chuyển từ `~/orca/agent-policy/DESIGN-goc.md` ngày 22/11/2026. Lời chê mới ghi tiếp vào đây (luật chung, mục "UI work"). Khi một lời chê trái với lời cũ hơn, lời mới hơn thắng.
 
+- 2026-12-04: "cho nó 3 cái 1 hàng đi với lại nâng cấp thêm đi" — thẻ thư viện 2 cột quá to trên màn rộng. Bài học: người dùng này muốn grid dày (3 cột là chuẩn desktop), không thích thẻ oversize thưa thớt.
 - 2026-12-04: "sao không kéo hết full ra màn hình để 2 bên trống vậ" — layout bị cap cột giữa để hai bên trống lớn ở màn rộng. Người dùng đã từng chê điều tương tự ở control-desk ("lỗi UI khi zoom xa ra"): ghét layout capped centered. Hướng xử lý: shell fluid dùng hết bề rộng với padding hợp lý; chỉ prose dài (bài đọc, guide) giữ measure đọc được.
 - 2026-12-04: "cái thanh này quá nhiều ấy" — navbar trên cùng có quá nhiều mục (Overview, Reading, Listening, Speaking, Writing, Vocabulary, Study guides + Sign in/Get started), nhìn chật và rối. Hướng xử lý: gom 4 kỹ năng vào một mục dropdown, giữ tối thiểu mục top-level.
 

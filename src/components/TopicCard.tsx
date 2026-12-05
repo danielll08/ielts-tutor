@@ -99,7 +99,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
         )}
 
         {/* Expandable Helpers: Outline & Vocabulary */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3 pt-2">
           {/* Outline Helper */}
           {topic.sample_outline && topic.sample_outline.length > 0 && (
             <div className="border border-stone-200 rounded-xl overflow-hidden bg-stone-50/50">

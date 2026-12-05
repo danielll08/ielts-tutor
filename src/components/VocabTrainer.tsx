@@ -242,7 +242,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
         )}
 
         {tab === 'real' && e?.usage && (
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {e.usage.map((u, i) => (
               <li key={i} className="rounded-xl bg-[#f7f9fc] p-4 flex flex-col">
                 <div className="flex items-start justify-between gap-3">
@@ -265,7 +265,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
         )}
 
         {tab === 'notes' && e && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {e.common_mistake && (
               <div className="rounded-xl border border-[#e5e7eb] p-4">
                 <SectionLabel>Common mistake</SectionLabel>

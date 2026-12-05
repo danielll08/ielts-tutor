@@ -11,7 +11,8 @@
 1. "tiếp tục nâng cấp thêm đi có thêm phần listening với speaking đi"
 2. "tôi nghĩ là nên làm kiểu speaking có gói tính tiền ấy kiểu nó đọc xong mình tự chấm điểm."
 3. "cái thanh này quá nhiều ấy" (đã xong ở cf90b57)
-4. "sao không kéo hết full ra màn hình để 2 bên trống vậ" (2026-12-04, kèm screenshot Overview ở viewport rộng — layout bị giới hạn cột giữa, hai bên trống nhiều) (2026-12-04, kèm screenshot navbar — quá nhiều mục trên thanh điều hướng)
+4. "sao không kéo hết full ra màn hình để 2 bên trống vậ" (đã xong ở 8bbc36d)
+5. "cho nó 3 cái 1 hàng đi với lại nâng cấp thêm đi" (2026-12-04, kèm screenshot thư viện Reading — muốn 3 thẻ/hàng ở desktop và nâng cấp trải nghiệm thư viện) (2026-12-04, kèm screenshot Overview ở viewport rộng — layout bị giới hạn cột giữa, hai bên trống nhiều) (2026-12-04, kèm screenshot navbar — quá nhiều mục trên thanh điều hướng)
 
 ## Settled assumptions
 
