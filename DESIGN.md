@@ -36,6 +36,10 @@ Guided Review opens a dedicated reading view with a compact header and persisten
 
 Vocabulary opens with a short recall session or the next review time. Keep the word and its original sentence central. Word library controls are secondary. Study guides show one question type and one worked example, with the explanation behind a disclosure and a direct route to matched practice.
 
+## Dark theme tokens (2026-12-05)
+
+Warm dark, cùng hệ xanh/ivory — không dùng đen thuần. Nền trang `#121915` (green-charcoal), surface `#1a231d`, subtle `#212b24`, line `#2d3a31`, chữ ivory `#e9e4d8` / heading `#f1ecdf`, muted `#a4b3a7`. Accent brand nâng sáng cho đủ contrast: `#4e8a66` (hover `#5fa078`), accent-deep `#8fbc9e`, selected `#25402f`/`#b9dcc3`. Danger `#d67e8e`, caution `#d3a04e`, success `#5da87c`. Định nghĩa trong `scripts/generate-dark-theme.js` (khối base) → emit ra `dark-theme.css`; sửa palette thì sửa generator rồi chạy lại, không sửa tay CSS.
+
 ## Đã bị chê
 
 Lời chê của người dùng về sản phẩm này, mới nhất ở trên; phần trong ngoặc kép là nguyên văn. Chuyển từ `~/orca/agent-policy/DESIGN-goc.md` ngày 22/11/2026. Lời chê mới ghi tiếp vào đây (luật chung, mục "UI work"). Khi một lời chê trái với lời cũ hơn, lời mới hơn thắng.

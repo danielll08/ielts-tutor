@@ -21,6 +21,7 @@ import {
   User,
 } from 'lucide-react';
 import { signOut } from '@/lib/auth';
+import { ThemeToggle } from './ThemeToggle';
 import { useCurrentUser } from '@/lib/useCurrentUser';
 
 export type AppTab =
@@ -263,6 +264,7 @@ export function Navbar({
           </nav>
         </div>
         <div className="workspace-topbar-actions">
+          <ThemeToggle />
           {!user && (
             <>
               <button

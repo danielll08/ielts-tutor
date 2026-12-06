@@ -12,7 +12,8 @@
 2. "tôi nghĩ là nên làm kiểu speaking có gói tính tiền ấy kiểu nó đọc xong mình tự chấm điểm."
 3. "cái thanh này quá nhiều ấy" (đã xong ở cf90b57)
 4. "sao không kéo hết full ra màn hình để 2 bên trống vậ" (đã xong ở 8bbc36d)
-5. "cho nó 3 cái 1 hàng đi với lại nâng cấp thêm đi" (2026-12-04, kèm screenshot thư viện Reading — muốn 3 thẻ/hàng ở desktop và nâng cấp trải nghiệm thư viện) (2026-12-04, kèm screenshot Overview ở viewport rộng — layout bị giới hạn cột giữa, hai bên trống nhiều) (2026-12-04, kèm screenshot navbar — quá nhiều mục trên thanh điều hướng)
+5. "cho nó 3 cái 1 hàng đi với lại nâng cấp thêm đi" (đã xong ở 97b29e9)
+6. "Làm thêm chức năng chuyển sang đen đi" (2026-12-05 — dark mode toàn cục, toggle trên navbar) (2026-12-04, kèm screenshot thư viện Reading — muốn 3 thẻ/hàng ở desktop và nâng cấp trải nghiệm thư viện) (2026-12-04, kèm screenshot Overview ở viewport rộng — layout bị giới hạn cột giữa, hai bên trống nhiều) (2026-12-04, kèm screenshot navbar — quá nhiều mục trên thanh điều hướng)
 
 ## Settled assumptions
 
@@ -20,6 +21,13 @@
 - Speaking: prerecorded examiner, microphone answers, Chrome SpeechRecognition with manual transcript support, pace and filler metrics, band 7–9 examples and a self-assessment checklist. Parts 1, 2 and 3, with one minute of cue-card preparation and timed responses.
 - Premium AI grading is locked in the free workspace. Include a pricing page and a server-side grading hook gated by an API key; no real payment or checkout.
 - Launch with four complete original Listening tests and multiple Speaking topics. Extend the monthly forecast automation 00900661-f295-4a31-9000-84ec6718d8c2. Continue producing Reading forecast content.
+
+
+### Dark mode wave (đang chạy, 2026-12-05)
+- Item 6 "Làm thêm chức năng chuyển sang đen đi": solo leader, không worker (máy đang chật RAM).
+- Đã xong: init script toàn cục (localStorage + prefers-color-scheme, không FOUC) trong `src/lib/theme.ts`; ThemeToggle sửa thành global (không strip class khi unmount); mount vào workspace Navbar + StudyHeader (speaking/pricing) + listening library + listening exam bar; warm dark palette (--ui-* tokens) emit qua `scripts/generate-dark-theme.js`; tokens ghi vào DESIGN.md.
+- Gate round 1 pass: overflow=0 mọi route, toggle có mặt đúng nơi; phát hiện nền body bị flip xám trung tính → đã sửa generator (page-bg -> #121915 warm + body !important). Round 2 đang chạy: SPA sections (reading lib/vocab/guides), exam rooms, contrast ratios.
+- Cần nhớ: `/reading`, `/vocabulary`, `/guides` KHÔNG phải routes — chúng là sections trong SPA ở `/` (điều hướng bằng click). Gate phải click, không navigate.
 
 ## Assignment board
 

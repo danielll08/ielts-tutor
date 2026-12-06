@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { BookOpen } from 'lucide-react'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 export default function StudyHeader({ active }: { active: 'speaking' | 'pricing' }) {
   return (
@@ -13,6 +14,7 @@ export default function StudyHeader({ active }: { active: 'speaking' | 'pricing'
           <Link href="/listening">Listening</Link>
           <Link href="/speaking" aria-current={active === 'speaking' ? 'page' : undefined}>Speaking</Link>
           <Link href="/pricing" aria-current={active === 'pricing' ? 'page' : undefined}>Các gói</Link>
+          <ThemeToggle className="sp-header-theme" />
         </nav>
       </div>
     </header>

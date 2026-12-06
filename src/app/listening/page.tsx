@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Clock3, Headphones, ListChecks, Mic } from 'lucide-react';
 import { LISTENING_TESTS } from '@/data/listening';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function ListeningLibrary() {
   return (
@@ -15,6 +16,7 @@ export default function ListeningLibrary() {
           <nav aria-label="Study modules">
             <Link href="/listening" aria-current="page"><Headphones size={16} aria-hidden="true" /> Listening</Link>
             <Link href="/speaking"><Mic size={16} aria-hidden="true" /> Speaking</Link>
+            <ThemeToggle />
           </nav>
         </div>
       </header>

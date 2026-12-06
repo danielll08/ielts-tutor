@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpenText, Check, Clock3, Headphones, RotateCcw, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ListeningTest } from '@/types/listening';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { QuestionGroup } from './QuestionGroup';
 import { estimateBand, isCorrect } from './score';
 
@@ -155,6 +156,7 @@ export function ListeningPractice({ test }: { test: ListeningTest }) {
             <h1>{test.title}</h1>
           </div>
           <div className="listen-exam-actions">
+            <ThemeToggle />
             {result ? (
               <button type="button" className="listen-submit" onClick={restart}><RotateCcw size={16} aria-hidden="true" /> Practise again</button>
             ) : (
