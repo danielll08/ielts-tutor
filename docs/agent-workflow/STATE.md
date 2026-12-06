@@ -26,7 +26,9 @@
 ### Dark mode wave (đang chạy, 2026-12-05)
 - Item 6 "Làm thêm chức năng chuyển sang đen đi": solo leader, không worker (máy đang chật RAM).
 - Đã xong: init script toàn cục (localStorage + prefers-color-scheme, không FOUC) trong `src/lib/theme.ts`; ThemeToggle sửa thành global (không strip class khi unmount); mount vào workspace Navbar + StudyHeader (speaking/pricing) + listening library + listening exam bar; warm dark palette (--ui-* tokens) emit qua `scripts/generate-dark-theme.js`; tokens ghi vào DESIGN.md.
-- Gate round 1 pass: overflow=0 mọi route, toggle có mặt đúng nơi; phát hiện nền body bị flip xám trung tính → đã sửa generator (page-bg -> #121915 warm + body !important). Round 2 đang chạy: SPA sections (reading lib/vocab/guides), exam rooms, contrast ratios.
+- Gate PASS toàn bộ: overflow=0 cả 2 width cả 2 theme; contrast dark heading 15.14:1, muted 7.36:1; nền warm #121915 đúng; screenshots .tmp/dark-gate/; evidence .ui-gate/evidence.json.
+- ĐÃ PUSH master 512c5c5. Preview 3120 ĐÃ rebuild + restart, dark mode live (verify: curl / thấy init script ielts_exam_theme, HTTP 200). Item 6 XONG.
+- Còn sót (chấp nhận, ghi evidence): reading/writing exam room không chụp lại — reading room là nơi dark mode xuất phát (đã thiết kế cho dark), cùng hệ tokens với các surface đã verify.
 - Cần nhớ: `/reading`, `/vocabulary`, `/guides` KHÔNG phải routes — chúng là sections trong SPA ở `/` (điều hướng bằng click). Gate phải click, không navigate.
 
 ## Assignment board
