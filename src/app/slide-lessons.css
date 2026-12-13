@@ -176,17 +176,17 @@
 }
 
 .slide-lesson-slide[data-direction='forward'] {
-  animation: slide-lesson-forward 260ms var(--slide-ease) both;
+  animation: slide-lesson-forward 190ms var(--slide-ease) both;
 }
 .slide-lesson-slide[data-direction='back'] {
-  animation: slide-lesson-back 260ms var(--slide-ease) both;
+  animation: slide-lesson-back 190ms var(--slide-ease) both;
 }
 
 @keyframes slide-lesson-forward {
   from {
     opacity: 0;
-    filter: blur(2px);
-    transform: translateX(18px);
+    filter: blur(1px);
+    transform: translateX(14px);
   }
   to {
     opacity: 1;
@@ -198,13 +198,90 @@
 @keyframes slide-lesson-back {
   from {
     opacity: 0;
-    filter: blur(2px);
-    transform: translateX(-18px);
+    filter: blur(1px);
+    transform: translateX(-14px);
   }
   to {
     opacity: 1;
     filter: blur(0);
     transform: translateX(0);
+  }
+}
+
+/* Cover entrance: a single staggered rise — first impression only, so it
+   may be slower and softer than the repeating nav transition. */
+.slide-lesson-deck[data-slide-type='title'] .slide-title-copy > h1,
+.slide-lesson-deck[data-slide-type='title'] .slide-title-copy > p,
+.slide-lesson-deck[data-slide-type='title'] .slide-title-facts,
+.slide-lesson-deck[data-slide-type='title'] .slide-title-start {
+  animation: slide-lesson-rise 520ms var(--slide-ease) both;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-title-copy > p {
+  animation-delay: 70ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-title-facts {
+  animation-delay: 140ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-title-start {
+  animation-delay: 210ms;
+}
+/* Spans keep their nth-child translateX offsets — only opacity staggers. */
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column {
+  animation: slide-lesson-rise 560ms var(--slide-ease) both;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span {
+  animation: slide-lesson-fade-in 480ms var(--slide-ease) both;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span:nth-child(2) {
+  animation-delay: 40ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span:nth-child(3) {
+  animation-delay: 80ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span:nth-child(4) {
+  animation-delay: 120ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span:nth-child(5) {
+  animation-delay: 160ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span:nth-child(6) {
+  animation-delay: 200ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span:nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+.slide-lesson-deck[data-slide-type='title'] .slide-cover-frame {
+  animation: slide-lesson-cover 560ms var(--slide-ease) 120ms both;
+}
+
+@keyframes slide-lesson-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-lesson-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.88;
+  }
+}
+
+@keyframes slide-lesson-cover {
+  from {
+    opacity: 0;
+    transform: translateY(-47%) rotate(5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) rotate(2.5deg);
   }
 }
 
@@ -320,7 +397,12 @@
   font-size: 11px;
   transition:
     background-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    transform 160ms ease;
+}
+
+.slide-section-nav > button:active {
+  transform: scale(0.94);
 }
 
 .slide-section-nav > button > span {
@@ -1492,6 +1574,16 @@ html.dark .slide-answer-panel blockquote {
   .slide-lesson-slide[data-direction='forward'],
   .slide-lesson-slide[data-direction='back'] {
     animation: slide-lesson-fade 120ms ease-out both;
+  }
+
+  .slide-lesson-deck[data-slide-type='title'] .slide-title-copy > h1,
+  .slide-lesson-deck[data-slide-type='title'] .slide-title-copy > p,
+  .slide-lesson-deck[data-slide-type='title'] .slide-title-facts,
+  .slide-lesson-deck[data-slide-type='title'] .slide-title-start,
+  .slide-lesson-deck[data-slide-type='title'] .slide-letter-column,
+  .slide-lesson-deck[data-slide-type='title'] .slide-letter-column > span,
+  .slide-lesson-deck[data-slide-type='title'] .slide-cover-frame {
+    animation: none;
   }
 
   @keyframes slide-lesson-fade {

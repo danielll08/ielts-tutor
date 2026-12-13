@@ -38,7 +38,14 @@ const interactiveTarget = (target: EventTarget | null) =>
 export function SlideLessonDeck({ passage, onClose, onStartPractice }: SlideLessonDeckProps) {
   const lesson = useMemo(() => buildSlideLesson(passage), [passage]);
   const { slides, sections } = lesson;
-  const [index, setIndex] = useState(0);
+  // #s=<passageId>:<N> trong hash → mở lại/chia sẻ link giữ đúng slide; id
+  // kèm theo để hash của bài trước không nhảy vào bài khác.
+  const [index, setIndex] = useState(() => {
+    if (typeof window === 'undefined') return 0;
+    const match = window.location.hash.match(/^#s=([^:]+):(\d+)$/);
+    if (!match || match[1] !== passage.id) return 0;
+    return Math.max(0, Math.min(Number(match[2]) - 1, slides.length - 1));
+  });
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [manualReveals, setManualReveals] = useState<Set<string>>(new Set());
@@ -56,6 +63,7 @@ export function SlideLessonDeck({ passage, onClose, onStartPractice }: SlideLess
     if (nextIndex === index) return;
     setDirection(nextIndex > index ? 'forward' : 'back');
     setIndex(nextIndex);
+    window.history.replaceState(null, '', `#s=${passage.id}:${nextIndex + 1}`);
   };
 
   const finishLesson = () => {
