@@ -9,7 +9,7 @@ interface Props {
 
 export function generateMetadata({ params }: Props): Metadata {
   const topic = SPEAKING_TOPICS.find(item => item.id === params.topic)
-  return { title: topic ? `${topic.title} · IELTS Speaking` : 'Luyện IELTS Speaking · IELTS Tutor' }
+  return { title: topic ? `${topic.title} · Luyện nói IELTS` : 'Luyện nói IELTS · IELTS Tutor' }
 }
 
 export default function SpeakingTopicPage({ params }: Props) {

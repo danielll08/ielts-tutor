@@ -7,7 +7,7 @@ type PracticeRoute = { params: { testId: string } };
 
 export function generateMetadata({ params }: PracticeRoute): Metadata {
   const test = LISTENING_TESTS.find(({ id }) => id === params.testId);
-  return { title: test ? `${test.title} · IELTS Listening` : 'Listening test unavailable · IELTS Tutor' };
+  return { title: test ? `${test.title} · Luyện nghe IELTS` : 'Không tìm thấy đề nghe · IELTS Tutor' };
 }
 
 export default function ListeningTestPage({ params }: PracticeRoute) {

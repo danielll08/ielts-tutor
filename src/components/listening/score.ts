@@ -25,5 +25,5 @@ const bandThresholds = [
 
 export function estimateBand(correct: number): string {
   const band = bandThresholds.find(([minimum]) => correct >= minimum)?.[1];
-  return band === undefined ? 'Below 4.0' : band.toFixed(1);
+  return band === undefined ? 'Dưới 4.0' : band.toFixed(1);
 }

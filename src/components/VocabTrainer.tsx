@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/vocab-figma.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -31,8 +32,8 @@ const PROGRESS_KEY = 'ielts_vocab_progress';
 const NOTEBOOK_KEY = 'ielts_saved_vocabulary';
 const LOG_KEY = 'ielts_vocab_log';
 const REVIEW_MAX_CARDS = 5;
-const INTERVAL_LABELS = ['10 min', '1 day', '3 days', '7 days', '2 weeks', '30 days'];
-const DAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const INTERVAL_LABELS = ['10 phút', '1 ngày', '3 ngày', '7 ngày', '2 tuần', '30 ngày'];
+const DAY_INITIALS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 // Spaced repetition (Leitner boxes): each correct answer moves a word up a box and pushes its next review further out
 const BOX_INTERVALS_MS = [10 * 60 * 1000, 86400000, 3 * 86400000, 7 * 86400000, 14 * 86400000, 30 * 86400000];
@@ -75,7 +76,7 @@ const savedToCard = (word: SavedVocabWord): Card => ({
   phonetic: word.phonetic,
   definition: word.definition,
   contextSentence: word.contextSentence,
-  source: word.passageTitle || 'My notebook',
+  source: word.passageTitle || 'Sổ từ của tôi',
   deck: 'notebook',
 });
 
@@ -89,20 +90,20 @@ const dayKey = (date: Date): string => {
 const relativeTime = (timestamp: number): string => {
   const diff = Math.max(0, timestamp - Date.now());
   const minutes = Math.ceil(diff / 60000);
-  if (minutes <= 1) return 'in 1 min';
-  if (minutes < 60) return `in ${minutes} min`;
+  if (minutes <= 1) return 'sau 1 phút';
+  if (minutes < 60) return `sau ${minutes} phút`;
 
   const hours = Math.ceil(diff / 3600000);
-  if (hours < 24) return `in ${hours} hour${hours === 1 ? '' : 's'}`;
+  if (hours < 24) return `sau ${hours} giờ`;
 
   const days = Math.ceil(diff / 86400000);
-  if (days < 14) return `in ${days} day${days === 1 ? '' : 's'}`;
+  if (days < 14) return `sau ${days} ngày`;
 
   const weeks = Math.ceil(days / 7);
-  if (days < 60) return `in ${weeks} week${weeks === 1 ? '' : 's'}`;
+  if (days < 60) return `sau ${weeks} tuần`;
 
   const months = Math.ceil(days / 30);
-  return `in ${months} month${months === 1 ? '' : 's'}`;
+  return `sau ${months} tháng`;
 };
 
 const keyOf = (term: string) => term.trim().toLowerCase();
@@ -158,9 +159,9 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
   useEffect(() => setTab('meaning'), [card.term]);
 
   const tabs: { id: DetailTab; label: string; show: boolean }[] = [
-    { id: 'meaning', label: 'Meaning', show: true },
-    { id: 'real', label: 'In real life', show: Boolean(e?.usage?.length) },
-    { id: 'notes', label: 'Tips & mistakes', show: Boolean(e) },
+    { id: 'meaning', label: 'Nghĩa', show: true },
+    { id: 'real', label: 'Trong thực tế', show: Boolean(e?.usage?.length) },
+    { id: 'notes', label: 'Lưu ý & lỗi sai', show: Boolean(e) },
   ];
 
   const iconBtn =
@@ -179,11 +180,11 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button type="button" onClick={() => playPronunciation(card.term)} className={iconBtn} title="Listen" aria-label="Listen">
+          <button type="button" onClick={() => playPronunciation(card.term)} className={iconBtn} title="Nghe phát âm" aria-label="Nghe phát âm">
             <Volume2 className="w-4 h-4" />
           </button>
           {onDeepLookup && (
-            <button type="button" onClick={() => onDeepLookup(card.term)} className={iconBtn} title="Open in dictionary" aria-label="Open in dictionary">
+            <button type="button" onClick={() => onDeepLookup(card.term)} className={iconBtn} title="Tra từ điển" aria-label="Tra từ điển">
               <Search className="w-4 h-4" />
             </button>
           )}
@@ -191,7 +192,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex gap-1 border-b border-[#e5e7eb]" role="tablist" aria-label="Word details">
+      <div className="mt-6 flex gap-1 border-b border-[#e5e7eb]" role="tablist" aria-label="Chi tiết từ vựng">
         {tabs
           .filter((t) => t.show)
           .map((t) => (
@@ -216,13 +217,13 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
             <p className="text-[22px] leading-snug font-medium text-[#3c3c3c]">{e?.definition_simple || card.definition}</p>
             {card.contextSentence && (
               <blockquote className="border-l-2 border-[#bfdbfe] pl-4">
-                <SectionLabel>From the passage</SectionLabel>
+                <SectionLabel>Trong bài Đọc</SectionLabel>
                 <p className="mt-1.5 font-display italic text-[17px] text-[#4b4b4b] leading-relaxed">“{card.contextSentence}”</p>
               </blockquote>
             )}
             {e && e.collocations.length > 0 && (
               <div>
-                <SectionLabel>Often used with</SectionLabel>
+                <SectionLabel>Thường đi cùng</SectionLabel>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {e.collocations.map((c) => (
                     <span key={c} className="px-3 py-1.5 rounded-full bg-[#f7f9fc] text-sm text-[#4b4b4b]">
@@ -234,7 +235,7 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
             )}
             {e && e.word_family.length > 0 && (
               <div>
-                <SectionLabel>Word family</SectionLabel>
+                <SectionLabel>Họ từ</SectionLabel>
                 <p className="mt-2 text-[15px] text-[#4b4b4b]">{e.word_family.join('  ·  ')}</p>
               </div>
             )}
@@ -268,19 +269,19 @@ const WordDetails: React.FC<{ card: Card; onDeepLookup?: (term: string) => void 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {e.common_mistake && (
               <div className="rounded-xl border border-[#e5e7eb] p-4">
-                <SectionLabel>Common mistake</SectionLabel>
+                <SectionLabel>Lỗi thường gặp</SectionLabel>
                 <p className="mt-2 text-[15px] text-rose-600 line-through decoration-rose-300">{e.common_mistake.wrong}</p>
                 <p className="mt-1 text-[15px] font-semibold text-emerald-700">{e.common_mistake.right}</p>
                 <p className="mt-2 text-sm text-[#6b6b6b] leading-relaxed">{e.common_mistake.why}</p>
               </div>
             )}
             <div className="rounded-xl border border-[#e5e7eb] p-4">
-              <SectionLabel>Avoid when</SectionLabel>
+              <SectionLabel>Tránh dùng khi</SectionLabel>
               <p className="mt-2 text-sm text-[#4b4b4b] leading-relaxed">{e.avoid_when}</p>
             </div>
             {e.ielts_tip && (
               <div className="md:col-span-2 rounded-xl bg-[#eff6ff] p-4">
-                <SectionLabel>IELTS tip</SectionLabel>
+                <SectionLabel>Mẹo IELTS</SectionLabel>
                 <p className="mt-2 text-[15px] text-[#4b4b4b] leading-relaxed">{e.ielts_tip}</p>
               </div>
             )}
@@ -650,7 +651,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
   // Keyboard: Space flips, 1–4 rate a flipped flashcard, arrows move, Enter continues practice
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (addWordOpen || (!review && !libraryOpen) || review?.done) return;
+      if (addWordOpen || (!review && !loaded) || review?.done) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('button, a, select, summary, [contenteditable="true"]')) return;
       const tag = target?.tagName;
@@ -680,8 +681,8 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
   });
 
   const decks = [
-    { id: 'all', label: 'All words', count: allCards.length },
-    ...(notebook.length ? [{ id: 'notebook', label: 'My notebook', count: notebook.length }] : []),
+    { id: 'all', label: 'Tất cả từ', count: allCards.length },
+    ...(notebook.length ? [{ id: 'notebook', label: 'Sổ từ của tôi', count: notebook.length }] : []),
     ...DEFAULT_READING_PASSAGES.filter((p) => p.vocabularyList?.length).map((p) => ({
       id: p.id,
       label: p.title,
@@ -691,6 +692,24 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
 
   const masteredCount = allCards.filter(({ term }) => (progress[keyOf(term)]?.box ?? 0) >= 4).length;
   const pct = allCards.length ? Math.round((masteredCount / allCards.length) * 100) : 0;
+  const deckTiles = [
+    {
+      id: 'all',
+      label: 'Tất cả từ',
+      cards: allCards,
+      tone: 'ink',
+    },
+    ...DEFAULT_READING_PASSAGES.filter((passage) => passage.vocabularyList?.length).map((passage, i) => ({
+      id: passage.id,
+      label: passage.title,
+      cards: allCards.filter((entry) => entry.deck === passage.id),
+      tone: i % 2 === 0 ? 'violet' : 'lime',
+    })),
+    ...(notebook.length
+      ? [{ id: 'notebook', label: 'Sổ từ của tôi', cards: allCards.filter((entry) => entry.deck === 'notebook'), tone: 'violet' }]
+      : []),
+  ].filter((entry) => entry.cards.length > 0);
+  const selectedDueTile = deck === 'all' && statusFilter === 'due';
   const gap = card && mode === 'gap' ? makeGap(card.contextSentence, card.term) : null;
   const e = card ? enrichmentOf(card.term) : undefined;
 
@@ -706,28 +725,28 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
   }[] = [
     {
       rating: 'again',
-      label: 'Again',
+      label: 'Ôn lại',
       interval: INTERVAL_LABELS[0],
       className: 'border-rose-200 border-b-rose-300 bg-[#fff1f2] text-rose-700',
       intervalClassName: 'text-rose-500',
     },
     {
       rating: 'hard',
-      label: 'Hard',
+      label: 'Khó',
       interval: INTERVAL_LABELS[cardBox],
       className: 'border-amber-200 border-b-amber-300 bg-[#fffbeb] text-amber-700',
       intervalClassName: 'text-amber-600',
     },
     {
       rating: 'good',
-      label: 'Good',
+      label: 'Tốt',
       interval: INTERVAL_LABELS[Math.min(5, cardBox + 1)],
       className: 'border-[#1d4ed8] border-b-[#1e40af] bg-[#2563eb] text-white',
       intervalClassName: 'text-white/75',
     },
     {
       rating: 'easy',
-      label: 'Easy',
+      label: 'Dễ',
       interval: INTERVAL_LABELS[Math.min(5, cardBox + 2)],
       className: 'border-emerald-200 border-b-emerald-300 bg-[#ecfdf5] text-emerald-700',
       intervalClassName: 'text-emerald-600',
@@ -738,7 +757,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
     () =>
       deckCards.map((entry) => ({
         term: entry.term,
-        definition: enrichmentOf(entry.term)?.definition_simple || entry.definition || 'No definition yet',
+        definition: enrichmentOf(entry.term)?.definition_simple || entry.definition || 'Chưa có định nghĩa',
       })),
     [deckCards]
   );
@@ -775,26 +794,26 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
     .slice(0, 3);
 
   const MODES: { id: Mode; label: string; icon: React.FC<{ className?: string }> }[] = [
-    { id: 'cards', label: 'Flashcards', icon: Layers },
-    { id: 'quiz', label: 'Quiz', icon: ListChecks },
-    { id: 'gap', label: 'Fill the gap', icon: PenLine },
-    { id: 'spell', label: 'Spelling', icon: Headphones },
-    { id: 'match', label: 'Match', icon: Puzzle },
+    { id: 'cards', label: 'Thẻ từ', icon: Layers },
+    { id: 'quiz', label: 'Trắc nghiệm', icon: ListChecks },
+    { id: 'gap', label: 'Điền từ', icon: PenLine },
+    { id: 'spell', label: 'Nghe và viết', icon: Headphones },
+    { id: 'match', label: 'Ghép từ', icon: Puzzle },
   ];
 
   const reviewSummary = review?.done ? (
     <section className="study-tool-feature study-tool-summary">
       <div>
-        <h2>Review complete</h2>
-        <p>{review.reviewed} {review.reviewed === 1 ? 'word' : 'words'} rated. Next review dates are based on your ratings.</p>
+        <h2>Đã hoàn thành lượt ôn</h2>
+        <p>Đã đánh giá {review.reviewed} từ. Lịch ôn tiếp theo được sắp xếp dựa trên mức độ ghi nhớ của bạn.</p>
       </div>
       {dueCount > 0 && (
         <button type="button" onClick={() => startReview(nextDueCards)} className="study-button study-button--primary">
-          Review next {Math.min(REVIEW_MAX_CARDS, dueCount)}
+          Ôn tiếp {Math.min(REVIEW_MAX_CARDS, dueCount)} từ
         </button>
       )}
       <button type="button" onClick={doneReview} className={`study-button ${dueCount ? 'study-button--quiet' : 'study-button--primary'}`}>
-        Back to Vocabulary
+        Quay lại từ vựng
       </button>
     </section>
   ) : null;
@@ -807,9 +826,9 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
         }`}
       >
         {result.correct ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-        {result.correct ? 'Correct!' : `Answer: ${mode === 'gap' && gap ? gap.answer : card.term}`}
+        {result.correct ? 'Chính xác!' : `Đáp án: ${mode === 'gap' && gap ? gap.answer : card.term}`}
         <span className="ml-auto text-xs font-semibold opacity-70">
-          {result.correct ? 'Next review pushed back' : 'This word will come back soon'}
+          {result.correct ? 'Lần ôn tiếp theo sẽ xa hơn' : 'Từ này sẽ sớm xuất hiện lại'}
         </span>
       </div>
       <div className="mt-6">
@@ -820,58 +839,105 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
         onClick={nextQuestion}
         className="mt-6 flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1e40af] text-white text-sm font-bold hover:bg-[#2563eb] cursor-pointer"
       >
-        Next word <ChevronRight className="w-4 h-4" />
+        Từ tiếp theo <ChevronRight className="w-4 h-4" />
         <span className="text-white/50 text-xs font-medium ml-1">Enter</span>
       </button>
     </div>
   );
 
   return (
-    <div className="reveal w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <header className="study-tool-intro">
-        <h1>Vocabulary</h1>
-        <p>Recall each word from its sentence, then reveal the meaning and rate how well you remembered it.</p>
+    <div className="vf-vocab reveal w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <header className="study-tool-intro vf-header">
+        <div>
+          <h1>Từ vựng</h1>
+          <p>{masteredCount}/{allCards.length} từ đã thuộc · Lặp lại ngắt quãng</p>
+        </div>
+        <div className="vf-header-actions">
+          <button type="button" className="study-button study-button--quiet" aria-expanded={libraryOpen}
+            onClick={() => setLibraryOpen(!libraryOpen)}>
+            {libraryOpen ? 'Ẩn thư viện từ' : 'Mở thư viện từ'}
+          </button>
+          <button type="button" className="study-button study-button--primary" onClick={() => setAddWordOpen(true)}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Thêm từ
+          </button>
+        </div>
       </header>
 
-      {!review && loaded && (
+      {!review && (
+        <section className="vf-decks" aria-label="Bộ từ vựng">
+          {deckTiles.map((tile) => {
+            const mastered = tile.cards.filter((entry) => (progress[keyOf(entry.term)]?.box ?? 0) >= 4).length;
+            const tileDue = tile.cards.filter(isDue).length;
+            const active = deck === tile.id && !(tile.id === 'all' && statusFilter === 'due');
+            return (
+              <button
+                key={tile.id}
+                type="button"
+                aria-pressed={active}
+                data-tone={tile.tone}
+                className="vf-deck-tile"
+                onClick={() => {
+                  setDeck(tile.id);
+                  setReview(null);
+                }}
+              >
+                <span className="vf-deck-title">{tile.label}</span>
+                <span className="vf-deck-meta">
+                  {tile.cards.length} từ <span aria-hidden="true">·</span> {mastered} đã thuộc
+                </span>
+                <span className="vf-deck-progress" aria-hidden="true">
+                  <span style={{ width: `${tile.cards.length ? (mastered / tile.cards.length) * 100 : 0}%` }} />
+                </span>
+                <span className="vf-deck-due">{tileDue} đến hạn</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            aria-pressed={selectedDueTile}
+            className="vf-deck-tile vf-deck-today"
+            onClick={() => {
+              setDeck('all');
+              setStatusFilter('due');
+              setMode('cards');
+              setReview(null);
+            }}
+          >
+            <span className="vf-deck-title">Ôn hôm nay</span>
+            <span className="vf-deck-meta">{dueCount} từ đến hạn</span>
+            <span className="vf-deck-due">{dueCount ? 'Bắt đầu ôn tập' : 'Đã ôn hết hôm nay'}</span>
+          </button>
+        </section>
+      )}
+
+      {!review && loaded && sourcePassage && (
         <section className="study-tool-feature" aria-labelledby="vocab-session-title">
           <div>
             <h2 id="vocab-session-title">
-              {sourcePassage && passageWords.length ? 'Words from your passage'
-                : dueCount ? 'Ready to review'
-                : nextReviewAt ? 'You’re caught up' : 'Start with five words'}
+              {sourcePassage && passageWords.length ? 'Từ vựng trong bài Đọc'
+                : dueCount ? 'Đến lúc ôn tập'
+                : nextReviewAt ? 'Bạn đã ôn hết từ đến hạn' : 'Bắt đầu với 5 từ'}
             </h2>
             <p>
               {sourcePassage && passageWords.length ? sourcePassage.title
-                : dueCount ? `${dueCount} saved or previously studied ${dueCount === 1 ? 'word' : 'words'} to review.`
-                : nextReviewAt ? `Next review ${relativeTime(nextReviewAt)}.`
+                : dueCount ? `${dueCount} từ đã lưu hoặc từng học đang cần ôn.`
+                : nextReviewAt ? `Lần ôn tiếp theo ${relativeTime(nextReviewAt)}.`
                 : PASSAGE_CARDS[0]?.source}
             </p>
           </div>
           {(passageWords.length > 0 || dueCount > 0 || (!nextReviewAt && starterWords.length > 0)) && (
             <button type="button" className="study-button study-button--primary"
               onClick={() => startReview(passageWords.length ? passageWords : dueCount ? nextDueCards : starterWords)}>
-              Start review · {Math.min(REVIEW_MAX_CARDS, passageWords.length || dueCount || starterWords.length)} words
+              Bắt đầu ôn · {Math.min(REVIEW_MAX_CARDS, passageWords.length || dueCount || starterWords.length)} từ
             </button>
           )}
           {passageWords.length > 0 && dueCount > 0 && (
             <button type="button" className="study-button study-button--quiet" onClick={() => startReview(nextDueCards)}>
-              Review due words
+              Ôn từ đến hạn
             </button>
           )}
         </section>
-      )}
-
-      {!review && (
-        <div className="study-tool-actions">
-          <button type="button" className="study-button study-button--quiet" aria-expanded={libraryOpen}
-            onClick={() => setLibraryOpen(!libraryOpen)}>
-            {libraryOpen ? 'Hide word library' : 'Browse word library'}
-          </button>
-          <button type="button" className="study-button study-button--quiet" onClick={() => setAddWordOpen(true)}>
-            Add a word
-          </button>
-        </div>
       )}
 
       {!review && libraryOpen && (
@@ -881,21 +947,21 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
         <div className="grid gap-5 md:grid-cols-[1.1fr_1fr] md:gap-8">
           <div>
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-base font-black text-[#3c3c3c]">Last 7 days</h3>
+              <h3 className="font-display text-base font-black text-[#3c3c3c]">7 ngày gần đây</h3>
               <span className="text-xs font-semibold text-[#8a8a8a]">
-                {weekReviews} {weekReviews === 1 ? 'review' : 'reviews'}
+                {weekReviews} lượt ôn
               </span>
             </div>
             <div
               className="mt-3 flex h-24 items-end gap-1.5"
               role="img"
-              aria-label={`${weekReviews} reviews in the last 7 days`}
+              aria-label={`${weekReviews} lượt ôn trong 7 ngày gần đây`}
             >
               {statsDays.map((day) => (
                 <div
                   key={day.key}
                   className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                  title={`${day.key}: ${day.count} ${day.count === 1 ? 'review' : 'reviews'}`}
+                  title={`${day.key}: ${day.count} lượt ôn`}
                 >
                   <span className="h-3 text-[10px] font-semibold tabular-nums text-[#8a8a8a]">
                     {day.count > 0 ? day.count : '\u00A0'}
@@ -922,7 +988,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
           </div>
 
           <div>
-            <h3 className="font-display text-base font-black text-[#3c3c3c]">Deck mastery</h3>
+            <h3 className="font-display text-base font-black text-[#3c3c3c]">Mức độ ghi nhớ</h3>
             <div className="mt-3 space-y-2.5">
               {deckMastery.map((entry) => (
                 <div key={entry.id}>
@@ -951,13 +1017,13 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
 
 
       {/* Study area */}
-      <section className="space-y-4 min-w-0">
+      <section className="vf-study space-y-4 min-w-0">
         {/* Toolbar: deck, status filter and progress; wraps instead of squeezing the tabs */}
         {!review && libraryOpen && (
         <>
       <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-2.5 flex flex-wrap items-center gap-2">
           <label className="relative block w-full sm:w-64 flex-shrink-0">
-            <span className="sr-only">Deck</span>
+            <span className="sr-only">Bộ từ vựng</span>
             <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1d4ed8] pointer-events-none" />
             <select
               value={deck}
@@ -982,15 +1048,15 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
             className="btn-3d flex h-10 flex-shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-3.5 text-xs font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
-            Add word
+            Thêm từ
           </button>
 
-          <div className="flex flex-wrap flex-shrink-0 gap-1" role="group" aria-label="Show">
+          <div className="flex flex-wrap flex-shrink-0 gap-1" role="group" aria-label="Lọc từ">
             {[
-              { id: 'all', label: 'All', count: allCards.length },
-              { id: 'due', label: 'Due', count: dueCount },
-              { id: 'new', label: 'New', count: allCards.filter((c) => !progress[keyOf(c.term)]).length },
-              { id: 'mastered', label: 'Mastered', count: masteredCount },
+              { id: 'all', label: 'Tất cả', count: allCards.length },
+              { id: 'due', label: 'Đến hạn', count: dueCount },
+              { id: 'new', label: 'Mới', count: allCards.filter((c) => !progress[keyOf(c.term)]).length },
+              { id: 'mastered', label: 'Đã thuộc', count: masteredCount },
             ].map((f) => (
               <button
                 key={f.id}
@@ -1014,13 +1080,13 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
             <div className="flex-1 min-w-[48px] h-1.5 rounded-full bg-[#e5e7eb] overflow-hidden" aria-hidden>
               <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-xs font-semibold text-[#6b6b6b] tabular-nums whitespace-nowrap">{pct}% mastered</span>
+            <span className="text-xs font-semibold text-[#6b6b6b] tabular-nums whitespace-nowrap">Đã thuộc {pct}%</span>
             <button
               type="button"
               onClick={resetProgress}
               className="w-8 h-8 flex flex-shrink-0 items-center justify-center rounded-full text-[#a6a6a6] hover:text-[#1d4ed8] hover:bg-[#f7f9fc] cursor-pointer"
-              title="Reset progress"
-              aria-label="Reset progress"
+              title="Đặt lại tiến độ"
+              aria-label="Đặt lại tiến độ"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -1029,17 +1095,17 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
 
         </>
       )}
-      {(review || libraryOpen) && (
+      {(review || libraryOpen || loaded) && (
         <>
           {review && (
-            <div className="study-tool-review-bar" aria-label="Review session">
-              <button type="button" ref={reviewExitRef} className="study-button study-button--quiet" onClick={doneReview}>End session</button>
-              <span>{review.done ? 'Session complete' : `Word ${review.pos + 1} of ${review.queue.length}`}</span>
+            <div className="study-tool-review-bar" aria-label="Lượt ôn tập">
+              <button type="button" ref={reviewExitRef} className="study-button study-button--quiet" onClick={doneReview}>Kết thúc lượt ôn</button>
+              <span>{review.done ? 'Đã hoàn thành lượt ôn' : `Từ ${review.pos + 1}/${review.queue.length}`}</span>
             </div>
           )}
           {!review && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-xl bg-[#f1f4f8] p-1" role="tablist" aria-label="Study mode">
+            <div className="vf-mode-tabs inline-flex rounded-xl bg-[#f1f4f8] p-1" role="tablist" aria-label="Chế độ học">
               {MODES.map((m) => {
                 const Icon = m.icon;
                 const active = mode === m.id;
@@ -1049,6 +1115,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    aria-label={m.label}
                     onClick={() => {
                       setMode(m.id);
                       setReview(null);
@@ -1067,13 +1134,22 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
               <div className="flex items-center gap-4 text-xs text-[#8a8a8a]">
                 <span className="font-semibold tabular-nums">
                   {`${Math.min(index, ordered.length - 1) + 1} / ${ordered.length}`}
-                  {mode !== 'cards' && session.done > 0 && ` · ${session.correct}/${session.done} correct`}
+                  {mode !== 'cards' && session.done > 0 && ` · ${session.correct}/${session.done} đúng`}
                 </span>
                 <button type="button" onClick={shuffle} className="flex items-center gap-1 font-semibold hover:text-[#3c3c3c] cursor-pointer">
                   <Shuffle className="w-3.5 h-3.5" />
-                  Shuffle
+                  Trộn thứ tự
                 </button>
               </div>
+            )}
+            {dueCount > 0 && (
+              <button
+                type="button"
+                className="vf-due-action"
+                onClick={() => startReview(nextDueCards)}
+              >
+                Ôn {Math.min(REVIEW_MAX_CARDS, dueCount)} từ đến hạn
+              </button>
             )}
           </div>
 
@@ -1088,35 +1164,35 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
               onRoundComplete={handleMatchComplete}
             />
           ) : !card ? (
-            <div className="bg-[#ffffff] rounded-2xl border border-dashed border-[#dcdfe4] py-20 px-6 text-center">
+            <div className="vf-empty bg-[#ffffff] rounded-2xl border border-dashed border-[#dcdfe4] py-20 px-6 text-center">
               <Sparkles className="w-8 h-8 text-[#dcdfe4] mx-auto" />
               <h3 className="mt-3 font-bold text-[#3c3c3c]">
-                {statusFilter === 'due' ? 'Nothing due — great work!' : 'No words here'}
+                {statusFilter === 'due' ? 'Không có từ nào đến hạn — bạn làm tốt lắm!' : 'Không có từ nào trong mục này'}
               </h3>
-              <p className="text-sm text-[#8a8a8a] mt-1">Pick another deck or choose “All words”.</p>
+              <p className="text-sm text-[#8a8a8a] mt-1">Hãy chọn bộ từ khác hoặc chọn “Tất cả từ”.</p>
             </div>
           ) : (
             <>
               {/* ---------- Flashcards ---------- */}
               {mode === 'cards' && (
                 review ? (
-                  <section className="study-tool-card" aria-label="Recall card">
+                  <section className="study-tool-card vf-flashcard" aria-label="Thẻ ôn tập">
                     <h2>{card.term}</h2>
                     {card.contextSentence && <blockquote>{card.contextSentence}</blockquote>}
                     <p className="study-tool-source">{card.source}</p>
                     {flipped ? (
                       <>
-                        <p className="study-tool-definition">{card.definition || 'No definition saved.'}</p>
-                        <div className="study-tool-ratings" aria-label="Schedule this word">
+                        <p className="study-tool-definition">{card.definition || 'Chưa lưu định nghĩa.'}</p>
+                        <div className="study-tool-ratings" aria-label="Đánh giá mức độ ghi nhớ">
                           {ratingOptions.map(({ rating, label, interval }) => (
                             <button type="button" key={rating} onClick={() => rateCard(rating)}>
-                              <span>{rating === 'again' ? 'Forgot' : label}</span><small>Review in {interval}</small>
+                              <span>{rating === 'again' ? 'Quên' : label}</span><small>Ôn lại sau {interval}</small>
                             </button>
                           ))}
                         </div>
                       </>
                     ) : (
-                      <button type="button" className="study-button study-button--primary" onClick={() => setFlipped(true)}>Show meaning</button>
+                      <button type="button" className="study-button study-button--primary" onClick={() => setFlipped(true)}>Xem nghĩa</button>
                     )}
                   </section>
                 ) : <>
@@ -1124,8 +1200,8 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                     role="button"
                     tabIndex={0}
                     onClick={() => setFlipped((f) => !f)}
-                    className="w-full rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10 hover:border-[#2563eb]/30 transition-colors cursor-pointer"
-                    aria-label={flipped ? 'Show word' : 'Show meaning'}
+                    className="vf-flashcard w-full rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10 hover:border-[#2563eb]/30 transition-colors cursor-pointer"
+                    aria-label={flipped ? 'Hiện từ vựng' : 'Hiện nghĩa'}
                   >
                     {!flipped ? (
                       <div className="min-h-[300px] flex flex-col items-center justify-center text-center">
@@ -1134,7 +1210,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                           {e?.cefr && <span className="px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] tracking-normal">{e.cefr}</span>}
                           {(() => {
                             const p = progress[keyOf(card.term)];
-                            const label = !p ? 'New' : p.box >= 4 ? 'Mastered' : 'Learning';
+                            const label = !p ? 'Mới' : p.box >= 4 ? 'Đã thuộc' : 'Đang học';
                             const tone = !p ? 'bg-[#f1f4f8] text-[#6b6b6b]' : p.box >= 4 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700';
                             return <span className={`px-1.5 py-0.5 rounded tracking-normal ${tone}`}>{label}</span>;
                           })()}
@@ -1144,14 +1220,14 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                           {[card.partOfSpeech, card.phonetic].filter(Boolean).join('  ·  ')}
                         </span>
                         <span className="mt-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#eff6ff] text-xs font-bold text-[#1d4ed8]">
-                          Click or press Space to see meaning and real-life use
+                          Nhấp hoặc nhấn phím cách để xem nghĩa và cách dùng thực tế
                         </span>
                       </div>
                     ) : (
                       <WordDetails card={card} onDeepLookup={onOpenDictionary} />
                     )}
                   </div>
-                  <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] px-3 py-2.5">
+                  <div className="vf-rating-controls rounded-2xl border border-[#e5e7eb] bg-[#ffffff] px-3 py-2.5">
                     {!flipped ? (
                       <div className="flex justify-center">
                         <button
@@ -1159,7 +1235,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                           onClick={() => setFlipped(true)}
                           className="btn-3d inline-flex h-11 items-center justify-center rounded-xl border-2 border-[#1d4ed8] border-b-[#1e40af] bg-[#2563eb] px-8 text-xs font-extrabold uppercase tracking-wide text-white cursor-pointer"
                         >
-                          Show answer
+                          Xem đáp án
                         </button>
                       </div>
                     ) : (
@@ -1182,7 +1258,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                           ))}
                         </div>
                         <p className="mt-2 text-center text-[10px] font-semibold text-[#a6a6a6]">
-                          Press 1–4 to rate · Space to flip
+                          Nhấn 1–4 để đánh giá · Phím cách để lật thẻ
                         </p>
                       </>
                     )}
@@ -1192,8 +1268,8 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
 
               {/* ---------- Quiz: pick the word for the meaning ---------- */}
               {mode === 'quiz' && (
-                <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10">
-                  <SectionLabel>Which word matches this meaning?</SectionLabel>
+                <div className="vf-practice-card rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10">
+                  <SectionLabel>Từ nào khớp với nghĩa này?</SectionLabel>
                   <p className="mt-3 text-xl sm:text-[22px] font-semibold text-[#3c3c3c] leading-snug">{e?.definition_simple || card.definition}</p>
                   <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {quizOptions.map((o, i) => {
@@ -1219,17 +1295,17 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                       );
                     })}
                   </div>
-                  {!result && <p className="mt-4 text-xs text-[#8a8a8a]">Press 1–4 to answer</p>}
+                  {!result && <p className="mt-4 text-xs text-[#8a8a8a]">Nhấn 1–4 để trả lời</p>}
                   {feedback}
                 </div>
               )}
 
               {/* ---------- Fill the gap / Spelling ---------- */}
               {(mode === 'gap' || mode === 'spell') && (
-                <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10">
+                <div className="vf-practice-card rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-10">
                   {mode === 'gap' && gap ? (
                     <>
-                      <SectionLabel>Complete the sentence · {card.source}</SectionLabel>
+                      <SectionLabel>Hoàn thành câu · {card.source}</SectionLabel>
                       <p className="mt-4 text-xl font-serif text-[#3c3c3c] leading-relaxed">
                         {gap.before}
                         <span className="inline-block min-w-[110px] mx-1 border-b-2 border-[#2563eb] text-center font-sans font-bold text-[#1d4ed8]">
@@ -1238,13 +1314,13 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                         {gap.after}
                       </p>
                       <p className="mt-3 text-sm text-[#8a8a8a]">
-                        Hint: starts with “{gap.answer[0]}”, {gap.answer.length} letters
+                        Gợi ý: bắt đầu bằng “{gap.answer[0]}”, gồm {gap.answer.length} chữ cái
                         {e?.definition_simple ? ` — ${e.definition_simple}` : ''}
                       </p>
                     </>
                   ) : (
                     <>
-                      <SectionLabel>Listen and type the word</SectionLabel>
+                      <SectionLabel>Nghe và nhập từ</SectionLabel>
                       <div className="mt-4 flex flex-wrap items-center gap-4">
                         <button
                           type="button"
@@ -1252,7 +1328,7 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                           className="flex items-center gap-2 h-11 px-5 rounded-xl bg-[#1e40af] text-white text-sm font-bold hover:bg-[#2563eb] cursor-pointer"
                         >
                           <Volume2 className="w-4 h-4" />
-                          Play word
+                          Phát âm
                         </button>
                         <span className="text-[15px] text-[#6b6b6b]">{e?.definition_simple || card.definition}</span>
                       </div>
@@ -1271,13 +1347,13 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
                       onChange={(ev) => setAnswer(ev.target.value)}
                       disabled={Boolean(result)}
                       autoFocus
-                      placeholder="Type the word…"
+                      placeholder="Nhập từ..."
                       className="flex-1 rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-4 py-3 text-base font-semibold text-[#3c3c3c] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb]"
-                      aria-label="Your answer"
+                      aria-label="Câu trả lời của bạn"
                     />
                     {!result && (
                       <button type="submit" className="px-6 rounded-xl bg-[#1e40af] text-white text-sm font-bold hover:bg-[#2563eb] cursor-pointer">
-                        Check
+                        Kiểm tra
                       </button>
                     )}
                   </form>
@@ -1287,12 +1363,12 @@ export const VocabTrainer: React.FC<VocabTrainerProps> = ({ onOpenDictionary, pa
             </>
           )}
 
-          {!review && (
+            {!review && libraryOpen && (
             <>
           {/* Word list for the current deck */}
           <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] overflow-hidden">
             <div className="px-5 py-3 border-b border-[#f1f4f8] flex items-center justify-between">
-              <SectionLabel>Words in this deck</SectionLabel>
+              <SectionLabel>Từ trong bộ này</SectionLabel>
               <span className="flex items-center gap-3 text-xs text-[#8a8a8a]">
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> mastered</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400" /> learning</span>

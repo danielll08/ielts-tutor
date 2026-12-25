@@ -38,7 +38,7 @@ const shuffle = <T,>(items: T[]): T[] => {
 
 const shortDefinition = (definition: string): string => {
   const clean = definition.replace(/\s+/g, ' ').trim();
-  if (!clean) return 'No definition yet';
+  if (!clean) return 'Chưa có định nghĩa';
   return clean.length > DEFINITION_LIMIT
     ? `${clean.slice(0, DEFINITION_LIMIT - 1).trimEnd()}…`
     : clean;
@@ -169,73 +169,73 @@ export const MatchGame: React.FC<MatchGameProps> = ({ cards, onRoundComplete }) 
 
   const itemClass = (term: string, variant: 'word' | 'definition') => {
     if (matched.includes(term)) {
-      return 'border-emerald-400 bg-emerald-50 text-emerald-800';
+      return 'border-[var(--ui-success)] bg-[var(--ui-success-tint)] text-[var(--ui-success)]';
     }
     const isWrong = wrong?.word === term || wrong?.def === term;
     if (isWrong) {
-      return 'border-rose-400 bg-rose-50 text-rose-700 animate-shake';
+      return 'border-[var(--ui-danger)] bg-[var(--ui-danger-tint)] text-[var(--ui-danger)] animate-shake';
     }
     const selected =
       variant === 'word' ? selectedWord === term : selectedDefinition === term;
     if (selected) {
-      return 'border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]';
+      return 'border-[var(--ui-accent)] bg-[var(--ui-tint)] text-[var(--ui-accent)]';
     }
-    return 'border-[#e5e7eb] bg-white text-[#3c3c3c] hover:border-[#bfdbfe] hover:bg-[#f7f9fc]';
+    return 'border-[var(--ui-line)] bg-[var(--ui-surface)] text-[var(--ui-heading)] hover:border-[var(--ui-accent)] hover:bg-[var(--ui-subtle)]';
   };
 
   return (
-    <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-5 sm:p-7">
+    <div className="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl font-black text-[#3c3c3c]">Match the words</h3>
-          <p className="mt-1 text-sm text-[#8a8a8a]">
-            Pick a word, then choose its meaning.
+          <h3 className="font-display text-xl font-black text-[var(--ui-heading)]">Ghép từ</h3>
+          <p className="mt-1 text-sm text-[var(--ui-muted)]">
+            Chọn một từ, sau đó chọn nghĩa tương ứng.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-bold sm:text-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f7f9fc] px-3 py-1.5 tabular-nums text-[#3c3c3c]">
-            <Clock className="h-4 w-4 text-[#6b6b6b]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ui-subtle)] px-3 py-1.5 tabular-nums text-[var(--ui-heading)]">
+            <Clock className="h-4 w-4 text-[var(--ui-muted)]" />
             {formatTime(elapsed)}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff3e0] px-3 py-1.5 tabular-nums text-[#e08600]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ui-caution-tint)] px-3 py-1.5 tabular-nums text-[var(--ui-caution)]">
             <X className="h-4 w-4" />
-            {mistakes} mistakes
+            {mistakes} lỗi sai
           </span>
         </div>
       </div>
 
       {!playable ? (
-        <div className="mt-7 rounded-2xl border border-dashed border-[#dcdfe4] bg-[#f7f9fc] px-5 py-12 text-center">
-          <Puzzle className="mx-auto h-9 w-9 text-[#c7cdd4]" />
-          <h4 className="mt-3 font-display text-xl font-black text-[#3c3c3c]">
-            Add more words to play Match
+        <div className="mt-7 rounded-2xl border border-dashed border-[var(--ui-line)] bg-[var(--ui-subtle)] px-5 py-12 text-center">
+          <Puzzle className="mx-auto h-9 w-9 text-[var(--ui-muted)]" />
+          <h4 className="mt-3 font-display text-xl font-black text-[var(--ui-heading)]">
+            Hãy thêm từ để chơi ghép từ
           </h4>
-          <p className="mt-1 text-sm text-[#8a8a8a]">
-            Match needs at least {MIN_CARDS} words in this deck.
+          <p className="mt-1 text-sm text-[var(--ui-muted)]">
+            Trò chơi cần ít nhất {MIN_CARDS} từ trong bộ này.
           </p>
         </div>
       ) : finished ? (
-        <div className="mt-7 animate-pop-in rounded-2xl border border-[#ffe0b2] bg-[#fff3e0] px-5 py-9 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ffffff] text-emerald-600 shadow-sm">
+        <div className="mt-7 animate-pop-in rounded-2xl border border-[var(--ui-caution)] bg-[var(--ui-caution-tint)] px-5 py-9 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--ui-surface)] text-[var(--ui-success)] shadow-sm">
             <Check className="h-7 w-7" />
           </div>
-          <p className="mt-4 font-display text-2xl font-black text-[#3c3c3c]">
-            Matched in {formatTime(elapsed)} · {mistakes} mistakes
+          <p className="mt-4 font-display text-2xl font-black text-[var(--ui-heading)]">
+            Hoàn thành trong {formatTime(elapsed)} · {mistakes} lỗi sai
           </p>
           <button
             type="button"
             onClick={playAgain}
-            className="btn-3d mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-[#e08600] border-b-[#c77700] bg-[#ff9600] px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide text-white cursor-pointer"
+            className="btn-3d mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-[var(--ui-caution)] border-b-[var(--ui-caution)] bg-[var(--ui-caution)] px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide text-white cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
-            Play again
+            Chơi lại
           </button>
         </div>
       ) : (
         <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8a8a]">
-              Words
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ui-muted)]">
+              Từ
             </p>
             <div className="mt-2 space-y-2">
               {wordColumn.map((card) => {
@@ -260,8 +260,8 @@ export const MatchGame: React.FC<MatchGameProps> = ({ cards, onRoundComplete }) 
           </div>
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8a8a]">
-              Meanings
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ui-muted)]">
+              Nghĩa
             </p>
             <div className="mt-2 space-y-2">
               {definitionColumn.map((card) => {

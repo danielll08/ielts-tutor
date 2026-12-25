@@ -1,132 +1,95 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Key, Eye, EyeOff, Save, CheckCircle, AlertTriangle, ExternalLink, X } from 'lucide-react';
+import React from 'react';
+import { Server, ShieldCheck, X } from 'lucide-react';
+import { usePracticeLocale } from './PracticeLocaleProvider';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  apiKey: string;
-  onSaveApiKey: (key: string) => void;
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({
-  isOpen,
-  onClose,
-  apiKey,
-  onSaveApiKey,
-}) => {
-  const [currentKey, setCurrentKey] = useState(apiKey);
-  const [showKey, setShowKey] = useState(false);
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setCurrentKey(apiKey);
-  }, [apiKey]);
+export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
+  const { locale, setLocale } = usePracticeLocale();
 
   if (!isOpen) return null;
 
-  const handleSave = () => {
-    onSaveApiKey(currentKey.trim());
-    setSaved(true);
-    setTimeout(() => {
-      setSaved(false);
-      onClose();
-    }, 800);
-  };
-
   return (
     <div className="ui-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div role="dialog" aria-modal="true" aria-labelledby="api-settings-title" className="ui-dialog harmonize max-w-lg w-full">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ai-settings-title"
+        className="ui-dialog harmonize max-w-lg w-full"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--ui-line)] bg-[var(--ui-subtle)]">
           <div className="flex items-center gap-2">
-            <Key className="w-5 h-5 text-[var(--ui-accent)]" />
-            <h2 id="api-settings-title" className="ui-dialog-title">Claude API Credentials</h2>
+            <Server className="w-5 h-5 text-[var(--ui-accent)]" />
+            <h2 id="ai-settings-title" className="ui-dialog-title">Cấu hình AI</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label="Đóng hộp thoại"
             className="ui-dialog-close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
-          <div>
-            <label htmlFor="anthropic-api-key" className="block text-sm font-semibold text-stone-700 mb-2">
-              Anthropic API Key
-            </label>
-            <div className="relative">
-              <input
-                id="anthropic-api-key"
-                type={showKey ? 'text' : 'password'}
-                value={currentKey}
-                onChange={(e) => setCurrentKey(e.target.value)}
-                placeholder="sk-ant-..."
-                className="w-full px-4 py-2.5 pr-11 rounded-xl border border-stone-300 focus:border-[var(--ui-accent)] focus:ring-2 focus:ring-[var(--ui-tint)] text-sm font-mono transition-all"
-              />
-              <button
-                type="button"
-                onClick={() => setShowKey(!showKey)}
-                aria-label={showKey ? "Hide API key" : "Show API key"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
-              >
-                {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+        <div className="p-6 space-y-4 text-sm text-[var(--ui-muted)]">
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-subtle)] p-4">
+            <span className="font-medium text-[var(--ui-heading)]">
+              {locale === 'vi' ? 'Ngôn ngữ luyện tập' : 'Practice language'}
+            </span>
+            <div
+              role="group"
+              aria-label={locale === 'vi' ? 'Ngôn ngữ luyện tập' : 'Practice language'}
+              className="inline-flex shrink-0 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface)] p-1"
+            >
+              {(['vi', 'en'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={locale === option}
+                  onClick={() => setLocale(option)}
+                  className={`min-h-10 min-w-14 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)] ${
+                    locale === option
+                      ? 'bg-[var(--ui-accent)] text-[var(--ui-on-accent)]'
+                      : 'text-[var(--ui-muted)] hover:bg-[var(--ui-tint)] hover:text-[var(--ui-heading)]'
+                  }`}
+                >
+                  {option === 'vi' ? 'VIE' : 'ENG'}
+                </button>
+              ))}
             </div>
-            <p className="mt-2 text-xs text-stone-500 flex items-center gap-1.5">
-              <span>Need an API Key?</span>
-              <a
-                href="https://console.anthropic.com/settings/keys"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[var(--ui-accent)] hover:underline font-medium inline-flex items-center gap-0.5"
-              >
-                Obtain key on Anthropic Console <ExternalLink className="w-3 h-3" />
-              </a>
+          </div>
+          <div className="flex items-start gap-3 rounded-xl bg-[var(--ui-tint)] p-4 text-[var(--ui-heading)]">
+            <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-[var(--ui-accent)]" />
+            <p>
+              Khóa AI được lưu và sử dụng hoàn toàn ở máy chủ, không lưu trong trình duyệt
+              hoặc gửi từ thiết bị của bạn. Việc này giúp bảo vệ khóa và cho phép đổi nhà
+              cung cấp mà không cần cập nhật ứng dụng.
             </p>
           </div>
-
-          <div className="bg-[var(--ui-tint)] rounded-xl p-3.5 flex items-start gap-3 text-xs text-[var(--ui-heading)]">
-            <AlertTriangle className="w-4 h-4 text-[var(--ui-accent)] mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="font-semibold mb-0.5">Secure Local Storage</p>
-              <p>
-                Your API Key is kept in your browser's local storage and used exclusively to communicate with Claude Sonnet 5.5 for IELTS evaluation. You can also define <code className="bg-[var(--ui-surface)] px-1 py-0.5 rounded font-mono">ANTHROPIC_API_KEY</code> directly in <code className="bg-[var(--ui-surface)] px-1 py-0.5 rounded font-mono">.env.local</code>.
-              </p>
-            </div>
-          </div>
+          <p>
+            Quản trị viên có thể cấu hình <code>LLM_API_KEY</code>, <code>LLM_BASE_URL</code>,
+            <code> MODEL_FAST</code> và <code>MODEL_SMART</code> trong tệp <code>.env.local</code>,
+            sau đó khởi động lại máy chủ.
+          </p>
+          <p className="text-xs">
+            Nếu tính năng kiểm tra hoặc chấm bài chưa khả dụng, hãy liên hệ người quản trị
+            ứng dụng để kiểm tra cấu hình máy chủ.
+          </p>
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-stone-50 border-t border-stone-100">
+        <div className="flex justify-end px-6 py-4 bg-[var(--ui-subtle)] border-t border-[var(--ui-line)]">
           <button
+            type="button"
             onClick={onClose}
-            className="min-h-11 px-4 py-2 text-sm font-medium text-stone-600 hover:bg-stone-200/60 rounded-xl transition-colors"
+            className="min-h-11 px-5 py-2 text-sm font-semibold text-[var(--ui-on-accent)] bg-[var(--ui-accent)] hover:bg-[var(--ui-accent-hover)] rounded-xl transition-colors"
           >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={saved}
-            className={`flex items-center gap-2 min-h-11 px-4 sm:px-5 py-2 text-sm font-bold rounded-xl shadow-sm transition-all ${
-              saved
-                ? 'bg-emerald-700 text-white'
-                : 'bg-[var(--ui-accent)] text-[var(--ui-on-accent)] hover:bg-[var(--ui-accent-hover)] active:scale-[0.98]'
-            }`}
-          >
-            {saved ? (
-              <>
-                <CheckCircle className="w-4 h-4" />
-                Saved Successfully!
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                Save Credentials
-              </>
-            )}
+            Đã hiểu
           </button>
         </div>
       </div>

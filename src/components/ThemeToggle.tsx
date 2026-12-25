@@ -33,8 +33,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
       type="button"
       onClick={toggle}
       className={`w-9 h-9 flex items-center justify-center rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface)] text-[var(--ui-muted)] hover:text-[var(--ui-heading)] hover:bg-[var(--ui-tint)] transition-colors cursor-pointer ${className}`}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+      aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
       aria-pressed={isDark}
     >
       {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}

@@ -1,0 +1,463 @@
+.figma-shell {
+  min-height: 100vh;
+  font-family: "Inter", "DM Sans", system-ui, sans-serif;
+  background-color: #fff4d6;
+  background-image: radial-gradient(#1a1a2e22 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+.figma-shell.dark {
+  background-color: #0b0914;
+  background-image: radial-gradient(#ffffff14 1.2px, transparent 1.2px);
+}
+.figma-shell .font-display {
+  font-family: "Bricolage Grotesque", "DM Serif Display", Georgia, serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.figma-shell .font-sans {
+  font-family: "Inter", "DM Sans", system-ui, sans-serif;
+}
+.figma-shell button:not(:disabled),
+.figma-shell [role="button"] {
+  cursor: pointer;
+}
+.figma-shell :where(a, button, input, select, textarea, [role="button"]):focus-visible {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+.figma-shell .ui-dialog :focus-visible {
+  outline-color: var(--ui-accent);
+}
+.figma-shell select,
+.figma-shell input,
+.figma-shell textarea {
+  color: inherit;
+}
+
+.figma-shell .glass {
+  background: #fff;
+  border: 2.5px solid #14121f;
+  border-radius: 1.25rem !important;
+  box-shadow: 6px 6px 0 #14121f;
+  backdrop-filter: none;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.figma-shell .glass.lift:hover,
+.figma-shell button.glass:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 9px 9px 0 #14121f;
+}
+.figma-shell.dark .glass {
+  background: #15112a;
+  border-color: #a78bfa;
+  box-shadow: 6px 6px 0 #7c3aed;
+}
+.figma-shell.dark .glass.lift:hover,
+.figma-shell.dark button.glass:hover {
+  box-shadow: 9px 9px 0 #c6ff3d;
+  border-color: #c6ff3d;
+}
+.figma-shell .marquee {
+  display: flex;
+  width: max-content;
+  animation: marq 28s linear infinite;
+}
+@keyframes marq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.figma-shell .stroke-text {
+  color: transparent;
+  -webkit-text-stroke: 2px currentColor;
+}
+.figma-shell .sticker {
+  transform: rotate(-4deg);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(40px, -30px) scale(1.12);
+  }
+}
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes bar {
+  0%,
+  100% {
+    height: 10px;
+  }
+  50% {
+    height: 70px;
+  }
+}
+.figma-shell .fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.figma-shell .pop {
+  animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.figma-shell .blob {
+  animation: blob 18s ease-in-out infinite;
+}
+.figma-shell .floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+.figma-shell .bar {
+  animation: bar 1s ease-in-out infinite;
+}
+
+.figma-shell .flip {
+  perspective: 1200px;
+}
+.figma-shell .flip-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+.figma-shell .flip-in.flipped {
+  transform: rotateY(180deg);
+}
+.figma-shell .face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.figma-shell .face.back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figma-shell *,
+  .figma-shell *::before,
+  .figma-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.figma-shell.calm *,
+.figma-shell.calm *::before,
+.figma-shell.calm *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.figma-shell .drawer {
+  animation: slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+.figma-shell .shake {
+  animation: shake 0.4s;
+}
+
+.figma-shell .cursor-glow {
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.22),
+    transparent 60%
+  );
+  transition: transform 0.12s linear;
+}
+.figma-shell.dark .cursor-glow {
+  background: radial-gradient(
+    circle,
+    rgba(198, 255, 61, 0.12),
+    transparent 60%
+  );
+}
+.figma-shell .caret {
+  animation: blink 1s steps(1) infinite;
+  color: #c6ff3d;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.figma-shell .aurora {
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    #7c3aed,
+    #db2777,
+    #f59e0b,
+    #06b6d4,
+    #7c3aed
+  );
+  filter: blur(90px);
+  animation: spin 18s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.figma-shell .shine-text {
+  background: linear-gradient(
+    90deg,
+    #fff 0%,
+    #c6ff3d 25%,
+    #fff 50%,
+    #f9a8d4 75%,
+    #fff 100%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@keyframes shine {
+  to {
+    background-position: -300% 0;
+  }
+}
+.figma-shell .xp-fill {
+  background: repeating-linear-gradient(
+    45deg,
+    #c6ff3d 0 12px,
+    #a3e635 12px 24px
+  );
+  background-size: 34px 34px;
+  animation: stripes 1s linear infinite;
+  box-shadow: 0 0 16px #c6ff3d;
+  transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes stripes {
+  to {
+    background-position: 34px 0;
+  }
+}
+.figma-shell .flame {
+  animation: flame 1.2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.18) rotate(4deg);
+  }
+}
+.figma-shell .glow-border {
+  position: relative;
+}
+.figma-shell .glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  z-index: -1;
+  background: conic-gradient(
+    from var(--a, 0deg),
+    #c6ff3d,
+    #8b5cf6,
+    #f472b6,
+    #c6ff3d
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+  animation: rot 3s linear infinite;
+}
+.figma-shell .group:hover .glow-border::before {
+  opacity: 1;
+}
+@property --a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes rot {
+  to {
+    --a: 360deg;
+  }
+}
+.figma-shell .shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.figma-shell .shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: sweep 3.2s ease-in-out infinite;
+}
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+.figma-shell .pulse-ring {
+  animation: pr 2s ease-out infinite;
+}
+@keyframes pr {
+  0% {
+    box-shadow: 0 0 0 0 rgba(198, 255, 61, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 20px rgba(198, 255, 61, 0);
+  }
+}
+.figma-shell .spot {
+  background: radial-gradient(
+    500px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.22),
+    transparent 45%
+  );
+}
+
+.figma-shell .ripple {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: scale(0);
+  animation: rip 0.65s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rip {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.figma-shell .page-in {
+  animation: pagein 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes pagein {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.figma-shell .drift {
+  animation: drift 20s ease-in-out infinite;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(60px, -50px);
+  }
+}
+.figma-shell .spin-slow {
+  animation: spin 30s linear infinite;
+}
+.figma-shell .grad-text {
+  background: linear-gradient(90deg, #7c3aed, #db2777, #f59e0b, #7c3aed);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+.figma-shell.dark .grad-text {
+  background-image: linear-gradient(90deg, #c6ff3d, #a78bfa, #f472b6, #c6ff3d);
+}
+.figma-shell .wiggle:hover {
+  animation: wig 0.6s;
+}
+@keyframes wig {
+  25% {
+    transform: rotate(-10deg) scale(1.1);
+  }
+  75% {
+    transform: rotate(10deg) scale(1.1);
+  }
+}
+.figma-shell .glass.lift {
+  position: relative;
+  overflow: hidden;
+}
+.figma-shell .glass.lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 60%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s;
+  pointer-events: none;
+}
+.figma-shell .glass.lift:hover::after {
+  transform: translateX(120%);
+}

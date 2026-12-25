@@ -9,7 +9,7 @@ export const SPEAKING_CRITERIA = [
 
 export const PARTS = [
   { number: 1, name: 'Phỏng vấn', limit: 30 },
-  { number: 2, name: 'Cue card', limit: 120 },
+  { number: 2, name: 'Thẻ chủ đề', limit: 120 },
   { number: 3, name: 'Thảo luận', limit: 60 },
 ] as const
 

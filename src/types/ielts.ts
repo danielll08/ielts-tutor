@@ -32,6 +32,25 @@ export interface CriteriaScores {
   grammatical_range_and_accuracy: CriterionScore;
 }
 
+export interface EssayFeedbackError {
+  wrong: string;
+  correction: string;
+  reason: string;
+}
+
+export interface SuggestedVocabulary {
+  original: string;
+  better: string;
+  example: string;
+}
+
+export interface EssayFeedback {
+  score: number;
+  errors: EssayFeedbackError[];
+  suggested_vocab: SuggestedVocabulary[];
+  overall_feedback: string;
+}
+
 export interface IELTSGradingResult {
   overall_band: number;
   criteria_scores: CriteriaScores;
@@ -47,6 +66,7 @@ export interface IELTSGradingResult {
   rewrite_commentary: string;
   examiner_thinking?: string;
   model_used?: string;
+  essay_feedback?: EssayFeedback;
 }
 
 export interface ChartDataset {

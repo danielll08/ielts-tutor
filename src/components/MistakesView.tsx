@@ -61,16 +61,16 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
       <EditorialHero
         title={
           <>
-            Learn from <em>every miss.</em>
+            Học tốt hơn từ <em>mỗi lỗi sai.</em>
           </>
         }
-        subtitle="Every Reading question you got wrong, with the right answer, the evidence and why. Questions you later answer correctly drop out by themselves."
+        subtitle="Xem lại câu Đọc bạn đã trả lời sai, đáp án đúng và bằng chứng trong bài. Những câu bạn đã làm đúng sẽ tự được gỡ khỏi danh sách cần ôn."
         tone="green"
         icon={<Target className="w-7 h-7" />}
         stats={[
-          { value: openCount, label: 'Open mistakes' },
-          { value: reviewedCount, label: 'Reviewed' },
-          { value: typeChips.length, label: 'Question types' },
+          { value: openCount, label: 'Cần ôn' },
+          { value: reviewedCount, label: 'Đã xem lại' },
+          { value: typeChips.length, label: 'Dạng câu hỏi' },
         ]}
       />
 
@@ -79,22 +79,22 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
           <div className="workspace-empty-icon">
             <BookOpen size={24} aria-hidden="true" />
           </div>
-          <p className="mt-4 font-black text-lg text-[#3c3c3c]">
-            No mistakes yet — finish a Reading test to start your notebook.
+          <p className="mt-4 font-black text-lg text-[var(--ui-heading)]">
+            Chưa có câu sai nào — hãy hoàn thành một bài Đọc để bắt đầu sổ ôn tập.
           </p>
           <button
             type="button"
             onClick={onGoReading}
             className="study-button study-button--primary mt-5"
           >
-            Go to Reading
+            Đến phần Đọc
             <ArrowRight className="w-4 h-4" />
           </button>
         </section>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            {[{ key: 'all', type: null, count: pool.length, label: 'All' }, ...typeChips.map((c) => ({ ...c, label: questionTypeName(c.type) }))].map(
+            {[{ key: 'all', type: null, count: pool.length, label: 'Tất cả' }, ...typeChips.map((c) => ({ ...c, label: questionTypeName(c.type) }))].map(
               (chip) => {
                 const active = typeFilter === chip.key;
                 return (
@@ -105,31 +105,31 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                     aria-pressed={active}
                     className={`flex h-9 flex-shrink-0 items-center gap-1.5 rounded-full border-2 px-3.5 text-sm whitespace-nowrap transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#bfdbfe] bg-[#eff6ff] font-bold text-[#1d4ed8]'
-                        : 'border-[#e5e7eb] bg-white font-semibold text-[#6b6b6b] hover:bg-[#f7f9fc]'
+                        ? 'border-[var(--ui-accent)] bg-[var(--ui-tint)] font-bold text-[var(--ui-accent)]'
+                        : 'border-[var(--ui-line)] bg-[var(--ui-surface)] font-semibold text-[var(--ui-muted)] hover:bg-[var(--ui-subtle)]'
                     }`}
                   >
                     {chip.label}
-                    <span className={`text-xs tabular-nums ${active ? 'text-[#1d4ed8]' : 'text-[#a6a6a6]'}`}>{chip.count}</span>
+                    <span className={`text-xs tabular-nums ${active ? 'text-[var(--ui-accent)]' : 'text-[var(--ui-muted)]'}`}>{chip.count}</span>
                   </button>
                 );
               }
             )}
 
-            <label className="ml-auto flex h-9 items-center gap-2 rounded-full px-2 text-sm font-semibold text-[#6b6b6b] cursor-pointer select-none">
+            <label className="ml-auto flex h-9 items-center gap-2 rounded-full px-2 text-sm font-semibold text-[var(--ui-muted)] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={showReviewed}
                 onChange={(e) => setShowReviewed(e.target.checked)}
-                className="h-4 w-4 accent-[#285c43] cursor-pointer"
+                className="h-4 w-4 accent-[var(--ui-accent)] cursor-pointer"
               />
-              Show reviewed
+              Hiện câu đã xem lại
             </label>
           </div>
 
           {visible.length === 0 ? (
-            <p className="rounded-3xl border-2 border-dashed border-[#e5e7eb] bg-white p-8 text-center text-sm font-semibold text-[#8a8a8a]">
-              Nothing left to review here. Toggle &lsquo;Show reviewed&rsquo; to see the ones you have ticked off.
+            <p className="rounded-3xl border-2 border-dashed border-[var(--ui-line)] bg-[var(--ui-surface)] p-8 text-center text-sm font-semibold text-[var(--ui-muted)]">
+              Không còn câu nào cần ôn ở đây. Bật “Hiện câu đã xem lại” để xem các câu bạn đã đánh dấu.
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -139,44 +139,44 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                 return (
                   <article
                     key={m.key}
-                    className={`min-w-0 rounded-3xl border-2 border-[#e5e7eb] bg-white p-5 sm:p-6 animate-pop-in ${isReviewed ? 'opacity-70' : ''}`}
+                    className={`min-w-0 rounded-3xl border-2 border-[var(--ui-line)] bg-[var(--ui-surface)] p-5 sm:p-6 animate-pop-in ${isReviewed ? 'opacity-70' : ''}`}
                   >
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-extrabold uppercase tracking-wider text-[#8a8a8a] truncate max-w-full">
+                      <span className="font-extrabold uppercase tracking-wider text-[var(--ui-muted)] truncate max-w-full">
                         {m.passageTitle}
                       </span>
-                      <span className="rounded-full bg-[#f1f4f8] px-2 py-0.5 font-black text-[#3c3c3c]">Q{m.questionNumber}</span>
-                      <span className="rounded-full border border-[#99f6e4] bg-[#f0fdfa] px-2 py-0.5 font-bold text-[#0d9488]">
+                      <span className="rounded-full bg-[var(--ui-subtle)] px-2 py-0.5 font-black text-[var(--ui-heading)]">Q{m.questionNumber}</span>
+                      <span className="rounded-full border border-[var(--ui-success)] bg-[var(--ui-success-tint)] px-2 py-0.5 font-bold text-[var(--ui-success)]">
                         {questionTypeName(m.type)}
                       </span>
                       {isReviewed && (
-                        <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700">
+                        <span className="flex items-center gap-1 rounded-full bg-[var(--ui-success-tint)] px-2 py-0.5 font-bold text-[var(--ui-success)]">
                           <Check className="w-3 h-3" />
-                          Reviewed
+                          Đã xem lại
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-3 break-words font-bold leading-snug text-[#3c3c3c]">{m.prompt}</p>
+                    <p className="mt-3 break-words font-bold leading-snug text-[var(--ui-heading)]">{m.prompt}</p>
 
                     <dl className="mt-4 space-y-2 text-sm">
-                      <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5">
-                        <dt className="w-24 flex-shrink-0 text-xs font-extrabold uppercase tracking-wide text-rose-600">Your answer</dt>
-                        <dd className="min-w-0 break-words font-semibold text-rose-800">{m.userAnswer || 'No answer'}</dd>
+                      <div className="flex items-start gap-3 rounded-2xl border border-[var(--ui-danger)] bg-[var(--ui-danger-tint)] px-3.5 py-2.5">
+                        <dt className="w-24 flex-shrink-0 text-xs font-extrabold uppercase tracking-wide text-[var(--ui-danger)]">Bạn trả lời</dt>
+                        <dd className="min-w-0 break-words font-semibold text-[var(--ui-danger)]">{m.userAnswer || 'Chưa trả lời'}</dd>
                       </div>
-                      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5">
-                        <dt className="w-24 flex-shrink-0 text-xs font-extrabold uppercase tracking-wide text-emerald-600">Correct</dt>
-                        <dd className="min-w-0 break-words font-semibold text-emerald-800">{m.correctAnswer}</dd>
+                      <div className="flex items-start gap-3 rounded-2xl border border-[var(--ui-success)] bg-[var(--ui-success-tint)] px-3.5 py-2.5">
+                        <dt className="w-24 flex-shrink-0 text-xs font-extrabold uppercase tracking-wide text-[var(--ui-success)]">Đáp án đúng</dt>
+                        <dd className="min-w-0 break-words font-semibold text-[var(--ui-success)]">{m.correctAnswer}</dd>
                       </div>
                     </dl>
 
-                    {m.explanation && <p className="mt-4 text-sm leading-relaxed text-[#6b6b6b]">{m.explanation}</p>}
+                    {m.explanation && <p className="mt-4 text-sm leading-relaxed text-[var(--ui-muted)]">{m.explanation}</p>}
 
                     {m.evidenceSentence && (
-                      <blockquote className="mt-4 rounded-2xl border-l-4 border-[#285c43] bg-[#f5f7f7] px-4 py-3 text-sm italic leading-relaxed text-[#4b4b4b]">
+                      <blockquote className="mt-4 rounded-2xl border-l border-[var(--ui-accent)] bg-[var(--ui-subtle)] px-4 py-3 text-sm italic leading-relaxed text-[var(--ui-muted)]">
                         &ldquo;{m.evidenceSentence}&rdquo;
                         {m.evidenceParagraph && (
-                          <span className="mt-1 block text-xs font-bold not-italic text-[#8a8a8a]">{m.evidenceParagraph}</span>
+                          <span className="mt-1 block text-xs font-bold not-italic text-[var(--ui-muted)]">{m.evidenceParagraph}</span>
                         )}
                       </blockquote>
                     )}
@@ -185,10 +185,10 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                       <button
                         type="button"
                         onClick={() => toggleReviewed(m.key)}
-                        className="btn-3d flex h-10 items-center gap-1.5 rounded-2xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-3.5 text-xs font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer whitespace-nowrap"
+                        className="btn-3d flex h-10 items-center gap-1.5 rounded-2xl border-2 border-[var(--ui-line)] border-b-[var(--ui-line)] bg-[var(--ui-surface)] px-3.5 text-xs font-extrabold uppercase tracking-wide text-[var(--ui-muted)] hover:bg-[var(--ui-subtle)] cursor-pointer whitespace-nowrap"
                       >
                         {isReviewed ? <RotateCcw className="w-4 h-4" /> : <Check className="w-4 h-4" />}
-                        {isReviewed ? 'Mark as open' : 'Mark as reviewed'}
+                        {isReviewed ? 'Đánh dấu cần ôn' : 'Đánh dấu đã xem'}
                       </button>
                       {m.type && (
                         <button
@@ -196,17 +196,17 @@ export const MistakesView: React.FC<MistakesViewProps> = ({ onPractiseType, onGo
                           onClick={() => onPractiseType(m.type as QuestionType)}
                           className="study-button study-button--primary max-w-full text-left"
                         >
-                          Practise {questionTypeName(m.type)}
+                          Luyện {questionTypeName(m.type)}
                           <ArrowRight className="w-4 h-4" />
                         </button>
                       )}
                       {m.type && <button
                         type="button"
                         onClick={() => type && onGoGuides(type)}
-                        className="flex h-10 items-center gap-1.5 px-2 text-sm font-bold text-[#1d4ed8] hover:underline cursor-pointer whitespace-nowrap"
+                        className="flex h-10 items-center gap-1.5 px-2 text-sm font-bold text-[var(--ui-accent)] hover:underline cursor-pointer whitespace-nowrap"
                       >
                         <GraduationCap className="w-4 h-4" />
-                        How to answer
+                        Cách làm
                       </button>}
                     </div>
                   </article>

@@ -29,17 +29,17 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-stone-100">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--ui-line)]">
           <div>
-            <h2 id="exam-mode-title" className="ui-dialog-title">Choose a practice mode</h2>
-            <p className="text-xs text-stone-600 mt-1 line-clamp-1 font-medium">
-              Task: {topic.title}
+            <h2 id="exam-mode-title" className="ui-dialog-title">Chọn chế độ luyện tập</h2>
+            <p className="text-xs text-[var(--ui-muted)] mt-1 line-clamp-1 font-medium">
+              Đề: {topic.title}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label="Đóng hộp thoại"
             className="ui-dialog-close"
           >
             <X className="w-5 h-5" />
@@ -62,15 +62,15 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
             </div>
             <div className="space-y-1 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="font-bold text-stone-900 text-base">
-                  Timed Examination
+                <h4 className="font-bold text-[var(--ui-heading)] text-base">
+                  Thi có tính giờ
                 </h4>
-                <span className="text-xs font-mono font-bold bg-stone-100 text-stone-800 px-2.5 py-0.5 rounded border border-stone-200">
-                  {topic.time_limit_minutes} Minutes
+                <span className="text-xs font-mono font-bold bg-[var(--ui-subtle)] text-[var(--ui-foreground)] px-2.5 py-0.5 rounded border border-[var(--ui-line)]">
+                  {topic.time_limit_minutes} phút
                 </span>
               </div>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Simulates real computer-delivered IELTS exam conditions. Features an active countdown clock with time-warning alerts.
+              <p className="text-xs text-[var(--ui-muted)] leading-relaxed">
+                Mô phỏng điều kiện thi IELTS trên máy tính với đồng hồ đếm ngược và cảnh báo khi sắp hết giờ.
               </p>
             </div>
           </button>
@@ -89,22 +89,22 @@ export const ExamModeModal: React.FC<ExamModeModalProps> = ({
             </div>
             <div className="space-y-1 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="font-bold text-stone-900 text-base">
-                  Untimed Practice
+                <h4 className="font-bold text-[var(--ui-heading)] text-base">
+                  Luyện tập không giới hạn giờ
                 </h4>
                 <span className="text-xs font-bold bg-[var(--ui-tint)] text-[var(--ui-accent)] px-2.5 py-0.5 rounded-full">
-                  Self-Paced
+                  Theo tốc độ của bạn
                 </span>
               </div>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                No countdown timer or time pressure. Ideal for drafting ideas, looking up collocations in Oxford & Cambridge, and honing writing skills.
+              <p className="text-xs text-[var(--ui-muted)] leading-relaxed">
+                Không có đồng hồ đếm ngược hay áp lực thời gian. Phù hợp để phác thảo ý tưởng, tra cứu cụm từ tại Oxford và Cambridge, rồi cải thiện kỹ năng Viết.
               </p>
             </div>
           </button>
         </div>
 
         <p className="text-center text-xs text-[var(--ui-muted)]">
-          Both modes evaluate against the official Cambridge IELTS Band Descriptors upon submission.
+          Cả hai chế độ đều được đánh giá theo thang mô tả band IELTS chính thức của Cambridge sau khi nộp bài.
         </p>
       </div>
     </div>

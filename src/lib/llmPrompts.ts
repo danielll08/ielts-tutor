@@ -1,31 +1,5 @@
-import Anthropic from '@anthropic-ai/sdk';
 import type { TaskType } from '@/types/ielts';
 import { buildWritingRubricPrompt } from '@/lib/writingRubric';
-
-export function getAnthropicClient(customApiKey?: string): Anthropic {
-  const apiKey = customApiKey || process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      'Anthropic API Key is missing. Please configure it in Settings or add ANTHROPIC_API_KEY to your .env.local file.'
-    );
-  }
-  return new Anthropic({ apiKey });
-}
-
-export const GRADING_MODELS = [
-  'claude-sonnet-5-5',
-  'claude-sonnet-5',
-  'claude-sonnet-4-6',
-  'claude-3-5-sonnet-20241022',
-  'claude-3-5-sonnet-latest',
-];
-
-export const TOPIC_GEN_MODELS = [
-  'claude-sonnet-5-5',
-  'claude-haiku-5-5',
-  'claude-haiku-4-5-20251001',
-  'claude-3-5-haiku-20241022',
-];
 
 export function buildWritingSystemPrompt(task: TaskType): string {
   return `
@@ -92,6 +66,24 @@ Correction severities: minor, moderate, major.
       "severity": "minor"
     }
   ],
+  "essay_feedback": {
+    "score": 6.5,
+    "errors": [
+      {
+        "wrong": "Exact substring copied verbatim from the candidate's essay",
+        "correction": "Suggested correction",
+        "reason": "Giải thích ngắn gọn bằng tiếng Việt"
+      }
+    ],
+    "suggested_vocab": [
+      {
+        "original": "basic word or phrase from the essay",
+        "better": "more precise IELTS vocabulary",
+        "example": "A natural example sentence related to the essay"
+      }
+    ],
+    "overall_feedback": "Nhận xét tổng quan ngắn gọn bằng tiếng Việt"
+  },
   "band_8_rewrite": "A model response targeting Band 8.5 or higher, in the appropriate task format. Preserve the candidate's central ideas, position and structure where they address the task. For Academic Task 1 report only supplied facts and correct any misreading of the visual.",
   "rewrite_commentary": "Brief analysis explaining the key upgrades made in the Band 8.5+ model rewrite (e.g., how topic sentences were sharpened, which collocations were introduced)."
 }
@@ -101,6 +93,7 @@ CRITICAL JSON ENCODING & CONCISENESS RULES:
 - Escape quotes inside JSON strings as \\".
 - Provide up to 10 genuine highlights and up to 10 meaningful corrections. Fewer or empty lists are acceptable when examples are scarce. Anchor each item to a verbatim excerpt.
 - Label informed stylistic suggestions as style improvements and reserve error labels for actual mistakes.
+- In essay_feedback, quote each wrong excerpt exactly and case-sensitively from the submission so the app can locate it. Keep errors and vocabulary suggestions focused (up to 12 each). Write reasons and overall_feedback in concise Vietnamese. The feedback score is a half-band estimate from 0 to 9 and is separate from the computed overall_band.
 `;
 }
 
@@ -295,4 +288,3 @@ SCHEMA:
   "ielts_tip": "one or two sentences on which IELTS task/topic it suits and how to use it"
 }
 `;
-

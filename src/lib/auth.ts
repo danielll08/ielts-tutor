@@ -116,7 +116,7 @@ const defaultProfile = (): UserProfile => ({
 
 const requireSubtle = (): SubtleCrypto => {
   if (typeof crypto === 'undefined' || !crypto.subtle) {
-    throw new Error('Secure context required to create an account.');
+    throw new Error('Cần môi trường bảo mật để tạo tài khoản.');
   }
   return crypto.subtle;
 };
@@ -132,7 +132,7 @@ const hashPassword = async (salt: string, password: string): Promise<string> => 
 
 const randomHex = (byteLength: number): string => {
   if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
-    throw new Error('Secure context required to create an account.');
+    throw new Error('Cần môi trường bảo mật để tạo tài khoản.');
   }
   const bytes = new Uint8Array(byteLength);
   crypto.getRandomValues(bytes);
@@ -166,21 +166,21 @@ export const signUp = async ({
 }): Promise<PublicUser> => {
   const cleanName = name.trim();
   if (cleanName.length < 2 || cleanName.length > 40) {
-    throw new Error('Your name must be between 2 and 40 characters.');
+    throw new Error('Họ tên phải có từ 2 đến 40 ký tự.');
   }
 
   const cleanEmail = email.trim().toLowerCase();
   if (!EMAIL_PATTERN.test(cleanEmail)) {
-    throw new Error('Please enter a valid email address.');
+    throw new Error('Vui lòng nhập địa chỉ email hợp lệ.');
   }
 
   if (password.length < 8) {
-    throw new Error('Password must be at least 8 characters.');
+    throw new Error('Mật khẩu phải có ít nhất 8 ký tự.');
   }
 
   const users = readUsers();
   if (users.some((entry) => entry.email.toLowerCase() === cleanEmail)) {
-    throw new Error('An account with this email already exists.');
+    throw new Error('Đã có tài khoản sử dụng địa chỉ email này.');
   }
 
   const salt = randomHex(16);
@@ -271,16 +271,16 @@ export const signIn = async (email: string, password: string): Promise<PublicUse
   const cleanEmail = email.trim().toLowerCase();
   const user = readUsers().find((entry) => entry.email.toLowerCase() === cleanEmail);
   if (!user) {
-    throw new Error('Incorrect email or password.');
+    throw new Error('Email hoặc mật khẩu không chính xác.');
   }
 
   if (!user.passwordHash) {
-    throw new Error('This account uses Google sign-in.');
+    throw new Error('Tài khoản này sử dụng đăng nhập bằng Google.');
   }
 
   const passwordHash = await hashPassword(user.salt, password);
   if (passwordHash !== user.passwordHash) {
-    throw new Error('Incorrect email or password.');
+    throw new Error('Email hoặc mật khẩu không chính xác.');
   }
 
   writeSession(user.id);
@@ -297,11 +297,11 @@ export const updateProfile = (
   patch: Partial<Pick<UserAccount, 'name'>> & { profile?: Partial<UserProfile> }
 ): PublicUser => {
   const session = readSession();
-  if (!session) throw new Error('You need to be signed in.');
+  if (!session) throw new Error('Bạn cần đăng nhập để tiếp tục.');
 
   const users = readUsers();
   const index = users.findIndex((entry) => entry.id === session.userId);
-  if (index === -1) throw new Error('You need to be signed in.');
+  if (index === -1) throw new Error('Bạn cần đăng nhập để tiếp tục.');
 
   const current = users[index];
   let nextName = current.name;
@@ -309,7 +309,7 @@ export const updateProfile = (
   if (patch.name !== undefined) {
     const cleanName = patch.name.trim();
     if (cleanName.length < 2 || cleanName.length > 40) {
-      throw new Error('Your name must be between 2 and 40 characters.');
+      throw new Error('Họ tên phải có từ 2 đến 40 ký tự.');
     }
     nextName = cleanName;
   }
@@ -343,22 +343,22 @@ export const updateProfile = (
 
 export const changePassword = async (current: string, next: string): Promise<void> => {
   const session = readSession();
-  if (!session) throw new Error('You need to be signed in.');
+  if (!session) throw new Error('Bạn cần đăng nhập để tiếp tục.');
 
   const users = readUsers();
   const index = users.findIndex((entry) => entry.id === session.userId);
-  if (index === -1) throw new Error('You need to be signed in.');
+  if (index === -1) throw new Error('Bạn cần đăng nhập để tiếp tục.');
 
   const user = users[index];
   if (!user.passwordHash) {
-    throw new Error('Google accounts do not have a password here.');
+    throw new Error('Tài khoản Google không có mật khẩu để đổi tại đây.');
   }
 
-  if (next.length < 8) throw new Error('Password must be at least 8 characters.');
+  if (next.length < 8) throw new Error('Mật khẩu phải có ít nhất 8 ký tự.');
 
   const currentHash = await hashPassword(user.salt, current);
   if (currentHash !== user.passwordHash) {
-    throw new Error('Incorrect password.');
+    throw new Error('Mật khẩu không chính xác.');
   }
 
   const salt = randomHex(16);
@@ -370,20 +370,20 @@ export const changePassword = async (current: string, next: string): Promise<voi
 
 export const deleteAccount = async (confirm: string): Promise<void> => {
   const session = readSession();
-  if (!session) throw new Error('You need to be signed in.');
+  if (!session) throw new Error('Bạn cần đăng nhập để tiếp tục.');
 
   const users = readUsers();
   const user = users.find((entry) => entry.id === session.userId);
-  if (!user) throw new Error('You need to be signed in.');
+  if (!user) throw new Error('Bạn cần đăng nhập để tiếp tục.');
 
   if (!user.passwordHash) {
     if (confirm.toLowerCase() !== user.email.toLowerCase()) {
-      throw new Error('Email does not match.');
+      throw new Error('Email không khớp.');
     }
   } else {
     const passwordHash = await hashPassword(user.salt, confirm);
     if (passwordHash !== user.passwordHash) {
-      throw new Error('Incorrect password.');
+      throw new Error('Mật khẩu không chính xác.');
     }
   }
 

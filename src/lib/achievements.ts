@@ -110,18 +110,18 @@ export const computeAchievements = (data: AchievementData): Achievement[] => {
   });
 
   return [
-    badge('first-read', 'First read', 'Finish your first Reading test.', 'BookOpen', 'teal', readingCount, 1),
-    badge('reader-5', 'Bookworm', 'Finish 5 Reading tests.', 'Library', 'teal', readingCount, 5),
-    badge('first-essay', 'First essay', 'Submit your first Writing task.', 'PenTool', 'purple', writingCount, 1),
-    badge('essay-5', 'Wordsmith', 'Submit 5 Writing tasks.', 'Feather', 'purple', writingCount, 5),
-    badge('accurate-reading', 'Accurate reader', 'Finish three Reading passages with at least 80% accuracy.', 'TrendingUp', 'teal', accurateReading, 3),
-    badge('band-7-writing', 'Band 7 writer', 'Get an overall band of 7 or higher in Writing.', 'Award', 'purple', bestWriting, 7),
-    badge('perfect-passage', 'Perfect passage', 'Answer every question in a passage correctly.', 'Star', 'yellow', Math.round(bestPercent), 100),
-    badge('streak-3', 'On a roll', 'Practise Reading or Writing 3 days in a row.', 'Flame', 'orange', streak, 3),
-    badge('streak-7', 'Week warrior', 'Practise Reading or Writing 7 days in a row.', 'Zap', 'orange', streak, 7),
-    badge('vocab-50', 'Card shark', 'Review 50 vocabulary cards.', 'Layers', 'orange', vocabReviewed, 50),
-    badge('mastered-20', 'Word master', 'Master 20 words in the trainer.', 'Brain', 'blue', mastered, 20),
-    badge('fixer-10', 'Fixer', 'Review 10 mistakes in your notebook.', 'Wrench', 'blue', fixed, 10),
+    badge('first-read', 'Bài Đọc đầu tiên', 'Hoàn thành bài Đọc đầu tiên.', 'BookOpen', 'teal', readingCount, 1),
+    badge('reader-5', 'Mọt sách', 'Hoàn thành 5 bài Đọc.', 'Library', 'teal', readingCount, 5),
+    badge('first-essay', 'Bài Viết đầu tiên', 'Nộp bài Viết đầu tiên.', 'PenTool', 'purple', writingCount, 1),
+    badge('essay-5', 'Người viết chăm chỉ', 'Nộp 5 bài Viết.', 'Feather', 'purple', writingCount, 5),
+    badge('accurate-reading', 'Đọc chính xác', 'Hoàn thành ba bài Đọc với độ chính xác từ 80% trở lên.', 'TrendingUp', 'teal', accurateReading, 3),
+    badge('band-7-writing', 'Người viết band 7', 'Đạt band tổng thể từ 7 trở lên ở kỹ năng Viết.', 'Award', 'purple', bestWriting, 7),
+    badge('perfect-passage', 'Bài Đọc hoàn hảo', 'Trả lời đúng mọi câu hỏi trong một bài Đọc.', 'Star', 'yellow', Math.round(bestPercent), 100),
+    badge('streak-3', 'Đà luyện tập', 'Luyện Đọc hoặc Viết liên tiếp 3 ngày.', 'Flame', 'orange', streak, 3),
+    badge('streak-7', 'Bền bỉ cả tuần', 'Luyện Đọc hoặc Viết liên tiếp 7 ngày.', 'Zap', 'orange', streak, 7),
+    badge('vocab-50', 'Chăm ôn từ', 'Ôn tập 50 thẻ từ vựng.', 'Layers', 'orange', vocabReviewed, 50),
+    badge('mastered-20', 'Bậc thầy từ vựng', 'Thuộc 20 từ trong phần luyện tập.', 'Brain', 'blue', mastered, 20),
+    badge('fixer-10', 'Khắc phục lỗi sai', 'Ôn lại 10 câu sai trong sổ ghi chú.', 'Wrench', 'blue', fixed, 10),
   ];
 };
 

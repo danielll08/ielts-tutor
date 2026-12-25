@@ -36,11 +36,11 @@ export const ACHIEVEMENT_ICONS: Record<string, typeof Trophy> = {
 };
 
 export const ACHIEVEMENT_TONES: Record<AchievementTone, { bg: string; text: string }> = {
-  blue: { bg: 'bg-[#2563eb]', text: 'text-[#1d4ed8]' },
-  teal: { bg: 'bg-[#14b8a6]', text: 'text-[#0d9488]' },
-  purple: { bg: 'bg-[#ce82ff]', text: 'text-[#a560e8]' },
-  orange: { bg: 'bg-[#ff9600]', text: 'text-[#e08600]' },
-  yellow: { bg: 'bg-[#ffc800]', text: 'text-[#b38600]' },
+  blue: { bg: 'bg-[var(--ui-accent)]', text: 'text-[var(--ui-accent)]' },
+  teal: { bg: 'bg-[var(--ui-success)]', text: 'text-[var(--ui-success)]' },
+  purple: { bg: 'bg-[var(--ui-accent)]', text: 'text-[var(--ui-accent)]' },
+  orange: { bg: 'bg-[var(--ui-caution)]', text: 'text-[var(--ui-caution)]' },
+  yellow: { bg: 'bg-[var(--ui-caution)]', text: 'text-[var(--ui-caution)]' },
 };
 
 export const AchievementIcon: React.FC<{ badge: Achievement; className?: string }> = ({ badge, className }) => {
@@ -64,20 +64,20 @@ export const AchievementsView: React.FC = () => {
       <EditorialHero
         title={
           <>
-            Badges you <em>earned.</em>
+            Thành tựu bạn <em>đạt được.</em>
           </>
         }
-        subtitle="Milestones for reading, writing, vocabulary and steady practice. Locked badges show how close you are."
+        subtitle="Các cột mốc ghi nhận quá trình luyện Đọc, Viết, từ vựng và duy trì thói quen học tập. Huy hiệu đang khóa cho biết bạn còn cách mục tiêu bao xa."
         actions={
           <a href="/?tab=reading" className="study-button study-button--primary">
-            Practise Reading
+            Luyện Đọc
           </a>
         }
         tone="yellow"
         icon={<Trophy className="w-7 h-7" />}
         stats={[
-          { value: unlocked, label: 'Unlocked' },
-          { value: badges.length, label: 'Total' },
+          { value: unlocked, label: 'Đã mở khóa' },
+          { value: badges.length, label: 'Tổng số' },
         ]}
       />
 
@@ -88,31 +88,31 @@ export const AchievementsView: React.FC = () => {
           return (
             <article
               key={b.id}
-              className="card-pop flex items-start gap-4 rounded-3xl border-2 border-b-4 border-[#e5e7eb] bg-white p-5"
+              className="card-pop flex items-start gap-4 rounded-[var(--ui-radius-card)] bg-[var(--ui-surface)] p-5 shadow-[var(--ui-shadow)]"
             >
               <span
                 className={`relative flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl text-white ${
-                  b.unlocked ? tone.bg : 'bg-[#e5e7eb] text-[#a6a6a6]'
+                  b.unlocked ? tone.bg : 'bg-[var(--ui-line)] text-[var(--ui-muted)]'
                 }`}
               >
                 <AchievementIcon badge={b} className="w-7 h-7" />
                 {!b.unlocked && (
-                  <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#8a8a8a] text-white">
+                  <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[var(--ui-muted)] text-white">
                     <Lock className="w-2.5 h-2.5" />
                   </span>
                 )}
               </span>
               <div className={`min-w-0 flex-1 ${b.unlocked ? '' : 'opacity-70'}`}>
-                <h3 className="font-black text-[#3c3c3c]">{b.title}</h3>
-                <p className="mt-0.5 text-sm leading-snug text-[#6b6b6b]">{b.description}</p>
+                <h3 className="font-black text-[var(--ui-heading)]">{b.title}</h3>
+                <p className="mt-0.5 text-sm leading-snug text-[var(--ui-muted)]">{b.description}</p>
                 {b.unlocked ? (
-                  <p className={`mt-2 text-xs font-extrabold uppercase tracking-wider ${tone.text}`}>Unlocked</p>
+                  <p className={`mt-2 text-xs font-extrabold uppercase tracking-wider ${tone.text}`}>Đã mở khóa</p>
                 ) : (
                   <div className="mt-2.5 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#f1f4f8]" aria-hidden>
-                      <div className="h-full rounded-full bg-[#a6a6a6]" style={{ width: `${pct}%` }} />
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--ui-subtle)]" aria-hidden>
+                      <div className="h-full rounded-full bg-[var(--ui-muted)]" style={{ width: `${pct}%` }} />
                     </div>
-                    <span className="text-xs font-bold tabular-nums text-[#8a8a8a] whitespace-nowrap">
+                    <span className="text-xs font-bold tabular-nums text-[var(--ui-muted)] whitespace-nowrap">
                       {fmtProgress(b.progress.current)}/{fmtProgress(b.progress.target)}
                     </span>
                   </div>

@@ -12,9 +12,8 @@ interface AddWordPanelProps {
   onSave: (word: SavedVocabWord) => void;
 }
 
-const API_KEY = 'ielts_anthropic_api_key';
 const LOOKUP_FAILURE =
-  "Couldn't look this up — you can type the meaning yourself.";
+  'Không thể tra từ này — bạn vẫn có thể tự nhập nghĩa.';
 const PARTS_OF_SPEECH = [
   'noun',
   'verb',
@@ -25,11 +24,21 @@ const PARTS_OF_SPEECH = [
   'preposition',
   'other',
 ];
+const PART_OF_SPEECH_LABELS: Record<string, string> = {
+  noun: 'Danh từ',
+  verb: 'Động từ',
+  adjective: 'Tính từ',
+  adverb: 'Trạng từ',
+  phrase: 'Cụm từ',
+  'phrasal verb': 'Cụm động từ',
+  preposition: 'Giới từ',
+  other: 'Khác',
+};
 
 const inputClass =
-  'w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 py-2.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa] transition-colors';
+  'w-full rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface)] px-3.5 py-2.5 text-sm text-[var(--ui-heading)] placeholder:text-[var(--ui-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--ui-accent)]/20 focus:border-[var(--ui-accent)] transition-colors';
 const labelClass =
-  'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5';
+  'block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ui-muted)] mb-1.5';
 
 export const AddWordPanel: React.FC<AddWordPanelProps> = ({
   open,
@@ -90,17 +99,10 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
     setFormError(null);
 
     try {
-      let customApiKey = '';
-      try {
-        customApiKey = localStorage.getItem(API_KEY) || '';
-      } catch {
-        customApiKey = '';
-      }
-
       const res = await fetch('/api/dictionary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ word: term, customApiKey: customApiKey || undefined }),
+        body: JSON.stringify({ word: term }),
       });
 
       const data = (await res.json().catch(() => null)) as DictionaryLookupResult | null;
@@ -129,13 +131,13 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
     setDuplicate(null);
 
     if (!term || !meaning) {
-      setFormError('Add a word and a definition before saving.');
+      setFormError('Hãy nhập từ và định nghĩa trước khi lưu.');
       return;
     }
 
     const key = term.toLowerCase();
     if (existingTerms.some((existing) => existing.trim().toLowerCase() === key)) {
-      setDuplicate('That word is already in your vocabulary.');
+      setDuplicate('Từ này đã có trong sổ từ vựng.');
       return;
     }
 
@@ -146,7 +148,7 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
       ...(phonetic ? { phonetic } : {}),
       definition: meaning,
       ...(example.trim() ? { contextSentence: example.trim() } : {}),
-      passageTitle: 'My words',
+      passageTitle: 'Từ của tôi',
       savedAt: new Date().toISOString(),
     });
     onClose();
@@ -156,7 +158,7 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#3c3c3c]/50 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[var(--ui-heading)]/50 p-3 backdrop-blur-sm sm:items-center sm:p-6"
       onClick={onClose}
     >
       <div
@@ -164,25 +166,25 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
         aria-modal="true"
         aria-labelledby="add-word-title"
         onClick={(event) => event.stopPropagation()}
-        className="animate-pop-in my-auto w-full max-w-lg rounded-3xl border border-[#e5e7eb] bg-[#ffffff] p-5 shadow-2xl sm:p-6"
+        className="animate-pop-in my-auto w-full max-w-lg rounded-3xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-5 shadow-2xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2
               id="add-word-title"
-              className="font-display text-2xl font-black text-[#3c3c3c]"
+              className="font-display text-2xl font-black text-[var(--ui-heading)]"
             >
-              Add your own word
+              Thêm từ của bạn
             </h2>
-            <p className="mt-1 text-sm text-[#8a8a8a]">
-              It will be saved to My notebook.
+            <p className="mt-1 text-sm text-[var(--ui-muted)]">
+              Từ sẽ được lưu vào sổ từ của bạn.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close add word"
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-[#8a8a8a] hover:bg-[#f7f9fc] hover:text-[#3c3c3c] cursor-pointer"
+            aria-label="Đóng biểu mẫu thêm từ"
+            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-[var(--ui-muted)] hover:bg-[var(--ui-subtle)] hover:text-[var(--ui-heading)] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -197,7 +199,7 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
         >
           <div>
             <label htmlFor="add-word-term" className={labelClass}>
-              Word <span className="text-rose-500">*</span>
+              Từ vựng <span className="text-[var(--ui-danger)]">*</span>
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
@@ -218,23 +220,23 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
                 type="button"
                 onClick={lookUp}
                 disabled={!word.trim() || lookupLoading}
-                className="btn-3d inline-flex h-11 flex-shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-4 text-xs font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-3d inline-flex h-11 flex-shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-[var(--ui-line)] border-b-[var(--ui-line)] bg-[var(--ui-surface)] px-4 text-xs font-extrabold uppercase tracking-wide text-[var(--ui-muted)] hover:bg-[var(--ui-subtle)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {lookupLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Search className="h-4 w-4" />
                 )}
-                {lookupLoading ? 'Looking up…' : 'Look up'}
+                {lookupLoading ? 'Đang tra…' : 'Tra từ'}
               </button>
             </div>
             {duplicate && (
-              <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600">
+              <p role="alert" className="mt-1.5 text-xs font-semibold text-[var(--ui-danger)]">
                 {duplicate}
               </p>
             )}
             {lookupError && (
-              <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600">
+              <p role="alert" className="mt-1.5 text-xs font-semibold text-[var(--ui-danger)]">
                 {lookupError}
               </p>
             )}
@@ -242,7 +244,7 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
 
           <div>
             <label htmlFor="add-word-pos" className={labelClass}>
-              Part of speech
+              Từ loại
             </label>
             <select
               id="add-word-pos"
@@ -250,10 +252,10 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
               onChange={(event) => setPartOfSpeech(event.target.value)}
               className={`${inputClass} h-11 cursor-pointer`}
             >
-              <option value="">Choose…</option>
+              <option value="">Chọn...</option>
               {posOptions.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {PART_OF_SPEECH_LABELS[option] || option}
                 </option>
               ))}
             </select>
@@ -261,28 +263,28 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
 
           <div>
             <label htmlFor="add-word-definition" className={labelClass}>
-              Definition <span className="text-rose-500">*</span>
+              Định nghĩa <span className="text-[var(--ui-danger)]">*</span>
             </label>
             <textarea
               id="add-word-definition"
               value={definition}
               onChange={(event) => setDefinition(event.target.value)}
               rows={3}
-              placeholder="A short, clear meaning in your own words."
+              placeholder="Viết định nghĩa ngắn gọn theo cách hiểu của bạn."
               className={`${inputClass} resize-none`}
             />
           </div>
 
           <div>
             <label htmlFor="add-word-example" className={labelClass}>
-              Example sentence <span className="font-medium normal-case tracking-normal text-[#a6a6a6]">(optional)</span>
+              Câu ví dụ <span className="font-medium normal-case tracking-normal text-[var(--ui-muted)]">(không bắt buộc)</span>
             </label>
             <textarea
               id="add-word-example"
               value={example}
               onChange={(event) => setExample(event.target.value)}
               rows={2}
-              placeholder="Write a sentence that uses the word."
+              placeholder="Viết một câu tiếng Anh có sử dụng từ này."
               className={`${inputClass} resize-none`}
             />
           </div>
@@ -290,7 +292,7 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
           {formError && (
             <div
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
+              className="rounded-xl border border-[var(--ui-danger)] bg-[var(--ui-danger-tint)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ui-danger)]"
             >
               {formError}
             </div>
@@ -300,16 +302,16 @@ export const AddWordPanel: React.FC<AddWordPanelProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-3d inline-flex h-11 items-center justify-center rounded-xl border-2 border-[#e5e7eb] border-b-[#dcdfe4] bg-white px-4 text-xs font-extrabold uppercase tracking-wide text-[#4b4b4b] hover:bg-[#f7f9fc] cursor-pointer"
+              className="btn-3d inline-flex h-11 items-center justify-center rounded-xl border-2 border-[var(--ui-line)] border-b-[var(--ui-line)] bg-[var(--ui-surface)] px-4 text-xs font-extrabold uppercase tracking-wide text-[var(--ui-muted)] hover:bg-[var(--ui-subtle)] cursor-pointer"
             >
-              Cancel
+              Hủy
             </button>
             <button
               type="submit"
-              className="btn-3d inline-flex h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#1d4ed8] border-b-[#1e40af] bg-[#2563eb] px-5 text-xs font-extrabold uppercase tracking-wide text-white cursor-pointer"
+              className="btn-3d inline-flex h-11 items-center justify-center gap-2 rounded-xl border-2 border-[var(--ui-accent)] border-b-[var(--ui-accent)] bg-[var(--ui-accent)] px-5 text-xs font-extrabold uppercase tracking-wide text-white cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              Save word
+              Lưu từ
             </button>
           </div>
         </form>

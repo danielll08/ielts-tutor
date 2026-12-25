@@ -284,8 +284,8 @@ export const DEFAULT_TOPICS: IELTSTopic[] = [
   // Task 2 - Environment (positive or negative development)
   {
     id: 't2-environmental-responsibility',
-    imageUrl: '/images/library/environmental-policy.webp',
-    imageAlt: 'Sunlight filtering through a green forest',
+    imageUrl: '/images/library/renewable-energy.webp',
+    imageAlt: 'Wind turbines representing renewable energy and household climate action',
     title: 'Government Subsidies for Household Climate Action',
     category: 'Environmental Policy',
     type: 'task2',

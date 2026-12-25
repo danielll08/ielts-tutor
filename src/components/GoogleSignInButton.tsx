@@ -27,6 +27,7 @@ type GoogleIdentityServices = {
           shape: 'pill';
           width: number;
           text: 'signin_with' | 'signup_with' | 'continue_with';
+          locale?: string;
         }
       ) => void;
     };
@@ -44,7 +45,7 @@ let scriptPromise: Promise<void> | null = null;
 
 const loadGoogleScript = (): Promise<void> => {
   if (typeof window === 'undefined') {
-    return Promise.reject(new Error('Google sign-in is not available.'));
+    return Promise.reject(new Error('Đăng nhập bằng Google hiện không khả dụng.'));
   }
 
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -58,12 +59,12 @@ const loadGoogleScript = (): Promise<void> => {
       }
 
       scriptPromise = null;
-      reject(new Error('Google sign-in could not be loaded.'));
+      reject(new Error('Không thể tải công cụ đăng nhập Google.'));
     };
 
     const handleError = () => {
       scriptPromise = null;
-      reject(new Error('Google sign-in could not be loaded.'));
+      reject(new Error('Không thể tải công cụ đăng nhập Google.'));
     };
 
     const existing = document.querySelector<HTMLScriptElement>(
@@ -179,7 +180,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
 
         const google = window.google;
         if (!google?.accounts?.id) {
-          throw new Error('Google sign-in could not be loaded.');
+          throw new Error('Không thể tải công cụ đăng nhập Google.');
         }
 
         google.accounts.id.initialize({
@@ -190,7 +191,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
 
             if (!response.credential) {
               callbacksRef.current.onError(
-                'Google sign-in failed. Please try again.'
+                'Đăng nhập Google không thành công. Vui lòng thử lại.'
               );
               return;
             }
@@ -219,12 +220,12 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
                   'error' in payload &&
                   typeof (payload as { error?: unknown }).error === 'string'
                     ? (payload as { error: string }).error
-                    : 'Google sign-in failed. Please try again.';
+                    : 'Đăng nhập Google không thành công. Vui lòng thử lại.';
                 throw new Error(message);
               }
 
               if (!payload || typeof payload !== 'object') {
-                throw new Error('Google sign-in failed. Please try again.');
+                throw new Error('Đăng nhập Google không thành công. Vui lòng thử lại.');
               }
 
               const data = payload as Record<string, unknown>;
@@ -232,7 +233,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
                 typeof data.sub !== 'string' ||
                 typeof data.email !== 'string'
               ) {
-                throw new Error('Google sign-in failed. Please try again.');
+                throw new Error('Đăng nhập Google không thành công. Vui lòng thử lại.');
               }
 
               const result = signInWithGoogle({
@@ -253,7 +254,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
               callbacksRef.current.onError(
                 err instanceof Error
                   ? err.message
-                  : 'Google sign-in failed. Please try again.'
+                  : 'Đăng nhập Google không thành công. Vui lòng thử lại.'
               );
             } finally {
               verifyingRef.current = false;
@@ -269,7 +270,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         callbacksRef.current.onError(
           err instanceof Error
             ? err.message
-            : 'Google sign-in could not be loaded.'
+            : 'Không thể tải công cụ đăng nhập Google.'
         );
       });
 
@@ -292,6 +293,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       shape: 'pill',
       width,
       text,
+      locale: 'vi',
     });
   }, [ready, text, width]);
 
@@ -304,10 +306,10 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
           className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-[var(--ui-field-line)] bg-[var(--ui-surface)] px-4 text-sm font-extrabold text-[var(--ui-muted)] cursor-not-allowed"
         >
           <GoogleGIcon />
-          Continue with Google
+          Tiếp tục với Google
         </button>
         <p className="mt-1.5 text-center text-[11px] text-[var(--ui-muted)]">
-          Google sign-in is not set up yet.
+          Google chưa được cấu hình để đăng nhập.
         </p>
       </div>
     );
@@ -324,7 +326,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       {verifying && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-full border border-[var(--ui-field-line)] bg-[var(--ui-surface)] text-sm font-bold text-[var(--ui-muted)]">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--ui-line)] border-t-[var(--ui-accent)]" />
-          Signing you in…
+          Đang đăng nhập…
         </div>
       )}
     </div>

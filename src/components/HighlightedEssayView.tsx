@@ -2,27 +2,73 @@
 
 import React, { useState } from 'react';
 import { HighlightItem } from '@/types/ielts';
+import type { EssayFeedbackError } from '@/types/ielts';
 import { Sparkles, AlertCircle, AlertTriangle, Check, ArrowRight, X, Star, PenLine } from 'lucide-react';
+
+interface EssayErrorSpan extends EssayFeedbackError {
+  start: number;
+  end: number;
+}
 
 interface HighlightedEssayViewProps {
   essay: string;
   highlights: HighlightItem[];
+  errors?: EssayFeedbackError[];
+  compact?: boolean;
+  onAcceptError?: (error: EssayFeedbackError) => void;
+  onDiscardError?: (error: EssayFeedbackError) => void;
 }
 
-export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essay, highlights = [] }) => {
+const findEssayErrorSpans = (essay: string, errors: EssayFeedbackError[]): EssayErrorSpan[] => {
+  const spans: EssayErrorSpan[] = [];
+  const reserved: Array<{ start: number; end: number }> = [];
+
+  for (const error of errors) {
+    const needle = error.wrong.trim();
+    if (!needle) continue;
+    let start = essay.indexOf(needle);
+    while (
+      start !== -1 &&
+      reserved.some((span) => start < span.end && start + needle.length > span.start)
+    ) {
+      start = essay.indexOf(needle, start + 1);
+    }
+    if (start === -1) continue;
+    const span = { start, end: start + needle.length };
+    reserved.push(span);
+    spans.push({ ...error, ...span });
+  }
+
+  return spans.sort((a, b) => a.start - b.start);
+};
+
+export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({
+  essay,
+  highlights = [],
+  errors = [],
+  compact = false,
+  onAcceptError,
+  onDiscardError,
+}) => {
   const [selectedHighlight, setSelectedHighlight] = useState<HighlightItem | null>(null);
+  const [selectedError, setSelectedError] = useState<EssayErrorSpan | null>(null);
   const [filterType, setFilterType] = useState<'all' | 'score_booster' | 'major_error' | 'minor_error'>('all');
 
   const boosterCount = highlights.filter((h) => h.type === 'score_booster').length;
   const majorErrorCount = highlights.filter((h) => h.type === 'major_error').length;
   const minorErrorCount = highlights.filter((h) => h.type === 'minor_error').length;
+  const errorSpans = findEssayErrorSpans(essay, errors);
+  const visibleSelectedError = selectedError
+    ? errorSpans.find(
+        (error) =>
+          error.wrong === selectedError.wrong &&
+          error.correction === selectedError.correction &&
+          error.reason === selectedError.reason
+      ) ?? null
+    : null;
 
   // Render essay with highlighted spans
   const renderAnnotatedText = () => {
-    if (!highlights || highlights.length === 0) {
-      return <p className="whitespace-pre-line text-stone-800 leading-relaxed font-serif text-base">{essay}</p>;
-    }
-
     const activeHighlights = highlights.filter(
       (h) => filterType === 'all' || h.type === filterType
     );
@@ -30,8 +76,121 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
     const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
     const phrases = activeHighlights.map((h) => escapeRegExp(h.phrase.trim())).filter(Boolean);
+    if (errorSpans.length > 0) {
+      type AnnotationSpan =
+        | { start: number; end: number; kind: 'error'; item: EssayErrorSpan }
+        | { start: number; end: number; kind: 'highlight'; item: HighlightItem };
+
+      const annotations: AnnotationSpan[] = errorSpans.map((item) => ({
+        start: item.start,
+        end: item.end,
+        kind: 'error',
+        item,
+      }));
+
+      if (phrases.length > 0) {
+        phrases.sort((a, b) => b.length - a.length);
+        const regex = new RegExp(`(${phrases.join('|')})`, 'gi');
+        let match: RegExpExecArray | null;
+        while ((match = regex.exec(essay)) !== null) {
+          const matchedText = match[0];
+          const start = match.index;
+          const item = activeHighlights.find(
+            (highlight) => highlight.phrase.trim().toLowerCase() === matchedText.trim().toLowerCase()
+          );
+          const end = start + matchedText.length;
+          if (item && !errorSpans.some((span) => start < span.end && end > span.start)) {
+            annotations.push({ start, end, kind: 'highlight', item });
+          }
+        }
+      }
+
+      annotations.sort((a, b) => a.start - b.start);
+      const parts: React.ReactNode[] = [];
+      let cursor = 0;
+      annotations.forEach((annotation, index) => {
+        if (annotation.start > cursor) {
+          parts.push(<span key={`text-${index}`}>{essay.slice(cursor, annotation.start)}</span>);
+        }
+
+        if (annotation.kind === 'error') {
+          const isSelected =
+            visibleSelectedError?.start === annotation.start &&
+            visibleSelectedError.end === annotation.end;
+          parts.push(
+            <button
+              key={`error-${index}`}
+              type="button"
+              onClick={() => {
+                setSelectedHighlight(null);
+                setSelectedError(annotation.item);
+              }}
+              aria-label={`Lỗi: ${annotation.item.wrong}. Mở gợi ý chỉnh sửa`}
+              aria-pressed={isSelected}
+              className={`inline cursor-pointer rounded-sm text-left text-[var(--ui-danger)] underline decoration-[var(--ui-danger)] decoration-wavy underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-danger)] ${
+                isSelected ? 'rounded-sm bg-[var(--ui-danger-tint)] ring-2 ring-[var(--ui-danger)] ring-offset-1' : ''
+              }`}
+            >
+              {essay.slice(annotation.start, annotation.end)}
+            </button>
+          );
+        } else {
+          const highlight = annotation.item;
+          const isSelected = selectedHighlight?.id === highlight.id;
+          let styleClasses = '';
+          let badgeIcon = null;
+
+          if (highlight.type === 'score_booster') {
+            styleClasses = `bg-[var(--ui-success-tint)]/90 text-[var(--ui-success)] border-b-2 border-[var(--ui-success)] hover:bg-[var(--ui-success)] font-semibold ${
+              isSelected ? 'ring-2 ring-[var(--ui-success)] ring-offset-1' : ''
+            }`;
+            badgeIcon = <Star size={12} className="ml-0.5 inline-block text-[var(--ui-success)]" aria-hidden="true" />;
+          } else if (highlight.type === 'major_error') {
+            styleClasses = `bg-[var(--ui-danger-tint)] text-[var(--ui-danger)] line-through decoration-rose-600 decoration-2 border-b-2 border-[var(--ui-danger)] hover:bg-[var(--ui-danger)] ${
+              isSelected ? 'ring-2 ring-[var(--ui-danger)] ring-offset-1' : ''
+            }`;
+            badgeIcon = <AlertTriangle size={12} className="ml-0.5 inline-block text-[var(--ui-danger)]" aria-hidden="true" />;
+          } else {
+            styleClasses = `bg-[var(--ui-caution-tint)] text-[var(--ui-caution)] border-b-2 border-[var(--ui-caution)] hover:bg-[var(--ui-caution)] ${
+              isSelected ? 'ring-2 ring-[var(--ui-caution)] ring-offset-1' : ''
+            }`;
+            badgeIcon = <PenLine size={12} className="ml-0.5 inline-block text-[var(--ui-caution)]" aria-hidden="true" />;
+          }
+
+          parts.push(
+            <mark
+              key={`highlight-${index}`}
+              onClick={() => {
+                setSelectedError(null);
+                setSelectedHighlight(highlight);
+              }}
+              className={`mx-0.5 inline cursor-pointer rounded px-1 py-0.5 transition-all ${styleClasses}`}
+              title="Click to inspect examiner rationale"
+            >
+              {essay.slice(annotation.start, annotation.end)}
+              {badgeIcon}
+            </mark>
+          );
+        }
+        cursor = annotation.end;
+      });
+      if (cursor < essay.length) {
+        parts.push(<span key="text-end">{essay.slice(cursor)}</span>);
+      }
+
+      return (
+        <div className="select-text whitespace-pre-line font-serif text-base leading-relaxed text-[var(--ui-foreground)]">
+          {parts}
+        </div>
+      );
+    }
+
+    if (!highlights || highlights.length === 0) {
+      return <p className="whitespace-pre-line text-[var(--ui-foreground)] leading-relaxed font-serif text-base">{essay}</p>;
+    }
+
     if (phrases.length === 0) {
-      return <p className="whitespace-pre-line text-stone-800 leading-relaxed font-serif text-base">{essay}</p>;
+      return <p className="whitespace-pre-line text-[var(--ui-foreground)] leading-relaxed font-serif text-base">{essay}</p>;
     }
 
     phrases.sort((a, b) => b.length - a.length);
@@ -40,7 +199,7 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
     const parts = essay.split(regex);
 
     return (
-      <div className="whitespace-pre-line text-stone-800 leading-relaxed font-serif text-base select-text">
+      <div className="whitespace-pre-line text-[var(--ui-foreground)] leading-relaxed font-serif text-base select-text">
         {parts.map((part, index) => {
           const matchItem = activeHighlights.find(
             (h) => h.phrase.trim().toLowerCase() === part.trim().toLowerCase()
@@ -56,26 +215,29 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
           let badgeIcon = null;
 
           if (matchItem.type === 'score_booster') {
-            styleClasses = `bg-emerald-100/90 text-emerald-950 border-b-2 border-emerald-600 hover:bg-emerald-200 font-semibold ${
-              isSelected ? 'ring-2 ring-emerald-500 ring-offset-1' : ''
+            styleClasses = `bg-[var(--ui-success-tint)]/90 text-[var(--ui-success)] border-b-2 border-[var(--ui-success)] hover:bg-[var(--ui-success)] font-semibold ${
+              isSelected ? 'ring-2 ring-[var(--ui-success)] ring-offset-1' : ''
             }`;
-            badgeIcon = <Star size={12} className="ml-0.5 inline-block text-emerald-700" aria-hidden="true" />;
+            badgeIcon = <Star size={12} className="ml-0.5 inline-block text-[var(--ui-success)]" aria-hidden="true" />;
           } else if (matchItem.type === 'major_error') {
-            styleClasses = `bg-rose-100 text-rose-950 line-through decoration-rose-600 decoration-2 border-b-2 border-rose-500 hover:bg-rose-200 ${
-              isSelected ? 'ring-2 ring-rose-500 ring-offset-1' : ''
+            styleClasses = `bg-[var(--ui-danger-tint)] text-[var(--ui-danger)] line-through decoration-rose-600 decoration-2 border-b-2 border-[var(--ui-danger)] hover:bg-[var(--ui-danger)] ${
+              isSelected ? 'ring-2 ring-[var(--ui-danger)] ring-offset-1' : ''
             }`;
-            badgeIcon = <AlertTriangle size={12} className="ml-0.5 inline-block text-rose-600" aria-hidden="true" />;
+            badgeIcon = <AlertTriangle size={12} className="ml-0.5 inline-block text-[var(--ui-danger)]" aria-hidden="true" />;
           } else {
-            styleClasses = `bg-amber-100 text-amber-950 border-b-2 border-amber-500 hover:bg-amber-200 ${
-              isSelected ? 'ring-2 ring-amber-500 ring-offset-1' : ''
+            styleClasses = `bg-[var(--ui-caution-tint)] text-[var(--ui-caution)] border-b-2 border-[var(--ui-caution)] hover:bg-[var(--ui-caution)] ${
+              isSelected ? 'ring-2 ring-[var(--ui-caution)] ring-offset-1' : ''
             }`;
-            badgeIcon = <PenLine size={12} className="ml-0.5 inline-block text-amber-600" aria-hidden="true" />;
+            badgeIcon = <PenLine size={12} className="ml-0.5 inline-block text-[var(--ui-caution)]" aria-hidden="true" />;
           }
 
           return (
             <mark
               key={index}
-              onClick={() => setSelectedHighlight(matchItem)}
+              onClick={() => {
+                setSelectedError(null);
+                setSelectedHighlight(matchItem);
+              }}
               className={`px-1 py-0.5 mx-0.5 rounded cursor-pointer transition-all inline ${styleClasses}`}
               title="Click to inspect examiner rationale"
             >
@@ -89,10 +251,11 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
   };
 
   return (
-    <div className="space-y-4">
+    <div className={compact ? 'space-y-3' : 'space-y-4'}>
       {/* Legend & Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-stone-50 border border-stone-200 rounded-xl">
-        <div className="flex items-center gap-2 text-xs font-bold text-stone-700 uppercase tracking-wide">
+      {!compact && (
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-[var(--ui-subtle)] border border-[var(--ui-line)] rounded-xl">
+        <div className="flex items-center gap-2 text-xs font-bold text-[var(--ui-heading)] uppercase tracking-wide">
           <span>Annotation Filter:</span>
         </div>
 
@@ -102,8 +265,8 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
             onClick={() => setFilterType('all')}
             className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${
               filterType === 'all'
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'bg-[#ffffff] text-stone-700 border border-stone-200 hover:bg-stone-100'
+                ? 'bg-[var(--ui-accent)] text-white shadow-sm'
+                : 'bg-[var(--ui-surface)] text-[var(--ui-heading)] border border-[var(--ui-line)] hover:bg-[var(--ui-subtle)]'
             }`}
           >
             All Annotations ({highlights.length})
@@ -114,8 +277,8 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
             onClick={() => setFilterType('score_booster')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${
               filterType === 'score_booster'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                ? 'bg-[var(--ui-success)] text-white shadow-sm'
+                : 'bg-[var(--ui-success-tint)] text-[var(--ui-success)] border border-[var(--ui-success)] hover:bg-[var(--ui-success-tint)]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -127,8 +290,8 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
             onClick={() => setFilterType('major_error')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${
               filterType === 'major_error'
-                ? 'bg-rose-600 text-white shadow-sm'
-                : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
+                ? 'bg-[var(--ui-danger)] text-white shadow-sm'
+                : 'bg-[var(--ui-danger-tint)] text-[var(--ui-danger)] border border-[var(--ui-danger)] hover:bg-[var(--ui-danger-tint)]'
             }`}
           >
             <AlertCircle className="w-3.5 h-3.5" />
@@ -141,8 +304,8 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
               onClick={() => setFilterType('minor_error')}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${
                 filterType === 'minor_error'
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                  ? 'bg-[var(--ui-caution)] text-white shadow-sm'
+                  : 'bg-[var(--ui-caution-tint)] text-[var(--ui-caution)] border border-[var(--ui-caution)] hover:bg-[var(--ui-caution-tint)]'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
@@ -151,45 +314,114 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
           )}
         </div>
       </div>
+      )}
 
       {/* Main Annotated Essay Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className={`grid grid-cols-1 gap-5 ${compact ? '' : 'lg:grid-cols-3'}`}>
         {/* Essay Display */}
-        <div className="lg:col-span-2 bg-[#ffffff] rounded-2xl border border-stone-200 p-6 sm:p-7 shadow-sm">
-          <div className="flex items-center justify-between pb-3 mb-4 border-b border-stone-100">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
+        <div className={`${compact ? '' : 'lg:col-span-2'} rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface)] shadow-sm ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-7'}`}>
+          {!compact && (
+          <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--ui-line)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--ui-muted)]">
               Candidate Essay (Click any highlighted item for examiner feedback):
             </span>
-            <span className="text-xs text-stone-400 font-mono">
-              {highlights.length} elements annotated
+            <span className="text-xs text-[var(--ui-muted)] font-mono">
+              {highlights.length + errorSpans.length} elements annotated
             </span>
           </div>
+          )}
 
-          <div className="bg-stone-50/50 p-5 rounded-xl border border-stone-100 min-h-[300px]">
+          <div className={`rounded-xl border border-[var(--ui-line)] bg-[var(--ui-subtle)]/50 ${compact ? 'p-4' : 'min-h-[300px] p-5'}`}>
             {renderAnnotatedText()}
+            {compact && errors.length === 0 && (
+              <p className="mt-3 text-xs text-[var(--ui-muted)]" role="status">
+                Không có lỗi cần chỉnh sửa trong bài viết.
+              </p>
+            )}
           </div>
         </div>
 
         {/* Selected Annotation Detail Box */}
-        <div className="lg:col-span-1">
-          {selectedHighlight ? (
+        <div className={compact ? '' : 'lg:col-span-1'}>
+          {visibleSelectedError ? (
+            <div className="rounded-2xl border border-[var(--ui-danger)] bg-[var(--ui-danger-tint)]/70 p-5 shadow-sm">
+              <div className="mb-3 flex items-center justify-between gap-3 border-b border-[var(--ui-line)]/60 pb-2">
+                <span className="flex items-center gap-1.5 rounded-lg bg-[var(--ui-danger)] px-2.5 py-1 text-xs font-bold text-white">
+                  <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Lỗi cần chỉnh sửa
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedError(null)}
+                  aria-label="Đóng chi tiết lỗi"
+                  className="rounded-lg p-2 text-[var(--ui-muted)] hover:bg-[var(--ui-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-danger)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="mb-3">
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--ui-muted)]">
+                  Đoạn cần sửa
+                </span>
+                <p className="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface)] p-3 font-mono text-sm font-semibold text-[var(--ui-danger)]">
+                  {visibleSelectedError.wrong}
+                </p>
+              </div>
+              <div className="mb-3">
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--ui-success)]">
+                  Gợi ý chỉnh sửa
+                </span>
+                <p className="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface)] p-3 font-mono text-sm font-semibold text-[var(--ui-success)]">
+                  {visibleSelectedError.correction}
+                </p>
+              </div>
+              <div className="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface)] p-3 text-xs leading-relaxed text-[var(--ui-heading)]">
+                <span className="mb-1 block font-bold">Lý do</span>
+                <p>{visibleSelectedError.reason}</p>
+              </div>
+              {(onAcceptError || onDiscardError) && (
+                <div className="mt-4 flex items-center gap-2">
+                  {onAcceptError && (
+                    <button
+                      type="button"
+                      onClick={() => onAcceptError(visibleSelectedError)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--ui-success)] px-3 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-success)]"
+                    >
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      Chấp nhận
+                    </button>
+                  )}
+                  {onDiscardError && (
+                    <button
+                      type="button"
+                      onClick={() => onDiscardError(visibleSelectedError)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface)] px-3 py-2.5 text-sm font-bold text-[var(--ui-heading)] transition-colors hover:bg-[var(--ui-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                      Bỏ qua
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : selectedHighlight ? (
             <div
               className={`rounded-2xl border p-5 shadow-md transition-all sticky top-24 ${
                 selectedHighlight.type === 'score_booster'
-                  ? 'bg-emerald-50/70 border-emerald-300 ring-2 ring-emerald-200'
+                  ? 'bg-[var(--ui-success-tint)]/70 border-[var(--ui-success)] ring-2 ring-[var(--ui-success)]'
                   : selectedHighlight.type === 'major_error'
-                  ? 'bg-rose-50/70 border-rose-300 ring-2 ring-rose-200'
-                  : 'bg-amber-50/70 border-amber-300 ring-2 ring-amber-200'
+                  ? 'bg-[var(--ui-danger-tint)]/70 border-[var(--ui-danger)] ring-2 ring-[var(--ui-danger)]'
+                  : 'bg-[var(--ui-caution-tint)]/70 border-[var(--ui-caution)] ring-2 ring-[var(--ui-caution)]'
               }`}
             >
-              <div className="flex items-center justify-between mb-3 pb-2 border-b border-stone-200/60">
+              <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--ui-line)]/60">
                 <span
                   className={`px-2.5 py-1 text-xs font-black rounded-lg uppercase tracking-wide flex items-center gap-1.5 ${
                     selectedHighlight.type === 'score_booster'
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-[var(--ui-success)] text-white'
                       : selectedHighlight.type === 'major_error'
-                      ? 'bg-rose-600 text-white'
-                      : 'bg-amber-600 text-white'
+                      ? 'bg-[var(--ui-danger)] text-white'
+                      : 'bg-[var(--ui-caution)] text-white'
                   }`}
                 >
                   {selectedHighlight.type === 'score_booster' ? (
@@ -204,55 +436,57 @@ export const HighlightedEssayView: React.FC<HighlightedEssayViewProps> = ({ essa
                 </span>
 
                 <button
+                  type="button"
                   onClick={() => setSelectedHighlight(null)}
-                  className="text-stone-400 hover:text-stone-600 p-1"
+                  aria-label="Đóng chi tiết chú giải"
+                  className="text-[var(--ui-muted)] hover:text-[var(--ui-muted)] p-1"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div className="mb-3">
-                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wide block mb-1">
+                <span className="text-[11px] font-bold text-[var(--ui-muted)] uppercase tracking-wide block mb-1">
                   Candidate Phrase:
                 </span>
-                <p className="font-mono text-sm font-bold text-stone-900 bg-white/90 p-2.5 rounded-lg border border-stone-200">
+                <p className="font-mono text-sm font-bold text-[var(--ui-heading)] bg-[var(--ui-surface)]/90 p-2.5 rounded-lg border border-[var(--ui-line)]">
                   "{selectedHighlight.phrase}"
                 </p>
               </div>
 
               {selectedHighlight.tag && (
                 <div className="mb-3">
-                  <span className="inline-block px-2 py-0.5 text-xs font-bold rounded bg-stone-100 text-stone-700 border border-stone-200">
+                  <span className="inline-block px-2 py-0.5 text-xs font-bold rounded bg-[var(--ui-subtle)] text-[var(--ui-heading)] border border-[var(--ui-line)]">
                     Category: {selectedHighlight.tag}
                   </span>
                 </div>
               )}
 
               {selectedHighlight.suggested_replacement && (
-                <div className="mb-3 p-3 bg-[#ffffff] rounded-xl border border-emerald-200">
-                  <span className="text-[11px] font-bold text-emerald-800 uppercase flex items-center gap-1 mb-1">
+                <div className="mb-3 p-3 bg-[var(--ui-surface)] rounded-xl border border-[var(--ui-success)]">
+                  <span className="text-[11px] font-bold text-[var(--ui-success)] uppercase flex items-center gap-1 mb-1">
                     <Check className="w-3.5 h-3.5" /> Suggested Academic Upgrade:
                   </span>
-                  <p className="font-mono text-sm font-bold text-emerald-950">
+                  <p className="font-mono text-sm font-bold text-[var(--ui-success)]">
                     {selectedHighlight.suggested_replacement}
                   </p>
                 </div>
               )}
 
-              <div className="text-xs text-stone-700 bg-white/80 p-3.5 rounded-xl border border-stone-200 leading-relaxed">
-                <span className="font-bold block mb-1 text-stone-900">Examiner Analysis:</span>
+              <div className="text-xs text-[var(--ui-heading)] bg-[var(--ui-surface)]/80 p-3.5 rounded-xl border border-[var(--ui-line)] leading-relaxed">
+                <span className="font-bold block mb-1 text-[var(--ui-heading)]">Examiner Analysis:</span>
                 <p>{selectedHighlight.comment}</p>
               </div>
             </div>
-          ) : (
-            <div className="bg-stone-50 border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-stone-500">
-              <Sparkles className="w-8 h-8 mx-auto mb-2 text-brand-400 opacity-60" />
-              <h4 className="text-sm font-bold text-stone-800 mb-1">Annotation Inspector</h4>
-              <p className="text-xs text-stone-500 leading-relaxed">
+          ) : !compact ? (
+            <div className="bg-[var(--ui-subtle)] border-2 border-dashed border-[var(--ui-line)] rounded-2xl p-6 text-center text-[var(--ui-muted)]">
+              <Sparkles className="w-8 h-8 mx-auto mb-2 text-[var(--ui-accent)] opacity-60" />
+              <h4 className="text-sm font-bold text-[var(--ui-foreground)] mb-1">Annotation Inspector</h4>
+              <p className="text-xs text-[var(--ui-muted)] leading-relaxed">
                 Click any highlighted text on the left to inspect why that expression earned credit or how it can be upgraded to Band 8+.
               </p>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

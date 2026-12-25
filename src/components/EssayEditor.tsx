@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, CheckCircle2, Clock, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import { IELTSTopic } from '@/types/ielts';
+import type { EssayFeedback } from '@/types/ielts';
+import { HighlightedEssayView } from './HighlightedEssayView';
 
 interface EssayEditorProps {
   topic: IELTSTopic;
@@ -10,9 +12,15 @@ interface EssayEditorProps {
   onChangeEssay: (text: string) => void;
   onSubmit: () => void;
   isLoading: boolean;
-  hasApiKey: boolean;
-  onOpenSettings: () => void;
   isTimed?: boolean;
+  onCheckGrammar?: () => void;
+  grammarLoading?: boolean;
+  grammarFeedback?: EssayFeedback | null;
+  onDismissGrammar?: () => void;
+  onAcceptGrammarError?: (error: EssayFeedback['errors'][number]) => void;
+  onDiscardGrammarError?: (error: EssayFeedback['errors'][number]) => void;
+  onAcceptAllGrammarErrors?: () => void;
+  onDiscardAllGrammarErrors?: () => void;
 }
 
 export const EssayEditor: React.FC<EssayEditorProps> = ({
@@ -21,9 +29,15 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
   onChangeEssay,
   onSubmit,
   isLoading,
-  hasApiKey,
-  onOpenSettings,
   isTimed = true,
+  onCheckGrammar,
+  grammarLoading = false,
+  grammarFeedback = null,
+  onDismissGrammar,
+  onAcceptGrammarError,
+  onDiscardGrammarError,
+  onAcceptAllGrammarErrors,
+  onDiscardAllGrammarErrors,
 }) => {
   // Timer state
   const initialSeconds = isTimed ? (topic.time_limit_minutes || 40) * 60 : 0;
@@ -92,25 +106,6 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
 
   const isUnderlength = wordCount < targetWords;
 
-  // Loading steps simulation
-  const [loadingStep, setLoadingStep] = useState(0);
-  const loadingSteps = [
-    'Transmitting submission to Claude Sonnet 5.5...',
-    'Evaluating against official IELTS Band Descriptors...',
-    'Performing deep chain-of-thought analysis (effort: xhigh)...',
-    'Crafting upgraded Band 8.5+ model essay...'
-  ];
-
-  useEffect(() => {
-    if (isLoading) {
-      setLoadingStep(0);
-      const interval = setInterval(() => {
-        setLoadingStep((prev) => (prev < loadingSteps.length - 1 ? prev + 1 : prev));
-      }, 4000);
-      return () => clearInterval(interval);
-    }
-  }, [isLoading]);
-
   return (
     <div className="flex-1 min-h-0 bg-[#ffffff] flex flex-col">
       {/* Editor Controls & Timer Bar */}
@@ -126,12 +121,12 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
           >
             <Clock className={`w-4 h-4 ${isTimed && timerSeconds < 300 ? 'text-rose-600' : 'text-stone-600'}`} />
             <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-stone-500">
-              {isTimed ? 'Remaining:' : 'Elapsed:'}
+              {isTimed ? 'Còn lại:' : 'Đã trôi qua:'}
             </span>
             <span>{formatTime(timerSeconds)}</span>
             {!isTimed && (
               <span className="text-[10px] font-sans font-bold uppercase bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded border border-stone-200">
-                Untimed
+                Không giới hạn giờ
               </span>
             )}
           </div>
@@ -144,7 +139,8 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
                 ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
                 : 'bg-stone-100 border-stone-200 text-stone-700 hover:bg-stone-200'
             }`}
-            title={isTimerRunning ? 'Pause Timer' : 'Start Timer'}
+            title={isTimerRunning ? 'Tạm dừng đồng hồ' : 'Bắt đầu đồng hồ'}
+            aria-label={isTimerRunning ? 'Tạm dừng đồng hồ' : 'Bắt đầu đồng hồ'}
           >
             {isTimerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           </button>
@@ -153,7 +149,8 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
             type="button"
             onClick={resetTimer}
             className="p-1.5 rounded-lg border border-stone-200/90 bg-[#ffffff] text-stone-500 hover:bg-stone-100 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer shadow-sm"
-            title="Reset Timer"
+            title="Đặt lại đồng hồ"
+            aria-label="Đặt lại đồng hồ"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -163,14 +160,14 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
         <div className="flex items-center gap-3">
           <div className="text-right">
             <div className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
-              <span className="font-mono tabular-nums">{wordCount} / {targetWords} words</span>
+              <span className="font-mono tabular-nums">{wordCount} / {targetWords} từ</span>
               {isUnderlength ? (
                 <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-mono tabular-nums">
-                  Need {targetWords - wordCount} more
+                  Còn thiếu {targetWords - wordCount}
                 </span>
               ) : (
                 <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 flex items-center gap-0.5">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Requirement Met
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Đã đạt yêu cầu
                 </span>
               )}
             </div>
@@ -185,23 +182,23 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
           </div>
 
           <div className="text-xs text-stone-500 hidden sm:block border-l border-stone-200 pl-3 font-mono tabular-nums">
-            <span>{paragraphCount} paragraphs</span>
+            <span>{paragraphCount} đoạn</span>
           </div>
           {essay.trim() && (
-            <span className="hidden md:flex items-center gap-1 text-[11px] font-semibold text-emerald-600" title="Your draft is saved in this browser">
+            <span className="hidden md:flex items-center gap-1 text-[11px] font-semibold text-emerald-600" title="Bản nháp được lưu trong trình duyệt này">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Draft saved
+              Đã lưu bản nháp
             </span>
           )}
         </div>
       </div>
 
       {/* Writing Area */}
-      <div className="flex-1 min-h-0 relative">
+      <div className="flex-1 min-h-0 relative overflow-y-auto">
         {isTimed && timerSeconds === 0 && hasStartedTimer && (
           <div className="absolute top-0 inset-x-0 z-10 bg-rose-600 text-white text-xs font-bold px-6 sm:px-8 py-2 flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
-            Time&apos;s up — in the real exam writing stops now. Finish your sentence and submit.
+            Đã hết giờ. Hãy hoàn tất câu đang viết rồi nộp bài.
           </div>
         )}
         <textarea
@@ -214,14 +211,81 @@ export const EssayEditor: React.FC<EssayEditorProps> = ({
             onChangeEssay(e.target.value);
           }}
           disabled={isLoading}
-          placeholder="Type your IELTS candidate response here...
+          lang="en"
+          aria-label="Bài viết IELTS của bạn"
+          placeholder="Viết câu trả lời IELTS của bạn tại đây...
 
-Exam Writing Tips:
-- Organize your response into distinct, well-paragraphed sections (Introduction, 2–3 Body Paragraphs, Conclusion).
-- Employ diverse, natural cohesive devices without mechanical repetition.
-- Check subject-verb concord and article usage (a/an/the) prior to submission."
+Gợi ý:
+- Chia bài thành các đoạn rõ ràng: mở bài, 2–3 đoạn thân bài và kết luận.
+- Dùng từ nối tự nhiên, đa dạng; tránh lặp lại máy móc.
+- Kiểm tra sự hòa hợp chủ-vị và mạo từ (a/an/the) trước khi nộp."
           className="block w-full h-full min-h-[360px] px-6 sm:px-8 py-6 bg-[#ffffff] border-0 outline-none focus:outline-none focus-visible:outline-none text-stone-900 text-[17px] leading-8 placeholder:text-stone-400 font-normal resize-none disabled:opacity-60"
         />
+
+        {grammarFeedback && (
+          <section
+            id="grammar-feedback-preview"
+            aria-labelledby="grammar-feedback-preview-title"
+            className="mx-4 sm:mx-6 mb-5 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-4 sm:p-5"
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[var(--ui-accent)]" aria-hidden="true" />
+                <h2 id="grammar-feedback-preview-title" className="text-sm font-bold text-[var(--ui-heading)]">
+                  Bản xem trước góp ý ngữ pháp
+                </h2>
+                <span className="rounded-md border border-[var(--ui-line)] bg-[var(--ui-subtle)] px-2 py-0.5 text-xs font-semibold tabular-nums text-[var(--ui-heading)]">
+                  {grammarFeedback.score.toFixed(1)} / 9
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {grammarFeedback.errors.length > 0 && (
+                  <>
+                    {onAcceptAllGrammarErrors && (
+                      <button
+                        type="button"
+                        onClick={onAcceptAllGrammarErrors}
+                        className="rounded-lg bg-[var(--ui-success)] px-3 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-success)]"
+                      >
+                        Chấp nhận tất cả
+                      </button>
+                    )}
+                    {onDiscardAllGrammarErrors && (
+                      <button
+                        type="button"
+                        onClick={onDiscardAllGrammarErrors}
+                        className="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface)] px-3 py-2 text-xs font-bold text-[var(--ui-heading)] transition-colors hover:bg-[var(--ui-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
+                      >
+                        Bỏ qua tất cả
+                      </button>
+                    )}
+                  </>
+                )}
+                {onDismissGrammar && (
+                  <button
+                    type="button"
+                    onClick={onDismissGrammar}
+                    aria-label="Đóng phần góp ý ngữ pháp"
+                    className="rounded-lg px-3 py-2 text-xs font-semibold text-[var(--ui-muted)] hover:bg-[var(--ui-subtle)] hover:text-[var(--ui-heading)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
+                  >
+                    Đóng
+                  </button>
+                )}
+              </div>
+            </div>
+            <p className="mb-3 text-xs leading-relaxed text-[var(--ui-muted)]">
+              Nhấn vào phần gạch chân để xem cách sửa và lý do. Bản nháp vẫn có thể chỉnh sửa ở phía trên.
+            </p>
+            <HighlightedEssayView
+              essay={essay}
+              highlights={[]}
+              errors={grammarFeedback.errors}
+              compact
+              onAcceptError={onAcceptGrammarError}
+              onDiscardError={onDiscardGrammarError}
+            />
+          </section>
+        )}
 
         {/* Loading Overlay */}
         {isLoading && (
@@ -230,13 +294,13 @@ Exam Writing Tips:
               <Loader2 className="w-7 h-7 animate-spin text-stone-800" />
             </div>
             <h3 className="text-lg font-bold text-stone-900 mb-1">
-              Cambridge Rubric Assessment in Progress
+              Đang đánh giá bài viết
             </h3>
             <p className="text-sm text-stone-700 font-semibold mb-2">
-              {loadingSteps[loadingStep]}
+              Vui lòng đợi trong khi hệ thống phân tích bài làm của bạn.
             </p>
             <p className="text-xs text-stone-500 max-w-sm">
-              Evaluating Task Achievement, Coherence & Cohesion, Lexical Resource, and Grammatical Accuracy against official band descriptors.
+              Bài viết được xem xét theo các tiêu chí IELTS: hoàn thành yêu cầu, mạch lạc, vốn từ và ngữ pháp.
             </p>
           </div>
         )}
@@ -245,44 +309,57 @@ Exam Writing Tips:
       {/* Footer bar with Submit button & Warnings */}
       <div className="px-6 sm:px-8 py-3.5 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4 flex-shrink-0">
         <div>
-          {!hasApiKey && (
-            <p className="text-xs text-amber-700 flex items-center gap-1.5 font-medium">
-              <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-              <span>Anthropic API key is not configured.</span>
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                className="underline hover:text-amber-900 font-bold"
-              >
-                Configure API Key
-              </button>
-            </p>
-          )}
-          {hasApiKey && isUnderlength && wordCount > 0 && (
+          {isUnderlength && wordCount > 0 && (
             <p className="text-xs text-stone-500">
-              * Note: In official IELTS scoring, responses under the minimum word limit receive an automatic penalty on Task Response.
+              * Lưu ý: Bài viết ngắn hơn số từ tối thiểu có thể bị trừ điểm ở tiêu chí đáp ứng yêu cầu.
             </p>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={isLoading || wordCount === 0}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#1e40af] hover:bg-[#1d4ed8] shadow-sm active:scale-[0.98] transition-all duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Evaluating Submission...</span>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Submit Examination Response</span>
-            </>
+        <div className="flex flex-wrap items-center gap-2">
+          {onCheckGrammar && (
+            <button
+              type="button"
+              onClick={onCheckGrammar}
+              disabled={isLoading || grammarLoading || wordCount === 0}
+              aria-expanded={Boolean(grammarFeedback)}
+              aria-controls="grammar-feedback-preview"
+              aria-busy={grammarLoading}
+              className="flex items-center gap-2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--ui-heading)] shadow-sm transition-colors hover:bg-[var(--ui-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {grammarLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Đang kiểm tra ngữ pháp...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <span>{grammarFeedback ? 'Kiểm tra lại ngữ pháp' : 'Kiểm tra ngữ pháp'}</span>
+                </>
+              )}
+            </button>
           )}
-        </button>
+
+          <button
+            type="button"
+            onClick={onSubmit}
+            disabled={isLoading || grammarLoading || wordCount === 0}
+            className="flex items-center gap-2 rounded-xl bg-[var(--ui-accent)] px-6 py-2.5 text-sm font-bold text-[var(--ui-on-accent)] shadow-sm transition-all duration-150 ease-out hover:bg-[var(--ui-accent-hover)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Đang đánh giá bài...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Nộp bài viết</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

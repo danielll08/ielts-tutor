@@ -14,15 +14,15 @@ interface AuthModalProps {
 }
 
 const BENEFITS = [
-  'Track progress across Reading & Writing',
-  'Personal study plan and daily goal',
-  'Save words and notes as you practise',
+  'Theo dõi tiến độ Đọc và Viết',
+  'Lập kế hoạch học và mục tiêu mỗi ngày',
+  'Lưu từ vựng và ghi chú khi luyện tập',
 ];
 
 const inputClass =
-  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[var(--ui-tint)] focus:border-[var(--ui-accent)] transition-colors';
+  'h-11 w-full rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface)] px-3.5 text-sm text-[var(--ui-heading)] placeholder:text-[var(--ui-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--ui-tint)] focus:border-[var(--ui-accent)] transition-colors';
 
-const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5';
+const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ui-muted)] mb-1.5';
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   open,
@@ -87,8 +87,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     return Math.max(1, score);
   }, [password]);
 
-  const strengthLabel = strength === 3 ? 'Strong' : strength === 2 ? 'Okay' : strength === 1 ? 'Weak' : '';
-  const strengthColor = strength === 3 ? 'bg-emerald-500' : strength === 2 ? 'bg-amber-400' : 'bg-rose-400';
+  const strengthLabel = strength === 3 ? 'Mạnh' : strength === 2 ? 'Trung bình' : strength === 1 ? 'Yếu' : '';
+  const strengthColor = strength === 3 ? 'bg-[var(--ui-success-tint)]' : strength === 2 ? 'bg-[var(--ui-caution)]' : 'bg-[var(--ui-danger)]';
 
   const switchMode = (next: 'signin' | 'signup') => {
     setMode(next);
@@ -111,7 +111,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         onSignedIn(user);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
@@ -130,23 +130,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-title"
-        className="ui-dialog harmonize max-w-3xl w-full grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+        className="ui-dialog harmonize max-w-3xl w-full grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
       >
         {/* Brand panel */}
-        <div className="hidden md:flex flex-col justify-between gap-8 p-8 ui-dialog-brand">
+        <div className="hidden md:flex flex-col justify-between gap-8 p-7 lg:p-9 ui-dialog-brand">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+              <span className="grid size-10 place-items-center rounded-[14px] bg-[var(--ui-surface)]/15">
                 <GraduationCap className="w-5 h-5" />
               </span>
               <span className="font-display text-lg font-semibold tracking-tight">IELTS Tutor</span>
             </div>
 
-            <h2 className="mt-9 font-[family-name:var(--ui-display)] text-3xl leading-tight">
-              Your band, one test at a time.
+            <h2 className="mt-10 max-w-[15ch] font-[family-name:var(--ui-display)] text-[2rem] leading-[1.12] tracking-[-0.02em]">
+              Từng bài luyện, tiến gần band mục tiêu.
             </h2>
 
-            <ul className="mt-7 space-y-3.5 text-sm text-white/90">
+            <ul className="mt-8 space-y-4 text-[13px] leading-relaxed text-white/90">
               {BENEFITS.map((benefit) => (
                 <li key={benefit} className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-white/80" />
@@ -156,53 +156,53 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </ul>
           </div>
 
-          <p className="text-[11px] text-white/70">Accounts are stored on this device.</p>
+          <p className="text-[11px] text-white/70">Tài khoản được lưu trên thiết bị này.</p>
         </div>
 
         {/* Form panel */}
-        <div className="p-6 sm:p-8">
+        <div className="p-5 sm:p-8 md:p-9">
           <div className="flex items-center justify-between gap-3">
             <div className="inline-flex p-1 rounded-xl bg-[var(--ui-subtle)] border border-[var(--ui-line)]">
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`min-h-10 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   mode === 'signin'
                     ? 'bg-[var(--ui-surface)] text-[var(--ui-heading)] shadow-sm'
                     : 'text-[var(--ui-muted)] hover:text-[var(--ui-heading)]'
                 }`}
               >
-                Sign in
+                Đăng nhập
               </button>
               <button
                 type="button"
                 onClick={() => switchMode('signup')}
-                className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`min-h-10 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-[var(--ui-surface)] text-[var(--ui-heading)] shadow-sm'
                     : 'text-[var(--ui-muted)] hover:text-[var(--ui-heading)]'
                 }`}
               >
-                Create account
+                Tạo tài khoản
               </button>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label="Đóng"
               className="ui-dialog-close"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <h2 id="auth-title" className="ui-dialog-title mt-6">
-            {mode === 'signup' ? 'Create your account' : 'Sign in'}
+          <h2 id="auth-title" className="ui-dialog-title mt-5">
+            {mode === 'signup' ? 'Tạo tài khoản' : 'Đăng nhập'}
           </h2>
-          <p className="mt-1 text-sm text-[var(--ui-muted)]">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ui-muted)]">
             {mode === 'signup'
-              ? 'A local account keeps your progress on this device.'
-              : 'Sign in to pick up where you left off.'}
+              ? 'Tài khoản lưu tiến độ học trên thiết bị này.'
+              : 'Đăng nhập để tiếp tục từ nơi bạn đã dừng lại.'}
           </p>
 
           <div className="mt-5">
@@ -215,19 +215,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onError={(message) => setError(message)}
             />
             <div className="mt-4 flex items-center gap-3">
-              <span className="h-px flex-1 bg-[#e5e7eb]" />
-              <span className="text-[11px] font-semibold text-[#8a8a8a]">
-                or continue with email
+              <span className="h-px flex-1 bg-[var(--ui-line)]" />
+              <span className="text-[11px] font-semibold text-[var(--ui-muted)]">
+                hoặc tiếp tục bằng email
               </span>
-              <span className="h-px flex-1 bg-[#e5e7eb]" />
+              <span className="h-px flex-1 bg-[var(--ui-line)]" />
             </div>
           </div>
 
-          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+          <form className="mt-4 space-y-3.5" onSubmit={handleSubmit} noValidate>
             {mode === 'signup' && (
               <div>
                 <label htmlFor="auth-name" className={labelClass}>
-                  Full name
+                  Họ và tên
                 </label>
                 <input
                   id="auth-name"
@@ -236,7 +236,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   autoComplete="name"
-                  placeholder="Nguyen Minh Anh"
+                  placeholder="Nguyễn Minh Anh"
                   className={inputClass}
                 />
               </div>
@@ -260,7 +260,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div>
               <label htmlFor="auth-password" className={labelClass}>
-                Password
+                Mật khẩu
               </label>
               <div className="relative">
                 <input
@@ -269,13 +269,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
+                  placeholder={mode === 'signup' ? 'Ít nhất 8 ký tự' : 'Nhập mật khẩu'}
                   className={`${inputClass} pr-11`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--ui-muted)] hover:text-[var(--ui-heading)] grid size-10 place-items-center rounded cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -289,12 +289,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <span
                         key={index}
                         className={`h-1 flex-1 rounded-full ${
-                          index < strength ? strengthColor : 'bg-[#e5e7eb]'
+                          index < strength ? strengthColor : 'bg-[var(--ui-line)]'
                         }`}
                       />
                     ))}
                   </div>
-                  <p className="mt-1 text-[11px] font-semibold text-[#8a8a8a]">{strengthLabel}</p>
+                  <p className="mt-1 text-[11px] font-semibold text-[var(--ui-muted)]">{strengthLabel}</p>
                 </div>
               )}
             </div>
@@ -302,7 +302,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+                className="rounded-xl border border-[var(--ui-danger)] bg-[var(--ui-danger-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--ui-danger)]"
               >
                 {error}
               </div>
@@ -315,30 +315,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             >
               {loading
                 ? mode === 'signup'
-                  ? 'Creating account…'
-                  : 'Signing in…'
+                  ? 'Đang tạo tài khoản…'
+                  : 'Đang đăng nhập…'
                 : mode === 'signup'
-                ? 'Create account'
-                : 'Sign in'}
+                ? 'Tạo tài khoản'
+                : 'Đăng nhập'}
             </button>
           </form>
 
           <button
             type="button"
             onClick={onClose}
-            className="mt-3 w-full text-center text-xs font-semibold text-[#6b6b6b] hover:text-[#3c3c3c] transition-colors cursor-pointer"
+            className="mt-3 w-full text-center text-xs font-semibold text-[var(--ui-muted)] hover:text-[var(--ui-heading)] transition-colors cursor-pointer"
           >
-            Continue as guest
+            Tiếp tục với tư cách khách
           </button>
 
-          <p className="mt-4 text-center text-xs text-[#8a8a8a]">
-            {mode === 'signin' ? 'New here?' : 'Already have an account?'}{' '}
+          <p className="mt-4 text-center text-xs text-[var(--ui-muted)]">
+            {mode === 'signin' ? 'Bạn mới ở đây?' : 'Đã có tài khoản?'}{' '}
             <button
               type="button"
               onClick={() => switchMode(mode === 'signin' ? 'signup' : 'signin')}
               className="font-bold text-[var(--ui-accent)] hover:underline cursor-pointer"
             >
-              {mode === 'signin' ? 'Create an account' : 'Sign in'}
+              {mode === 'signin' ? 'Tạo tài khoản' : 'Đăng nhập'}
             </button>
           </p>
         </div>

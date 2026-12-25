@@ -16,8 +16,10 @@ interface LibraryHeroProps {
 }
 
 export function LibraryHero({ subject, title, description, stats, featured }: LibraryHeroProps) {
+  const subjectName = subject === 'reading' ? 'Đọc' : 'Viết';
+
   return (
-    <section className={`library-hero library-hero--${subject}`} aria-label={`${subject} practice introduction`}>
+    <section className={`library-hero library-hero--${subject}`} aria-label={`Giới thiệu luyện tập phần ${subjectName}`}>
       <div className="library-hero-content">
         <h1>{title}</h1>
         <p className="library-hero-description">{description}</p>
@@ -34,7 +36,7 @@ export function LibraryHero({ subject, title, description, stats, featured }: Li
         type="button"
         onClick={featured.onSelect}
         className="library-feature group"
-        aria-label={subject === 'reading' ? `Practise passage: ${featured.title}` : `Practise ${featured.title}`}
+        aria-label={subject === 'reading' ? `Luyện bài đọc: ${featured.title}` : `Luyện bài viết: ${featured.title}`}
       >
         <LessonCover
           src={featured.imageUrl}
@@ -49,7 +51,7 @@ export function LibraryHero({ subject, title, description, stats, featured }: Li
             <span className="library-feature-title">{featured.title}</span>
           </span>
           {subject === 'reading' ? (
-            <span className="library-feature-cta">Practise passage <ArrowUpRight size={16} aria-hidden="true" /></span>
+            <span className="library-feature-cta">Luyện bài đọc <ArrowUpRight size={16} aria-hidden="true" /></span>
           ) : (
             <span className="library-feature-arrow"><ArrowUpRight size={23} aria-hidden="true" /></span>
           )}

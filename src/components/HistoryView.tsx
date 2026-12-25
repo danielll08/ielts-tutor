@@ -125,9 +125,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   const formatSeconds = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const remainingSec = sec % 60;
-    if (mins === 0) return `${remainingSec}s`;
-    return `${mins}m ${remainingSec}s`;
+    if (mins === 0) return `${remainingSec} giây`;
+    return `${mins} phút ${remainingSec} giây`;
   };
+  const formatDifficulty = (difficulty: string) =>
+    difficulty
+      .replace('Passage', 'Bài đọc')
+      .replace('(Easy)', '(Dễ)')
+      .replace('(Medium)', '(Trung bình)')
+      .replace('(Hard)', '(Khó)');
 
   if (totalTests === 0) {
     return (
@@ -136,9 +142,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           <History size={24} aria-hidden="true" />
         </div>
         <div>
-          <h3 className="text-xl font-bold text-stone-900 mb-2">No Examination Records Found</h3>
-          <p className="text-sm text-stone-600 leading-relaxed">
-            Your completed IELTS Reading tests and Writing evaluations will be automatically archived here with comprehensive band breakdowns and diagnostic reports.
+          <h3 className="text-xl font-bold text-[var(--ui-heading)] mb-2">Chưa có kết quả nào</h3>
+          <p className="text-sm text-[var(--ui-muted)] leading-relaxed">
+            Kết quả bài Đọc và bài Viết đã hoàn thành sẽ được lưu tại đây, kèm điểm band và phần phân tích chi tiết.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -147,14 +153,14 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             className="study-button study-button--primary"
           >
             <BookOpen size={16} aria-hidden="true" />
-            <span>Practice Reading</span>
+            <span>Luyện Đọc</span>
           </button>
           <button
             onClick={onGoToWriting}
             className="study-button study-button--quiet"
           >
             <PenTool size={16} aria-hidden="true" />
-            <span>Practice Writing</span>
+            <span>Luyện Viết</span>
           </button>
         </div>
       </div>
@@ -164,22 +170,22 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   return (
     <div className="space-y-7 animate-in fade-in duration-200">
       {/* Editorial Header */}
-      <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 shadow-xs p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-[var(--ui-surface)] rounded-2xl border border-[var(--ui-line)]/90 shadow-xs p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#eff6ff] text-[#1d4ed8] border border-[#2563eb]/20 uppercase tracking-wide flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#1d4ed8]" />
-              <span>Candidate Analytics & Performance</span>
+            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[var(--ui-tint)] text-[var(--ui-accent)] border border-[var(--ui-accent)]/20 uppercase tracking-wide flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5 text-[var(--ui-accent)]" />
+              <span>Tiến độ và kết quả học tập</span>
             </span>
-            <span className="text-xs text-stone-500 hidden sm:inline">
-              Official IELTS Evaluation Archive
+            <span className="text-xs text-[var(--ui-muted)] hidden sm:inline">
+              Lưu trữ kết quả IELTS
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
-            Assessment Records & Score Analytics
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ui-heading)] tracking-tight">
+            Lịch sử làm bài và phân tích điểm
           </h1>
-          <p className="text-sm text-stone-600 mt-1 max-w-2xl leading-relaxed">
-            Review detailed question logs, examiner critiques, error diagnostics, and band score trajectories across your completed test sessions.
+          <p className="text-sm text-[var(--ui-muted)] mt-1 max-w-2xl leading-relaxed">
+            Xem lại câu trả lời, nhận xét, lỗi thường gặp và tiến trình điểm band qua các lần luyện tập.
           </p>
         </div>
 
@@ -187,21 +193,21 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           <button
             type="button"
             onClick={handleExportData}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-stone-700 bg-stone-50 hover:bg-stone-100 rounded-xl border border-stone-200 transition-all cursor-pointer shadow-xs active:scale-95"
-            title="Download test records as JSON backup"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ui-heading)] bg-[var(--ui-subtle)] hover:bg-[var(--ui-subtle)] rounded-xl border border-[var(--ui-line)] transition-all cursor-pointer shadow-xs active:scale-95"
+            title="Tải bản sao lưu kết quả dưới dạng JSON"
           >
-            <Download className="w-3.5 h-3.5 text-stone-600" />
-            <span>Export Data</span>
+            <Download className="w-3.5 h-3.5 text-[var(--ui-muted)]" />
+            <span>Xuất dữ liệu</span>
           </button>
 
           <button
             type="button"
             onClick={onClearHistory}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition-all border border-rose-200 cursor-pointer shadow-xs active:scale-95"
-            title="Clear all local submission records"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ui-danger)] hover:text-[var(--ui-danger)] bg-[var(--ui-danger-tint)] hover:bg-[var(--ui-danger-tint)] rounded-xl transition-all border border-[var(--ui-danger)] cursor-pointer shadow-xs active:scale-95"
+            title="Xóa toàn bộ kết quả đã lưu trên thiết bị"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Clear Archive</span>
+            <span>Xóa lịch sử</span>
           </button>
         </div>
       </div>
@@ -209,117 +215,117 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       {/* Analytics Summary Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
         {/* Reading Metric Card */}
-        <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#eff6ff] text-[#1d4ed8] border border-[#2563eb]/20 flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-6 h-6 text-[#1d4ed8]" />
+        <div className="bg-[var(--ui-surface)] rounded-2xl border border-[var(--ui-line)]/90 p-5 shadow-xs flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[var(--ui-tint)] text-[var(--ui-accent)] border border-[var(--ui-accent)]/20 flex items-center justify-center flex-shrink-0">
+            <BookOpen className="w-6 h-6 text-[var(--ui-accent)]" />
           </div>
           <div>
-            <div className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-              Reading accuracy
+            <div className="text-xs font-bold text-[var(--ui-muted)] uppercase tracking-wider">
+              Độ chính xác phần Đọc
             </div>
-            <p className="text-lg font-bold text-stone-900 font-mono">
+            <p className="text-lg font-bold text-[var(--ui-heading)] font-mono">
               {readingHistory.length ? `${averageReadingAccuracy}%` : '–'}
             </p>
-            <span className="text-[11px] text-stone-500 font-medium">
-              {readingHistory.length} test{readingHistory.length === 1 ? '' : 's'} recorded
+            <span className="text-[11px] text-[var(--ui-muted)] font-medium">
+              {readingHistory.length} bài đã làm
             </span>
           </div>
         </div>
 
         {/* Writing Metric Card */}
-        <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-stone-100 text-stone-800 border border-stone-200 flex items-center justify-center flex-shrink-0">
-            <PenTool className="w-5 h-5 text-stone-700" />
+        <div className="bg-[var(--ui-surface)] rounded-2xl border border-[var(--ui-line)]/90 p-5 shadow-xs flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[var(--ui-subtle)] text-[var(--ui-foreground)] border border-[var(--ui-line)] flex items-center justify-center flex-shrink-0">
+            <PenTool className="w-5 h-5 text-[var(--ui-heading)]" />
           </div>
           <div>
-            <div className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-              Writing Avg
+            <div className="text-xs font-bold text-[var(--ui-muted)] uppercase tracking-wider">
+              Điểm Viết trung bình
             </div>
-            <div className="text-lg font-bold text-stone-900 font-mono">
+            <div className="text-lg font-bold text-[var(--ui-heading)] font-mono">
               {averageWritingBand > 0 ? `Band ${averageWritingBand.toFixed(1)}` : '--'}
             </div>
-            <span className="text-[11px] text-stone-500 font-medium">
-              {writingHistory.length} essay{writingHistory.length === 1 ? '' : 's'} evaluated
+            <span className="text-[11px] text-[var(--ui-muted)] font-medium">
+              {writingHistory.length} bài luận đã chấm
             </span>
           </div>
         </div>
 
         {/* Total Sessions Card */}
-        <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center flex-shrink-0">
-            <BarChart3 className="w-5 h-5 text-emerald-600" />
+        <div className="bg-[var(--ui-surface)] rounded-2xl border border-[var(--ui-line)]/90 p-5 shadow-xs flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[var(--ui-success-tint)] text-[var(--ui-success)] border border-[var(--ui-success)] flex items-center justify-center flex-shrink-0">
+            <BarChart3 className="w-5 h-5 text-[var(--ui-success)]" />
           </div>
           <div>
-            <div className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-              Total Tests
+            <div className="text-xs font-bold text-[var(--ui-muted)] uppercase tracking-wider">
+              Tổng số bài
             </div>
-            <div className="text-lg font-bold text-stone-900 font-mono">
-              {totalTests} Completed
+            <div className="text-lg font-bold text-[var(--ui-heading)] font-mono">
+              {totalTests} đã hoàn thành
             </div>
-            <span className="text-[11px] text-stone-500 font-medium">
-              Simulation hall sessions
+            <span className="text-[11px] text-[var(--ui-muted)] font-medium">
+              Lần luyện mô phỏng
             </span>
           </div>
         </div>
       </div>
 
       {/* Main Records Filter & Search Header */}
-      <div className="bg-[#ffffff] rounded-2xl border border-stone-200/90 p-4 shadow-xs space-y-4">
+      <div className="bg-[var(--ui-surface)] rounded-2xl border border-[var(--ui-line)]/90 p-4 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Tabs Filter */}
-          <div className="flex items-center gap-1.5 bg-stone-100 rounded-xl p-1 border border-stone-200 text-xs font-semibold">
+          <div className="flex items-center gap-1.5 bg-[var(--ui-subtle)] rounded-xl p-1 border border-[var(--ui-line)] text-xs font-semibold">
             <button
               type="button"
               onClick={() => setActiveTab('all')}
               className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                 activeTab === 'all'
-                  ? 'bg-[#ffffff] text-stone-900 font-bold shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[var(--ui-surface)] text-[var(--ui-heading)] font-bold shadow-xs'
+                  : 'text-[var(--ui-muted)] hover:text-[var(--ui-heading)]'
               }`}
             >
-              All Records ({totalTests})
+              Tất cả ({totalTests})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('reading')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                 activeTab === 'reading'
-                  ? 'bg-[#ffffff] text-[#1d4ed8] font-bold shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[var(--ui-surface)] text-[var(--ui-accent)] font-bold shadow-xs'
+                  : 'text-[var(--ui-muted)] hover:text-[var(--ui-heading)]'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Reading ({readingHistory.length})</span>
+              <span>Đọc ({readingHistory.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('writing')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                 activeTab === 'writing'
-                  ? 'bg-[#ffffff] text-stone-900 font-bold shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[var(--ui-surface)] text-[var(--ui-heading)] font-bold shadow-xs'
+                  : 'text-[var(--ui-muted)] hover:text-[var(--ui-heading)]'
               }`}
             >
               <PenTool className="w-3.5 h-3.5" />
-              <span>Writing ({writingHistory.length})</span>
+              <span>Viết ({writingHistory.length})</span>
             </button>
           </div>
 
           {/* Search Box */}
           <div className="relative flex-1 sm:max-w-xs">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--ui-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search past tests by title..."
-              className="w-full pl-9 pr-8 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb] transition-all"
+              placeholder="Tìm bài đã làm theo tên..."
+              className="w-full pl-9 pr-8 py-2 text-xs bg-[var(--ui-subtle)] border border-[var(--ui-line)] rounded-xl text-[var(--ui-heading)] placeholder:text-[var(--ui-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--ui-accent)]/30 focus:border-[var(--ui-accent)] transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ui-muted)] hover:text-[var(--ui-heading)]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -331,8 +337,8 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       {/* Timeline List */}
       <div className="space-y-4">
         {timelineItems.length === 0 ? (
-          <div className="bg-[#ffffff] rounded-2xl border border-stone-200 p-8 text-center text-stone-500 text-xs">
-            No matching records found for "{searchQuery}".
+          <div className="bg-[var(--ui-surface)] rounded-2xl border border-[var(--ui-line)] p-8 text-center text-[var(--ui-muted)] text-xs">
+            Không tìm thấy kết quả phù hợp với “{searchQuery}”.
           </div>
         ) : (
           timelineItems.map((item) => {
@@ -342,23 +348,23 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <div
                   key={w.id}
                   onClick={() => onSelectWritingItem(w)}
-                  className="bg-[#ffffff] p-5 rounded-2xl border border-stone-200/90 hover:border-stone-400 hover:shadow-sm cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                  className="bg-[var(--ui-surface)] p-5 rounded-2xl border border-[var(--ui-line)]/90 hover:border-[var(--ui-accent)] hover:shadow-sm cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                 >
                   <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap text-xs text-stone-500">
-                      <span className="px-2 py-0.5 rounded-md bg-stone-100 font-bold text-stone-700 flex items-center gap-1">
-                        <PenTool className="w-3 h-3 text-stone-600" />
+                    <div className="flex items-center gap-2 flex-wrap text-xs text-[var(--ui-muted)]">
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--ui-subtle)] font-bold text-[var(--ui-heading)] flex items-center gap-1">
+                        <PenTool className="w-3 h-3 text-[var(--ui-muted)]" />
                         <span>
                           {w.taskType === 'task2'
-                            ? 'Writing Task 2'
+                            ? 'Bài Viết Task 2'
                             : w.taskType === 'task1_academic'
-                            ? 'Task 1 Academic'
-                            : 'Task 1 General'}
+                            ? 'Task 1 Học thuật'
+                            : 'Task 1 Tổng quát'}
                         </span>
                       </span>
                       <span className="flex items-center gap-1 font-sans">
-                        <Calendar className="w-3.5 h-3.5 text-stone-400" />
-                        {new Date(w.timestamp).toLocaleDateString('en-GB', {
+                        <Calendar className="w-3.5 h-3.5 text-[var(--ui-muted)]" />
+                        {new Date(w.timestamp).toLocaleDateString('vi-VN', {
                           hour: '2-digit',
                           minute: '2-digit',
                           day: '2-digit',
@@ -367,25 +373,25 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                         })}
                       </span>
                       <span>•</span>
-                      <span className="font-mono text-stone-600">{w.result.word_count} words</span>
+                      <span className="font-mono text-[var(--ui-muted)]">{w.result.word_count} từ</span>
                     </div>
 
-                    <h4 className="font-bold text-stone-900 group-hover:text-[#1d4ed8] transition-colors">
+                    <h4 className="font-bold text-[var(--ui-heading)] group-hover:text-[var(--ui-accent)] transition-colors">
                       {w.topicTitle}
                     </h4>
-                    <p className="text-xs text-stone-500 line-clamp-1 italic font-serif">
+                    <p className="text-xs text-[var(--ui-muted)] line-clamp-1 italic font-serif">
                       "{w.essay.substring(0, 130)}..."
                     </p>
                   </div>
 
                   <div className="flex items-center gap-4 self-end sm:self-center">
                     <div className="flex flex-col items-end">
-                      <span className="text-[10px] uppercase font-bold text-stone-400">Overall Band</span>
-                      <div className="px-3 py-1 rounded-xl bg-[#1e40af] text-white font-black text-lg font-mono">
+                      <span className="text-[10px] uppercase font-bold text-[var(--ui-muted)]">Điểm tổng</span>
+                      <div className="px-3 py-1 rounded-xl bg-[var(--ui-accent)] text-white font-black text-lg font-mono">
                         {w.result.overall_band.toFixed(1)}
                       </div>
                     </div>
-                    <ArrowRight className="w-5 h-5 text-stone-400 group-hover:text-[#1d4ed8] group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-5 h-5 text-[var(--ui-muted)] group-hover:text-[var(--ui-accent)] group-hover:translate-x-1 transition-all" />
                   </div>
                 </div>
               );
@@ -395,20 +401,20 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <div
                   key={r.id}
                   onClick={() => setSelectedReadingItem(r)}
-                  className="bg-[#ffffff] p-5 rounded-2xl border border-stone-200/90 hover:border-[#2563eb]/50 hover:bg-[#eff6ff]/20 hover:shadow-sm cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                  className="bg-[var(--ui-surface)] p-5 rounded-2xl border border-[var(--ui-line)]/90 hover:border-[var(--ui-accent)]/50 hover:bg-[var(--ui-tint)]/20 hover:shadow-sm cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                 >
                   <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap text-xs text-stone-500">
-                      <span className="px-2 py-0.5 rounded-md bg-[#eff6ff] font-bold text-[#1d4ed8] border border-[#2563eb]/20 flex items-center gap-1">
-                        <BookOpen className="w-3 h-3 text-[#1d4ed8]" />
-                        <span>Reading Practice</span>
+                    <div className="flex items-center gap-2 flex-wrap text-xs text-[var(--ui-muted)]">
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--ui-tint)] font-bold text-[var(--ui-accent)] border border-[var(--ui-accent)]/20 flex items-center gap-1">
+                        <BookOpen className="w-3 h-3 text-[var(--ui-accent)]" />
+                        <span>Luyện Đọc</span>
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-stone-100 font-semibold text-stone-600">
-                        {r.difficulty}
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--ui-subtle)] font-semibold text-[var(--ui-muted)]">
+                        {formatDifficulty(r.difficulty)}
                       </span>
                       <span className="flex items-center gap-1 font-sans">
-                        <Calendar className="w-3.5 h-3.5 text-stone-400" />
-                        {new Date(r.timestamp).toLocaleDateString('en-GB', {
+                        <Calendar className="w-3.5 h-3.5 text-[var(--ui-muted)]" />
+                        {new Date(r.timestamp).toLocaleDateString('vi-VN', {
                           hour: '2-digit',
                           minute: '2-digit',
                           day: '2-digit',
@@ -417,28 +423,28 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                         })}
                       </span>
                       <span>•</span>
-                      <span className="flex items-center gap-1 font-mono text-stone-600">
-                        <Clock className="w-3 h-3 text-stone-400" />
+                      <span className="flex items-center gap-1 font-mono text-[var(--ui-muted)]">
+                        <Clock className="w-3 h-3 text-[var(--ui-muted)]" />
                         {formatSeconds(r.timeSpentSeconds)}
                       </span>
                     </div>
 
-                    <h4 className="font-bold text-stone-900 group-hover:text-[#1d4ed8] transition-colors">
+                    <h4 className="font-bold text-[var(--ui-heading)] group-hover:text-[var(--ui-accent)] transition-colors">
                       {r.passageTitle}
                     </h4>
-                    <p className="text-xs text-stone-500 font-medium">
-                      Score: <strong className="text-stone-800">{r.correctAnswers} / {r.totalQuestions}</strong> correct ({r.percentage}%) • Topic: {r.topic}
+                    <p className="text-xs text-[var(--ui-muted)] font-medium">
+                      Điểm: <strong className="text-[var(--ui-foreground)]">{r.correctAnswers} / {r.totalQuestions}</strong> câu đúng ({r.percentage}%) • Chủ đề: {r.topic}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-4 self-end sm:self-center">
                     <div className="flex flex-col items-end">
-                      <span className="text-[10px] uppercase font-bold text-stone-400">Correct answers</span>
-                      <div className="px-3 py-1 rounded-xl bg-[#2563eb] text-white font-black text-lg font-mono shadow-xs">
+                      <span className="text-[10px] uppercase font-bold text-[var(--ui-muted)]">Câu trả lời đúng</span>
+                      <div className="px-3 py-1 rounded-xl bg-[var(--ui-accent)] text-white font-black text-lg font-mono shadow-xs">
                         {r.correctAnswers}/{r.totalQuestions}
                       </div>
                     </div>
-                    <ArrowRight className="w-5 h-5 text-stone-400 group-hover:text-[#1d4ed8] group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-5 h-5 text-[var(--ui-muted)] group-hover:text-[var(--ui-accent)] group-hover:translate-x-1 transition-all" />
                   </div>
                 </div>
               );
@@ -449,17 +455,17 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Reading Test Detailed Breakdown Modal */}
       {selectedReadingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="bg-[#ffffff] rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200 overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--ui-heading)]/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="bg-[var(--ui-surface)] rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-[var(--ui-line)] animate-in zoom-in-95 duration-200 overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 border-b border-stone-200 bg-stone-50 flex items-center justify-between">
+            <div className="p-5 border-b border-[var(--ui-line)] bg-[var(--ui-subtle)] flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eff6ff] text-[#1d4ed8] border border-[#2563eb]/20 uppercase">
-                    Reading Test Report
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--ui-tint)] text-[var(--ui-accent)] border border-[var(--ui-accent)]/20 uppercase">
+                    Báo cáo bài Đọc
                   </span>
-                  <span className="text-xs text-stone-500">
-                    {new Date(selectedReadingItem.timestamp).toLocaleDateString('en-GB', {
+                  <span className="text-xs text-[var(--ui-muted)]">
+                    {new Date(selectedReadingItem.timestamp).toLocaleDateString('vi-VN', {
                       day: '2-digit',
                       month: 'short',
                       year: 'numeric',
@@ -468,7 +474,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                     })}
                   </span>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-stone-900">
+                <h3 className="text-base sm:text-lg font-bold text-[var(--ui-heading)]">
                   {selectedReadingItem.passageTitle}
                 </h3>
               </div>
@@ -476,36 +482,36 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedReadingItem(null)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--ui-muted)] hover:text-[var(--ui-heading)] hover:bg-[var(--ui-subtle)] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Score Banner in Modal */}
-            <div className="p-5 bg-[#ffffff] border-b border-stone-100 flex items-center justify-between gap-4">
+            <div className="p-5 bg-[var(--ui-surface)] border-b border-[var(--ui-line)] flex items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div>
-                  <h4 className="font-bold text-stone-900 text-sm">
-                    {selectedReadingItem.correctAnswers} / {selectedReadingItem.totalQuestions} Questions Correct ({selectedReadingItem.percentage}%)
+                  <h4 className="font-bold text-[var(--ui-heading)] text-sm">
+                    {selectedReadingItem.correctAnswers} / {selectedReadingItem.totalQuestions} câu đúng ({selectedReadingItem.percentage}%)
                   </h4>
-                  <p className="text-xs text-stone-500">
-                    Difficulty: {selectedReadingItem.difficulty} • Time: {formatSeconds(selectedReadingItem.timeSpentSeconds)}
+                  <p className="text-xs text-[var(--ui-muted)]">
+                    Độ khó: {formatDifficulty(selectedReadingItem.difficulty)} • Thời gian: {formatSeconds(selectedReadingItem.timeSpentSeconds)}
                   </p>
                 </div>
               </div>
 
               <div className="text-right">
-                <span className="text-xs font-mono font-bold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg">
-                  {selectedReadingItem.isTimed ? 'Timed Simulation' : 'Untimed Practice'}
+                <span className="text-xs font-mono font-bold text-[var(--ui-muted)] bg-[var(--ui-subtle)] px-2.5 py-1 rounded-lg">
+                  {selectedReadingItem.isTimed ? 'Luyện có tính giờ' : 'Luyện không giới hạn giờ'}
                 </span>
               </div>
             </div>
 
             {/* Question Breakdown List */}
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                Detailed Question Itemization ({selectedReadingItem.evaluationResult.detailedAnswers.length}):
+              <h5 className="text-xs font-bold uppercase tracking-wider text-[var(--ui-muted)]">
+                Chi tiết câu hỏi ({selectedReadingItem.evaluationResult.detailedAnswers.length}):
               </h5>
 
               {selectedReadingItem.evaluationResult.detailedAnswers.map((ans, idx) => (
@@ -513,80 +519,80 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   key={idx}
                   className={`p-4 rounded-xl border space-y-2 text-xs font-sans ${
                     ans.isCorrect
-                      ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950'
-                      : 'bg-rose-50/70 border-rose-300 text-rose-950'
+                      ? 'bg-[var(--ui-success-tint)]/70 border-[var(--ui-success)] text-[var(--ui-success)]'
+                      : 'bg-[var(--ui-danger-tint)]/70 border-[var(--ui-danger)] text-[var(--ui-danger)]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded-md bg-[#1e40af] text-white font-mono font-bold text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded-md bg-[var(--ui-accent)] text-white font-mono font-bold text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
                         {ans.questionNumber}
                       </span>
-                      <span className="font-bold text-stone-900 text-xs sm:text-sm">
+                      <span className="font-bold text-[var(--ui-heading)] text-xs sm:text-sm">
                         {ans.prompt}
                       </span>
                     </div>
 
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${
-                      ans.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      ans.isCorrect ? 'bg-[var(--ui-success-tint)] text-[var(--ui-success)]' : 'bg-[var(--ui-danger-tint)] text-[var(--ui-danger)]'
                     }`}>
                       {ans.isCorrect ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-                      <span>{ans.isCorrect ? 'Correct' : 'Incorrect'}</span>
+                      <span>{ans.isCorrect ? 'Đúng' : 'Chưa đúng'}</span>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-[#ffffff] p-3 rounded-lg border border-stone-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-[var(--ui-surface)] p-3 rounded-lg border border-[var(--ui-line)]">
                     <div>
-                      <span className="font-bold text-stone-500">Your Answer: </span>
-                      <span className={ans.isCorrect ? 'font-bold text-emerald-700' : 'font-bold text-rose-600 line-through'}>
+                      <span className="font-bold text-[var(--ui-muted)]">Bạn trả lời: </span>
+                      <span className={ans.isCorrect ? 'font-bold text-[var(--ui-success)]' : 'font-bold text-[var(--ui-danger)] line-through'}>
                         {ans.userAnswer}
                       </span>
                     </div>
                     <div>
-                      <span className="font-bold text-stone-500">Correct Answer: </span>
-                      <span className="font-bold text-emerald-700">{ans.correctAnswer}</span>
+                      <span className="font-bold text-[var(--ui-muted)]">Đáp án đúng: </span>
+                      <span className="font-bold text-[var(--ui-success)]">{ans.correctAnswer}</span>
                     </div>
                   </div>
 
                   {ans.evidenceParagraph && (
-                    <div className="text-[11px] text-stone-600 italic">
-                      <strong>Evidence Location:</strong> {ans.evidenceParagraph} {ans.evidenceSentence ? `— "${ans.evidenceSentence}"` : ''}
+                    <div className="text-[11px] text-[var(--ui-muted)] italic">
+                      <strong>Vị trí bằng chứng:</strong> {ans.evidenceParagraph} {ans.evidenceSentence ? `— "${ans.evidenceSentence}"` : ''}
                     </div>
                   )}
 
                   {ans.linearThinking && (
-                    <div className="bg-white/80 p-2.5 rounded-lg border border-stone-200 space-y-1 text-[11px] text-stone-700">
-                      <div className="font-bold text-[#1d4ed8] uppercase text-[10px] flex items-center gap-1">
+                    <div className="bg-[var(--ui-surface)]/80 p-2.5 rounded-lg border border-[var(--ui-line)] space-y-1 text-[11px] text-[var(--ui-heading)]">
+                      <div className="font-bold text-[var(--ui-accent)] uppercase text-[10px] flex items-center gap-1">
                         <Sparkles className="w-3 h-3" />
-                        <span>Answer Breakdown</span>
+                        <span>Phân tích đáp án</span>
                       </div>
                       {ans.linearThinking.analyzePredict && (
-                        <div><strong>Step 1:</strong> {ans.linearThinking.analyzePredict}</div>
+                        <div><strong>Bước 1:</strong> {ans.linearThinking.analyzePredict}</div>
                       )}
                       {ans.linearThinking.coreIdeaConnection && (
-                        <div><strong>Step 2:</strong> {ans.linearThinking.coreIdeaConnection}</div>
+                        <div><strong>Bước 2:</strong> {ans.linearThinking.coreIdeaConnection}</div>
                       )}
                       {ans.linearThinking.distractorAnalysis && (
-                        <div className="italic text-stone-500"><strong>Distractor:</strong> {ans.linearThinking.distractorAnalysis}</div>
+                        <div className="italic text-[var(--ui-muted)]"><strong>Phương án gây nhiễu:</strong> {ans.linearThinking.distractorAnalysis}</div>
                       )}
                     </div>
                   )}
 
-                  <p className="text-stone-700 text-xs leading-relaxed bg-white/70 p-2 rounded">
-                    <strong>Rationale:</strong> {ans.explanation}
+                  <p className="text-[var(--ui-heading)] text-xs leading-relaxed bg-[var(--ui-surface)]/70 p-2 rounded">
+                    <strong>Giải thích:</strong> {ans.explanation}
                   </p>
                 </div>
               ))}
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-stone-200 bg-stone-50 flex items-center justify-end">
+            <div className="p-4 border-t border-[var(--ui-line)] bg-[var(--ui-subtle)] flex items-center justify-end">
               <button
                 type="button"
                 onClick={() => setSelectedReadingItem(null)}
-                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#1e40af] hover:bg-[#1d4ed8] transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[var(--ui-accent)] hover:bg-[var(--ui-accent)] transition-all cursor-pointer"
               >
-                Close Report
+                Đóng báo cáo
               </button>
             </div>
           </div>

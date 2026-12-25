@@ -1,6 +1,5 @@
 import { QuestionType, ReadingSubmissionHistoryItem } from '@/types/reading';
 import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
-import { READING_STRATEGIES } from '@/data/strategyGuides';
 
 const READING_HISTORY_KEY = 'ielts_reading_history';
 const REVIEWED_KEY = 'ielts_mistakes_reviewed';
@@ -39,8 +38,19 @@ const PASSAGE_TITLES: Record<string, string> = Object.fromEntries(
   DEFAULT_READING_PASSAGES.map((p) => [p.id, p.title])
 );
 
+const QUESTION_TYPE_NAMES: Record<QuestionType, string> = {
+  true_false_not_given: 'Đúng / Sai / Không có thông tin',
+  yes_no_not_given: 'Có / Không / Không có thông tin',
+  multiple_choice: 'Trắc nghiệm',
+  multiple_choice_multi: 'Trắc nghiệm (chọn hai)',
+  matching_headings: 'Nối tiêu đề',
+  matching_information: 'Nối thông tin',
+  matching_features: 'Nối đặc điểm',
+  fill_in_blank: 'Điền từ',
+};
+
 export const questionTypeName = (type: QuestionType | null): string =>
-  (type && READING_STRATEGIES.find((s) => s.type === type)?.name) || 'Other';
+  (type && QUESTION_TYPE_NAMES[type]) || 'Khác';
 
 const readHistory = (): ReadingSubmissionHistoryItem[] => {
   try {

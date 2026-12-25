@@ -1,12 +1,13 @@
-import type { CriteriaScores, IELTSGradingResult, TaskType } from '@/types/ielts';
+import type { CriteriaScores, EssayFeedback, IELTSGradingResult, TaskType } from '@/types/ielts';
 import { getWritingRubric } from '@/lib/writingRubric';
 
-export type ClaudeWritingGrade = Omit<IELTSGradingResult, 'overall_band' | 'estimated_level' | 'word_count' | 'word_count_assessment' | 'criteria_scores'> & {
+export type LlmWritingGrade = Omit<IELTSGradingResult, 'overall_band' | 'estimated_level' | 'word_count' | 'word_count_assessment' | 'criteria_scores' | 'essay_feedback'> & {
   criteria_scores: Record<keyof CriteriaScores, Omit<CriteriaScores[keyof CriteriaScores], 'band_descriptor_summary'>>;
+  essay_feedback: EssayFeedback;
 };
 
 export function finalizeWritingGrade(
-  result: ClaudeWritingGrade,
+  result: LlmWritingGrade,
   task: TaskType,
   essayText: string,
   wordCount: number
@@ -19,7 +20,7 @@ export function finalizeWritingGrade(
   const isText = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
   const isTextList = (value: unknown) => Array.isArray(value) && value.every(isText);
   const isExcerpt = (value: unknown) => typeof value === 'string' && value.trim() !== '' && essayText.includes(value);
-  const invalidFeedback = () => new Error('Claude returned incomplete feedback. Please try grading again.');
+  const invalidFeedback = () => new Error('AI returned incomplete feedback. Please try grading again.');
 
   if (!isText(result?.summary_critique)
     || !isText(result.band_8_rewrite)
@@ -35,7 +36,7 @@ export function finalizeWritingGrade(
     const criterion = result?.criteria_scores?.[key];
     const score = criterion?.score;
     if (typeof score !== 'number' || !Number.isInteger(score) || score < 0 || score > 9) {
-      throw new Error(`Claude returned an invalid band for ${key}. Please try grading again.`);
+      throw new Error(`AI returned an invalid band for ${key}. Please try grading again.`);
     }
     if (!isText(criterion.feedback) || !isTextList(criterion.bullet_points)) {
       throw invalidFeedback();

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import Link from "next/link";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   BookOpen,
@@ -19,47 +19,47 @@ import {
   StickyNote,
   Trophy,
   User,
-} from 'lucide-react';
-import { signOut } from '@/lib/auth';
-import { ThemeToggle } from './ThemeToggle';
-import { useCurrentUser } from '@/lib/useCurrentUser';
+} from "lucide-react";
+import { signOut } from "@/lib/auth";
+import { ThemeToggle } from "./ThemeToggle";
+import { useCurrentUser } from "@/lib/useCurrentUser";
+import { usePracticeLocale } from "./PracticeLocaleProvider";
 
 export type AppTab =
-  | 'home'
-  | 'writing'
-  | 'reading'
-  | 'history'
-  | 'vocab'
-  | 'guides'
-  | 'profile'
-  | 'mistakes'
-  | 'achievements';
+  | "home"
+  | "writing"
+  | "reading"
+  | "history"
+  | "vocab"
+  | "guides"
+  | "profile"
+  | "mistakes"
+  | "achievements";
 
 interface NavbarProps {
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
   onOpenSettings: () => void;
-  onOpenAuth: (mode: 'signin' | 'signup') => void;
-  hasApiKey: boolean;
+  onOpenAuth: (mode: "signin" | "signup") => void;
 }
 
 const PRACTICE_LINKS = [
-  { id: 'reading' as const, label: 'Reading', Icon: BookOpen },
-  { href: '/listening', label: 'Listening', Icon: Headphones },
-  { href: '/speaking', label: 'Speaking', Icon: Mic },
-  { id: 'writing' as const, label: 'Writing', Icon: PenTool },
+  { id: "reading" as const, label: "Reading", Icon: BookOpen },
+  { href: "/listening", label: "Listening", Icon: Headphones },
+  { href: "/speaking", label: "Speaking", Icon: Mic },
+  { id: "writing" as const, label: "Writing", Icon: PenTool },
 ];
 
 const MAIN_LINKS = [
-  { id: 'home' as const, label: 'Overview', Icon: Home },
-  { id: 'vocab' as const, label: 'Vocabulary', Icon: Layers },
-  { id: 'guides' as const, label: 'Study guides', Icon: GraduationCap },
+  { id: "home" as const, label: "Overview", Icon: Home },
+  { id: "vocab" as const, label: "Vocabulary", Icon: Layers },
+  { id: "guides" as const, label: "Strategy", Icon: GraduationCap },
 ];
 
 const LEARNING_LINKS = [
-  { id: 'history' as const, label: 'Practice history', Icon: History },
-  { id: 'mistakes' as const, label: 'Mistake notebook', Icon: StickyNote },
-  { id: 'achievements' as const, label: 'Achievements', Icon: Trophy },
+  { id: "history" as const, label: "Lịch sử luyện tập", Icon: History },
+  { id: "mistakes" as const, label: "Sổ lỗi sai", Icon: StickyNote },
+  { id: "achievements" as const, label: "Thành tựu", Icon: Trophy },
 ];
 
 export function Navbar({
@@ -67,9 +67,9 @@ export function Navbar({
   setActiveTab,
   onOpenSettings,
   onOpenAuth,
-  hasApiKey,
 }: NavbarProps) {
   const user = useCurrentUser();
+  const { locale } = usePracticeLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const modulesRef = useRef<HTMLElement>(null);
@@ -78,11 +78,11 @@ export function Navbar({
   const practiceRef = useRef<HTMLDivElement>(null);
   const [practiceAnchor, setPracticeAnchor] = useState({ left: 0, top: 0 });
 
-  const practiceActive = activeTab === 'reading' || activeTab === 'writing';
+  const practiceActive = activeTab === "reading" || activeTab === "writing";
 
   const togglePractice = () => {
     if (!practiceOpen) {
-      const trigger = practiceRef.current?.querySelector('button');
+      const trigger = practiceRef.current?.querySelector("button");
       if (trigger) {
         const rect = trigger.getBoundingClientRect();
         setPracticeAnchor({ left: rect.left, top: rect.bottom + 8 });
@@ -94,26 +94,31 @@ export function Navbar({
   useEffect(() => {
     if (!practiceOpen) return;
     const closeOutside = (event: MouseEvent) => {
-      if (!practiceRef.current?.contains(event.target as Node)) setPracticeOpen(false);
+      if (!practiceRef.current?.contains(event.target as Node))
+        setPracticeOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setPracticeOpen(false);
         practiceRef.current
-          ?.querySelector<HTMLButtonElement>('[aria-controls="workspace-practice-menu"]')
+          ?.querySelector<HTMLButtonElement>(
+            '[aria-controls="workspace-practice-menu"]',
+          )
           ?.focus();
       }
     };
     const closeOnShift = () => setPracticeOpen(false);
-    document.addEventListener('mousedown', closeOutside);
-    document.addEventListener('keydown', closeOnEscape);
-    window.addEventListener('resize', closeOnShift);
-    modulesRef.current?.addEventListener('scroll', closeOnShift, { passive: true });
+    document.addEventListener("mousedown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnShift);
+    modulesRef.current?.addEventListener("scroll", closeOnShift, {
+      passive: true,
+    });
     return () => {
-      document.removeEventListener('mousedown', closeOutside);
-      document.removeEventListener('keydown', closeOnEscape);
-      window.removeEventListener('resize', closeOnShift);
-      modulesRef.current?.removeEventListener('scroll', closeOnShift);
+      document.removeEventListener("mousedown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnShift);
+      modulesRef.current?.removeEventListener("scroll", closeOnShift);
     };
   }, [practiceOpen]);
 
@@ -124,17 +129,19 @@ export function Navbar({
     const updateEdges = () => {
       const left = nav.scrollLeft > 1;
       const right = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 1;
-      setNavEdges((edges) => edges.left === left && edges.right === right ? edges : { left, right });
+      setNavEdges((edges) =>
+        edges.left === left && edges.right === right ? edges : { left, right },
+      );
     };
     const observer = new ResizeObserver(updateEdges);
     observer.observe(nav);
     Array.from(nav.children).forEach((link) => observer.observe(link));
-    nav.addEventListener('scroll', updateEdges, { passive: true });
+    nav.addEventListener("scroll", updateEdges, { passive: true });
     updateEdges();
 
     return () => {
       observer.disconnect();
-      nav.removeEventListener('scroll', updateEdges);
+      nav.removeEventListener("scroll", updateEdges);
     };
   }, []);
 
@@ -159,34 +166,34 @@ export function Navbar({
       if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setMenuOpen(false);
         menuRef.current
           ?.querySelector<HTMLButtonElement>(
-            '[aria-controls="workspace-account-menu"]'
+            '[aria-controls="workspace-account-menu"]',
           )
           ?.focus();
       }
     };
-    document.addEventListener('mousedown', closeOutside);
-    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener("mousedown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener('mousedown', closeOutside);
-      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener("mousedown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
     };
   }, [menuOpen]);
 
   const navigate = (tab: AppTab) => {
     setActiveTab(tab);
     setMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
   const initials = user?.name
-    .split(' ')
+    .split(" ")
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0])
-    .join('');
+    .join("");
 
   return (
     <header className="workspace-topbar">
@@ -194,7 +201,7 @@ export function Navbar({
         <button
           type="button"
           className="workspace-brand"
-          onClick={() => navigate('home')}
+          onClick={() => navigate("home")}
           aria-label="IELTS Tutor"
         >
           <span className="workspace-brand-mark">
@@ -202,8 +209,16 @@ export function Navbar({
           </span>
           <span>IELTS Tutor</span>
         </button>
-        <div className="workspace-links-wrap" data-overflow-left={navEdges.left} data-overflow-right={navEdges.right}>
-          <nav className="workspace-links min-[1024px]:overflow-x-auto" aria-label="Modules" ref={modulesRef}>
+        <div
+          className="workspace-links-wrap"
+          data-overflow-left={navEdges.left}
+          data-overflow-right={navEdges.right}
+        >
+          <nav
+            className="workspace-links min-[1024px]:overflow-x-auto"
+            aria-label="Điều hướng"
+            ref={modulesRef}
+          >
             {MAIN_LINKS.map(({ id, label, Icon }, index) => (
               <Fragment key={id}>
                 {index === 1 && (
@@ -219,33 +234,56 @@ export function Navbar({
                     >
                       <PenTool size={17} aria-hidden="true" />
                       <span>Practice</span>
-                      <ChevronDown size={14} aria-hidden="true" data-open={practiceOpen || undefined} className="workspace-practice-caret" />
+                      <ChevronDown
+                        size={14}
+                        aria-hidden="true"
+                        data-open={practiceOpen || undefined}
+                        className="workspace-practice-caret"
+                      />
                     </button>
                     {practiceOpen && (
                       <div
                         id="workspace-practice-menu"
                         className="workspace-practice-menu"
-                        style={{ left: practiceAnchor.left, top: practiceAnchor.top }}
+                        style={{
+                          left: practiceAnchor.left,
+                          top: practiceAnchor.top,
+                        }}
                       >
-                        {PRACTICE_LINKS.map(({ id, href, label, Icon }) => id ? (
-                          <button
-                            key={id}
-                            type="button"
-                            aria-current={activeTab === id ? 'page' : undefined}
-                            onClick={() => {
-                              setPracticeOpen(false);
-                              navigate(id);
-                            }}
-                          >
-                            <Icon size={16} aria-hidden="true" />
-                            {label}
-                          </button>
-                        ) : (
-                          <Link key={href} href={href}>
-                            <Icon size={16} aria-hidden="true" />
-                            {label}
-                          </Link>
-                        ))}
+                        {PRACTICE_LINKS.map(({ id, href, label, Icon }) => {
+                          const practiceLabel =
+                            locale === "vi"
+                              ? label === "Reading"
+                                ? "Luyện Đọc"
+                                : label === "Writing"
+                                  ? "Luyện Viết"
+                                  : label === "Listening"
+                                    ? "Luyện Nghe"
+                                    : "Luyện Nói"
+                              : label;
+
+                          return id ? (
+                            <button
+                              key={id}
+                              type="button"
+                              aria-current={
+                                activeTab === id ? "page" : undefined
+                              }
+                              onClick={() => {
+                                setPracticeOpen(false);
+                                navigate(id);
+                              }}
+                            >
+                              <Icon size={16} aria-hidden="true" />
+                              {practiceLabel}
+                            </button>
+                          ) : (
+                            <Link key={href} href={href}>
+                              <Icon size={16} aria-hidden="true" />
+                              {practiceLabel}
+                            </Link>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -253,7 +291,7 @@ export function Navbar({
                 <button
                   type="button"
                   className="workspace-nav-link"
-                  aria-current={activeTab === id ? 'page' : undefined}
+                  aria-current={activeTab === id ? "page" : undefined}
                   onClick={() => navigate(id)}
                 >
                   <Icon size={17} aria-hidden="true" />
@@ -269,17 +307,10 @@ export function Navbar({
             <>
               <button
                 type="button"
-                className="workspace-signin"
-                onClick={() => onOpenAuth('signin')}
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
                 className="workspace-signup"
-                onClick={() => onOpenAuth('signup')}
+                onClick={() => onOpenAuth("signup")}
               >
-                Get started <ArrowUpRight size={15} aria-hidden="true" />
+                LOG IN <ArrowUpRight size={15} aria-hidden="true" />
               </button>
             </>
           )}
@@ -287,9 +318,9 @@ export function Navbar({
             <button
               type="button"
               className={
-                user ? 'workspace-account-trigger' : 'workspace-more-trigger'
+                user ? "workspace-account-trigger" : "workspace-more-trigger"
               }
-              aria-label={user ? 'Account menu' : 'More options'}
+              aria-label={user ? "Menu tài khoản" : "Tùy chọn khác"}
               aria-expanded={menuOpen}
               aria-controls="workspace-account-menu"
               onClick={() => setMenuOpen((open) => !open)}
@@ -312,7 +343,7 @@ export function Navbar({
                     </span>
                   )}
                   <span className="workspace-account-name">
-                    {user.name.split(' ')[0]}
+                    {user.name.split(" ")[0]}
                   </span>
                   <ChevronDown size={14} aria-hidden="true" />
                 </>
@@ -331,9 +362,9 @@ export function Navbar({
                     <span>{user.email}</span>
                   </div>
                 )}
-                <button type="button" onClick={() => navigate('profile')}>
+                <button type="button" onClick={() => navigate("profile")}>
                   <User size={16} aria-hidden="true" />
-                  Your profile
+                  Hồ sơ của bạn
                 </button>
                 {LEARNING_LINKS.map(({ id, label, Icon }) => (
                   <button key={id} type="button" onClick={() => navigate(id)}>
@@ -349,16 +380,7 @@ export function Navbar({
                   }}
                 >
                   <Settings2 size={16} aria-hidden="true" />
-                  Settings
-                  <span
-                    className={
-                      hasApiKey
-                        ? 'workspace-connection is-connected'
-                        : 'workspace-connection'
-                    }
-                    aria-hidden="true"
-                    title={hasApiKey ? 'AI connected' : 'AI not connected'}
-                  />
+                  Cấu hình AI
                 </button>
                 {user && (
                   <button
@@ -369,13 +391,28 @@ export function Navbar({
                     }}
                   >
                     <LogOut size={16} aria-hidden="true" />
-                    Sign out
+                    Đăng xuất
                   </button>
                 )}
               </div>
             )}
           </div>
         </div>
+      </div>
+      <div className="workspace-ticker" aria-label="Băng chủ đề luyện thi">
+        <span>READING</span>
+        <b>✦</b>
+        <span>WRITING</span>
+        <b>✦</b>
+        <span>LISTENING</span>
+        <b>✦</b>
+        <span>SPEAKING</span>
+        <b>✦</b>
+        <span>BAND 7+</span>
+        <b>✦</b>
+        <span>ONE STEP EVERY DAY</span>
+        <b>✦</b>
+        <span>VOCABULARY</span>
       </div>
     </header>
   );

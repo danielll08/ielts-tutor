@@ -1,6 +1,6 @@
 # IELTS Tutor - Computer-Delivered IELTS Simulation & AI Examiner
 
-A state-of-the-art IELTS preparation and assessment platform simulating the official Computer-Delivered IELTS (CD-IELTS) testing environment. Powered by Anthropic's **Claude Sonnet 5.5** with **Adaptive Thinking (Effort: xhigh)** for rigorous, examiner-standard evaluation.
+A state-of-the-art IELTS preparation and assessment platform simulating the official Computer-Delivered IELTS (CD-IELTS) testing environment. AI feedback uses an OpenAI-compatible server-side provider, with separate fast and high-quality model routing.
 
 ---
 
@@ -19,9 +19,10 @@ A state-of-the-art IELTS preparation and assessment platform simulating the offi
 
 ### 3. Writing Module & AI Feedback
 - **Task 1 & Task 2 Catalog**: Extensive library of Academic and General Training prompts.
-- **Band 0–9 rubric**: Claude uses task-specific Task Achievement or Task Response descriptors and shared descriptors for Coherence & Cohesion, Lexical Resource, and Grammatical Range & Accuracy. The rubric summarises the [IELTS Writing band descriptors](https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf).
+- **Band 0–9 rubric**: The AI uses task-specific Task Achievement or Task Response descriptors and shared descriptors for Coherence & Cohesion, Lexical Resource, and Grammatical Range & Accuracy. The rubric summarises the [IELTS Writing band descriptors](https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf).
 - **Task band estimate**: The API weights the four criterion scores equally and rounds their mean to the nearest half band. It reports the word count against the task minimum. Feedback explains how the evidence supports each criterion score and what limits the next band.
 - **Corrections and model rewrite**: Corrections and highlights use excerpts from the submitted answer. The rewrite illustrates improvements in the appropriate task format.
+- **Grammar and vocabulary feedback**: Structured Vietnamese explanations, clickable exact-span corrections, and vocabulary upgrades. Repeated requests are served from a bounded in-memory cache.
 
 ### 4. Submission & Progress History
 - Local persistent storage keeping track of past test sessions, band scores, and examiner feedback.
@@ -32,7 +33,7 @@ A state-of-the-art IELTS preparation and assessment platform simulating the offi
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) v18+ installed.
-- (Optional) Anthropic Claude API Key for AI evaluation.
+- A provider endpoint and API key that support the OpenAI Chat Completions API.
 
 ### Installation
 
@@ -47,11 +48,21 @@ npm install
 
 ### Environment Configuration
 
-Create a `.env.local` file in the root directory:
+Copy `.env.local.example` to `.env.local` in the project root and set:
 ```env
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
+LLM_API_KEY=your_provider_api_key
+LLM_BASE_URL=https://api.openai.com/v1
+MODEL_FAST=gpt-4o-mini
+MODEL_SMART=gpt-4o
 ```
-*(Alternatively, enter your API Key directly in the web UI settings modal; keys are securely stored in your local browser storage).*
+
+The provider key is used only by server routes. Never expose it through a `NEXT_PUBLIC_` variable or enter it in the browser. For another OpenAI-compatible provider, change the base URL and model names; for example, use the provider's compatible endpoint for DeepSeek, OpenRouter, Gemini, or a local Ollama server. Restart the development server after changing environment variables.
+
+Example compatible endpoints (choose model IDs supported by that provider):
+- Gemini: `https://generativelanguage.googleapis.com/v1beta/openai/`
+- DeepSeek: `https://api.deepseek.com/v1`
+- OpenRouter: `https://openrouter.ai/api/v1`
+- Ollama: `http://localhost:11434/v1` (a local placeholder value such as `ollama` can be used for `LLM_API_KEY`)
 
 ### Running the Development Server
 
@@ -67,7 +78,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 - **Framework**: [Next.js](https://nextjs.org/) 14 (App Router)
 - **Styling**: Tailwind CSS & Lucide Icons
-- **AI Engine**: Anthropic Claude 3.5 Sonnet / Claude Sonnet 5.5 with adaptive thinking
+- **AI Engine**: OpenAI-compatible Chat Completions API (fast/smart models configured via environment)
 - **Language**: TypeScript (Strict typing)
 
 ---

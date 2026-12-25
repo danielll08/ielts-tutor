@@ -24,9 +24,9 @@ interface ProfileViewProps {
 const BAND_OPTIONS = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
 
 const inputClass =
-  'h-11 w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-sm text-[#3c3c3c] placeholder:text-[#8a8a8a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#60a5fa] transition-colors';
+  'h-11 w-full rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface)] px-3.5 text-sm text-[var(--ui-heading)] placeholder:text-[var(--ui-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--ui-accent)]/20 focus:border-[var(--ui-accent)] transition-colors';
 
-const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b6b6b] mb-1.5';
+const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ui-muted)] mb-1.5';
 
 const initialsFor = (name: string) =>
   name
@@ -62,10 +62,11 @@ const GoogleGIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }
   </svg>
 );
 
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const levelLabel = (level: 'beginner' | 'intermediate' | 'advanced') =>
+  ({ beginner: 'Cơ bản', intermediate: 'Trung cấp', advanced: 'Nâng cao' })[level];
 
 const focusLabel = (focus: 'reading' | 'writing' | 'both') =>
-  focus === 'both' ? 'Reading & Writing' : capitalize(focus);
+  focus === 'both' ? 'Đọc & Viết' : focus === 'reading' ? 'Đọc' : 'Viết';
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   readingHistory,
@@ -114,11 +115,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="workspace-empty-icon">
             <UserCircle size={24} aria-hidden="true" />
           </div>
-          <h1 className="mt-4 font-display text-3xl font-semibold text-[#3c3c3c]">
-            Sign in to see your profile
+          <h1 className="mt-4 font-display text-3xl font-semibold text-[var(--ui-heading)]">
+            Đăng nhập để xem hồ sơ
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#6b6b6b]">
-            Keep your target band, exam date and study goal together on this device.
+          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--ui-muted)]">
+            Lưu band mục tiêu, ngày thi và kế hoạch học trên thiết bị này.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -126,14 +127,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onClick={() => onOpenAuth('signin')}
               className="study-button study-button--primary"
             >
-              Sign in
+              Đăng nhập
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth('signup')}
               className="study-button study-button--quiet"
             >
-              Create account
+              Tạo tài khoản
             </button>
           </div>
         </section>
@@ -145,7 +146,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     const date = new Date(user.createdAt);
     return Number.isNaN(date.getTime())
       ? ''
-      : date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      : date.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
   })();
 
   const isGoogleAccount = user.authProvider === 'google';
@@ -188,7 +189,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setSaved(true);
       window.setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Could not save your profile.');
+      setSaveError(err instanceof Error ? err.message : 'Không thể lưu hồ sơ.');
     }
   };
 
@@ -198,7 +199,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setPasswordSaved(false);
 
     if (newPassword !== confirmPassword) {
-      setPasswordError('New passwords do not match.');
+      setPasswordError('Mật khẩu mới không khớp.');
       return;
     }
 
@@ -212,7 +213,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       window.setTimeout(() => setPasswordSaved(false), 2000);
     } catch (err) {
       setPasswordError(
-        err instanceof Error ? err.message : 'Could not update your password. Please try again.'
+        err instanceof Error ? err.message : 'Không thể cập nhật mật khẩu. Vui lòng thử lại.'
       );
     } finally {
       setPasswordSaving(false);
@@ -228,7 +229,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setDeleteOpen(false);
     } catch (err) {
       setDeleteError(
-        err instanceof Error ? err.message : 'Could not delete your account. Please try again.'
+        err instanceof Error ? err.message : 'Không thể xóa tài khoản. Vui lòng thử lại.'
       );
     } finally {
       setDeleting(false);
@@ -239,7 +240,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Cover + identity */}
       <section>
-        <div className="h-36 rounded-3xl bg-gradient-to-br from-[#1e40af] via-[#9a5a3a] to-[#60a5fa]" />
+        <div className="h-36 rounded-3xl bg-[var(--ui-accent-deep,var(--ui-accent))]" />
         <div className="px-2 sm:px-6">
           <div className="-mt-12 flex items-end gap-4">
             {user.picture ? (
@@ -247,11 +248,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 src={user.picture}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="w-24 h-24 rounded-full object-cover ring-4 ring-[#f7f9fc] flex-shrink-0"
+                className="w-24 h-24 rounded-full object-cover ring-4 ring-[var(--ui-subtle)] flex-shrink-0"
               />
             ) : (
               <span
-                className="w-24 h-24 rounded-full ring-4 ring-[#f7f9fc] text-white text-2xl font-bold flex items-center justify-center flex-shrink-0"
+                className="w-24 h-24 rounded-full ring-4 ring-[var(--ui-subtle)] text-white text-2xl font-bold flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: user.avatarColor }}
               >
                 {initialsFor(user.name)}
@@ -260,24 +261,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
 
           <div className="mt-3">
-            <h1 className="font-display text-3xl font-semibold text-[#3c3c3c]">{user.name}</h1>
-            <p className="text-sm text-[#8a8a8a]">{user.email}</p>
-            {memberSince && <p className="mt-1 text-xs text-[#8a8a8a]">Member since {memberSince}</p>}
+            <h1 className="font-display text-3xl font-semibold text-[var(--ui-heading)]">{user.name}</h1>
+            <p className="text-sm text-[var(--ui-muted)]">{user.email}</p>
+            {memberSince && <p className="mt-1 text-xs text-[var(--ui-muted)]">Thành viên từ {memberSince}</p>}
 
             <div className="mt-3 flex flex-wrap gap-2">
               {user.profile.targetBand !== null && (
-                <span className="px-2.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-bold text-[#1d4ed8]">
-                  Target band {user.profile.targetBand.toFixed(1)}
+                <span className="px-2.5 py-1 rounded-full bg-[var(--ui-tint)] border border-[var(--ui-accent)] text-[11px] font-bold text-[var(--ui-accent)]">
+                  Band mục tiêu {user.profile.targetBand.toFixed(1)}
                 </span>
               )}
               {user.profile.level && (
-                <span className="px-2.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-bold text-[#1d4ed8]">
-                  Level: {capitalize(user.profile.level)}
+                <span className="px-2.5 py-1 rounded-full bg-[var(--ui-tint)] border border-[var(--ui-accent)] text-[11px] font-bold text-[var(--ui-accent)]">
+                  Trình độ: {levelLabel(user.profile.level)}
                 </span>
               )}
               {user.profile.focus && (
-                <span className="px-2.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[11px] font-bold text-[#1d4ed8]">
-                  Focus: {focusLabel(user.profile.focus)}
+                <span className="px-2.5 py-1 rounded-full bg-[var(--ui-tint)] border border-[var(--ui-accent)] text-[11px] font-bold text-[var(--ui-accent)]">
+                  Ưu tiên: {focusLabel(user.profile.focus)}
                 </span>
               )}
             </div>
@@ -291,73 +292,73 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           user.profile.examDate ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
         }`}
       >
-        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
-          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
+        <div className="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-4">
+          <p className="font-display text-3xl font-semibold text-[var(--ui-heading)] tabular-nums">
             {readingHistory.length}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
-            Reading tests
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ui-muted)]">
+            Bài Đọc
           </p>
         </div>
-        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
-          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
+        <div className="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-4">
+          <p className="font-display text-3xl font-semibold text-[var(--ui-heading)] tabular-nums">
             {writingHistory.length}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
-            Writing tasks
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ui-muted)]">
+            Bài Viết
           </p>
         </div>
-        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
-          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
+        <div className="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-4">
+          <p className="font-display text-3xl font-semibold text-[var(--ui-heading)] tabular-nums">
             {bestReading === null ? '–' : `${bestReading}%`}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
-            Best reading accuracy
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ui-muted)]">
+            Độ chính xác Đọc cao nhất
           </p>
         </div>
-        <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4">
-          <p className="font-display text-3xl font-semibold text-[#3c3c3c] tabular-nums">
+        <div className="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-4">
+          <p className="font-display text-3xl font-semibold text-[var(--ui-heading)] tabular-nums">
             {bestWriting === null ? '–' : bestWriting.toFixed(1)}
           </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a8a8a]">
-            Best writing band
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ui-muted)]">
+            Band Viết cao nhất
           </p>
         </div>
         {user.profile.examDate && daysToExam !== null && (
-          <div className="rounded-2xl border border-[#bfdbfe] bg-[#eff6ff] p-4">
-            <p className="font-display text-3xl font-semibold text-[#1d4ed8] tabular-nums">
-              {daysToExam >= 0 ? daysToExam : 'Passed'}
+          <div className="rounded-2xl border border-[var(--ui-accent)] bg-[var(--ui-tint)] p-4">
+            <p className="font-display text-3xl font-semibold text-[var(--ui-accent)] tabular-nums">
+              {daysToExam >= 0 ? daysToExam : 'Đã qua'}
             </p>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#1d4ed8]/70">
-              Days until exam
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ui-accent)]/70">
+              Ngày đến kỳ thi
             </p>
           </div>
         )}
       </section>
 
       {/* Study plan */}
-      <section className="rounded-3xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-7">
+      <section className="rounded-3xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-[#3c3c3c]">Study plan</h2>
-            <p className="mt-1 text-sm text-[#8a8a8a]">
-              Keep your target and daily rhythm up to date.
+            <h2 className="font-display text-2xl font-semibold text-[var(--ui-heading)]">Kế hoạch học tập</h2>
+            <p className="mt-1 text-sm text-[var(--ui-muted)]">
+              Cập nhật mục tiêu và nhịp độ học mỗi ngày.
             </p>
           </div>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={onGoHistory}
-              className="text-xs font-bold text-[#8a8a8a] hover:text-[#3c3c3c] transition-colors cursor-pointer"
+              className="text-xs font-bold text-[var(--ui-muted)] hover:text-[var(--ui-heading)] transition-colors cursor-pointer"
             >
-              View records
+              Xem lịch sử
             </button>
             <button
               type="button"
               onClick={onRestartOnboarding}
-              className="text-xs font-bold text-[#1d4ed8] hover:underline cursor-pointer whitespace-nowrap"
+              className="text-xs font-bold text-[var(--ui-accent)] hover:underline cursor-pointer whitespace-nowrap"
             >
-              Redo onboarding
+              Thiết lập lại kế hoạch
             </button>
           </div>
         </div>
@@ -365,7 +366,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <form className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4" onSubmit={handleSave}>
           <div>
             <label htmlFor="profile-name" className={labelClass}>
-              Full name
+              Họ và tên
             </label>
             <input
               id="profile-name"
@@ -379,7 +380,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           <div>
             <label htmlFor="profile-band" className={labelClass}>
-              Target band
+              Band mục tiêu
             </label>
             <select
               id="profile-band"
@@ -387,7 +388,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onChange={(event) => setBand(event.target.value)}
               className={inputClass}
             >
-              <option value="">Not set</option>
+              <option value="">Chưa đặt</option>
               {BAND_OPTIONS.map((option) => (
                 <option key={option} value={option}>
                   {option.toFixed(1)}
@@ -398,7 +399,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           <div>
             <label htmlFor="profile-exam-date" className={labelClass}>
-              Exam date
+              Ngày thi
             </label>
             <input
               id="profile-exam-date"
@@ -411,7 +412,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           <div>
             <label htmlFor="profile-level" className={labelClass}>
-              Current level
+              Trình độ hiện tại
             </label>
             <select
               id="profile-level"
@@ -419,16 +420,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onChange={(event) => setLevel(event.target.value)}
               className={inputClass}
             >
-              <option value="">Not set</option>
-              <option value="beginner">Beginner (≈ band 4–5)</option>
-              <option value="intermediate">Intermediate (≈ band 5.5–6.5)</option>
-              <option value="advanced">Advanced (band 7+)</option>
+              <option value="">Chưa đặt</option>
+              <option value="beginner">Cơ bản (≈ band 4–5)</option>
+              <option value="intermediate">Trung cấp (≈ band 5.5–6.5)</option>
+              <option value="advanced">Nâng cao (band 7+)</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="profile-focus" className={labelClass}>
-              Focus
+              Kỹ năng ưu tiên
             </label>
             <select
               id="profile-focus"
@@ -436,16 +437,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onChange={(event) => setFocus(event.target.value)}
               className={inputClass}
             >
-              <option value="">Not set</option>
-              <option value="reading">Reading</option>
-              <option value="writing">Writing</option>
-              <option value="both">Both</option>
+              <option value="">Chưa đặt</option>
+              <option value="reading">Đọc</option>
+              <option value="writing">Viết</option>
+              <option value="both">Cả hai</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="profile-goal" className={labelClass}>
-              Daily goal
+              Mục tiêu mỗi ngày
             </label>
             <select
               id="profile-goal"
@@ -453,16 +454,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onChange={(event) => setDailyGoal(event.target.value)}
               className={inputClass}
             >
-              <option value="1">1 test per day</option>
-              <option value="2">2 tests per day</option>
-              <option value="3">3 tests per day</option>
+              <option value="1">1 bài mỗi ngày</option>
+              <option value="2">2 bài mỗi ngày</option>
+              <option value="3">3 bài mỗi ngày</option>
             </select>
           </div>
 
           {saveError && (
             <div
               role="alert"
-              className="sm:col-span-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+              className="sm:col-span-2 rounded-xl border border-[var(--ui-danger)] bg-[var(--ui-danger-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--ui-danger)]"
             >
               {saveError}
             </div>
@@ -471,14 +472,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="sm:col-span-2 flex items-center gap-3">
             <button
               type="submit"
-              className="h-10 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition-colors cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[var(--ui-accent)] hover:bg-[var(--ui-accent)] text-white text-sm font-bold transition-colors cursor-pointer"
             >
-              Save changes
+              Lưu thay đổi
             </button>
             {saved && (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--ui-success)]">
                 <CheckCircle2 className="w-4 h-4" />
-                Saved
+                Đã lưu
               </span>
             )}
           </div>
@@ -486,28 +487,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </section>
 
       {/* Security */}
-      <section className="rounded-3xl border border-[#e5e7eb] bg-[#ffffff] p-6 sm:p-7">
-        <h2 className="font-display text-2xl font-semibold text-[#3c3c3c]">Security</h2>
+      <section className="rounded-3xl border border-[var(--ui-line)] bg-[var(--ui-surface)] p-6 sm:p-7">
+        <h2 className="font-display text-2xl font-semibold text-[var(--ui-heading)]">Bảo mật</h2>
         {isGoogleAccount ? (
           <>
-            <p className="mt-1 text-sm text-[#8a8a8a]">
-              Your sign-in is managed by Google.
+            <p className="mt-1 text-sm text-[var(--ui-muted)]">
+              Thông tin đăng nhập của bạn được Google quản lý.
             </p>
-            <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#e5e7eb] bg-[#f7f9fc] px-4 py-3 text-sm font-semibold text-[#3c3c3c]">
+            <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-subtle)] px-4 py-3 text-sm font-semibold text-[var(--ui-heading)]">
               <GoogleGIcon />
-              You sign in with Google.
+              Bạn đang đăng nhập bằng Google.
             </div>
           </>
         ) : (
           <>
-            <p className="mt-1 text-sm text-[#8a8a8a]">
-              Change the password for this local account.
+            <p className="mt-1 text-sm text-[var(--ui-muted)]">
+              Đổi mật khẩu cho tài khoản trên thiết bị này.
             </p>
 
             <form className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3" onSubmit={handleChangePassword}>
               <div>
                 <label htmlFor="security-current" className={labelClass}>
-                  Current password
+                  Mật khẩu hiện tại
                 </label>
                 <input
                   id="security-current"
@@ -520,7 +521,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
               <div>
                 <label htmlFor="security-new" className={labelClass}>
-                  New password
+                  Mật khẩu mới
                 </label>
                 <input
                   id="security-new"
@@ -533,7 +534,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
               <div>
                 <label htmlFor="security-confirm" className={labelClass}>
-                  Confirm new password
+                  Xác nhận mật khẩu mới
                 </label>
                 <input
                   id="security-confirm"
@@ -548,7 +549,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {passwordError && (
                 <div
                   role="alert"
-                  className="sm:col-span-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+                  className="sm:col-span-3 rounded-xl border border-[var(--ui-danger)] bg-[var(--ui-danger-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--ui-danger)]"
                 >
                   {passwordError}
                 </div>
@@ -558,14 +559,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="submit"
                   disabled={passwordSaving}
-                  className="h-10 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="h-10 px-5 rounded-xl bg-[var(--ui-accent)] hover:bg-[var(--ui-accent)] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {passwordSaving ? 'Updating…' : 'Update password'}
+                  {passwordSaving ? 'Đang cập nhật…' : 'Cập nhật mật khẩu'}
                 </button>
                 {passwordSaved && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--ui-success)]">
                     <CheckCircle2 className="w-4 h-4" />
-                    Password updated
+                    Đã cập nhật mật khẩu
                   </span>
                 )}
               </div>
@@ -575,20 +576,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </section>
 
       {/* Danger zone */}
-      <section className="rounded-3xl border border-rose-200 bg-[#ffffff] p-6 sm:p-7">
-        <h2 className="font-display text-2xl font-semibold text-rose-800">Danger zone</h2>
-        <p className="mt-1 text-sm text-[#8a8a8a]">
-          Sign out of this device or remove your local account.
+      <section className="rounded-3xl border border-[var(--ui-danger)] bg-[var(--ui-surface)] p-6 sm:p-7">
+        <h2 className="font-display text-2xl font-semibold text-[var(--ui-danger)]">Khu vực nguy hiểm</h2>
+        <p className="mt-1 text-sm text-[var(--ui-muted)]">
+          Đăng xuất khỏi thiết bị này hoặc xóa tài khoản cục bộ.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => signOut()}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[#cfd4da] text-[#3c3c3c] hover:bg-[#3c3c3c] hover:text-white text-sm font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[var(--ui-field-line)] text-[var(--ui-heading)] hover:bg-[var(--ui-heading)] hover:text-white text-sm font-bold transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
-            Sign out
+            Đăng xuất
           </button>
           {!deleteOpen && (
             <button
@@ -597,42 +598,42 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 setDeleteOpen(true);
                 setDeleteError(null);
               }}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-sm font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[var(--ui-danger)] text-[var(--ui-danger)] hover:bg-[var(--ui-danger-tint)] text-sm font-bold transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
-              Delete account
+              Xóa tài khoản
             </button>
           )}
         </div>
 
         {deleteOpen && (
-          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4">
-            <p className="text-xs font-semibold text-rose-800">
+          <div className="mt-4 rounded-2xl border border-[var(--ui-danger)] bg-[var(--ui-danger-tint)] p-4">
+            <p className="text-xs font-semibold text-[var(--ui-danger)]">
               {isGoogleAccount
-                ? 'Type your email to confirm.'
-                : 'Confirm with your password to delete this account.'}
+                ? 'Nhập email để xác nhận.'
+                : 'Nhập mật khẩu để xác nhận xóa tài khoản.'}
             </p>
             <div className="mt-3 flex flex-col sm:flex-row gap-2">
               <input
                 type={isGoogleAccount ? 'email' : 'password'}
                 value={deleteConfirm}
                 onChange={(event) => setDeleteConfirm(event.target.value)}
-                placeholder={isGoogleAccount ? user.email : 'Your password'}
+                placeholder={isGoogleAccount ? user.email : 'Mật khẩu'}
                 autoComplete={isGoogleAccount ? 'email' : 'current-password'}
                 aria-label={
                   isGoogleAccount
-                    ? 'Email to confirm account deletion'
-                    : 'Password to confirm account deletion'
+                    ? 'Email xác nhận xóa tài khoản'
+                    : 'Mật khẩu xác nhận xóa tài khoản'
                 }
-                className={`${inputClass} bg-white`}
+                className={`${inputClass} bg-[var(--ui-surface)]`}
               />
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting || !deleteConfirm}
-                className="h-11 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                className="h-11 px-4 rounded-xl bg-[var(--ui-danger)] hover:bg-[var(--ui-danger)] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                {deleting ? 'Deleting…' : 'Delete account'}
+                {deleting ? 'Đang xóa…' : 'Xóa tài khoản'}
               </button>
               <button
                 type="button"
@@ -641,28 +642,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   setDeleteConfirm('');
                   setDeleteError(null);
                 }}
-                className="h-11 px-4 rounded-xl text-sm font-semibold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer whitespace-nowrap"
+                className="h-11 px-4 rounded-xl text-sm font-semibold text-[var(--ui-danger)] hover:bg-[var(--ui-danger-tint)] transition-colors cursor-pointer whitespace-nowrap"
               >
-                Cancel
+                Hủy
               </button>
             </div>
 
             {deleteError && (
-              <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs font-medium text-rose-700">
+              <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[var(--ui-danger)]">
                 <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
                 {deleteError}
               </p>
             )}
 
-            <p className="mt-2 text-[11px] text-rose-600">
-              Your practice history stays on this device.
+            <p className="mt-2 text-[11px] text-[var(--ui-danger)]">
+              Lịch sử luyện tập vẫn được lưu trên thiết bị này.
             </p>
           </div>
         )}
       </section>
 
-      <p className="text-center text-[11px] text-[#8a8a8a]">
-        Accounts are stored locally in this browser.
+      <p className="text-center text-[11px] text-[var(--ui-muted)]">
+        Tài khoản được lưu cục bộ trong trình duyệt này.
       </p>
     </div>
   );

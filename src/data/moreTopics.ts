@@ -338,7 +338,7 @@ export const MORE_TOPICS: IELTSTopic[] = [
   {
     id: 't1-general-neighbour-noise',
     imageUrl: '/images/library/neighbour-noise.webp',
-    imageAlt: 'An architect reviewing building plans at a desk',
+    imageAlt: 'A person reviewing renovation plans at a desk',
     title: 'Letter to a Neighbour About Renovation Noise',
     category: 'Community & Housing',
     type: 'task1_general',

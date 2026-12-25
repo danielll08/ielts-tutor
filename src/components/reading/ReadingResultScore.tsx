@@ -8,19 +8,28 @@ const academicBandThresholds = [
   [6, 3], [4, 2.5],
 ];
 
-export function ReadingResultScore({ result }: { result: ReadingEvaluationResult }) {
+export function ReadingResultScore({
+  result,
+  locale,
+}: {
+  result: ReadingEvaluationResult;
+  locale: 'vi' | 'en';
+}) {
   const projectedScore = Math.round(40 * result.correctAnswers / Math.max(1, result.totalQuestions));
   const band = academicBandThresholds.find(([minimum]) => projectedScore >= minimum)?.[1]
     ?? (projectedScore > 0 ? 2 : 0);
+  const labels = locale === 'vi'
+    ? { correct: 'Số câu đúng', band: 'Band Reading ước tính' }
+    : { correct: 'Correct answers', band: 'Estimated Reading band' };
 
   return (
     <div className="reading-result-scores">
       <div>
-        <span>Correct answers</span>
+        <span>{labels.correct}</span>
         <strong>{result.correctAnswers}<small> / {result.totalQuestions}</small></strong>
       </div>
       <div>
-        <span>Estimated Academic band</span>
+        <span>{labels.band}</span>
         <strong>{band.toFixed(1)}</strong>
       </div>
     </div>

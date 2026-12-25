@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -15,58 +15,67 @@ import {
   Zap,
   CalendarDays,
   GraduationCap,
+  Headphones,
   Layers,
   AlertTriangle,
+  Mic,
+  Lock,
   X,
-} from 'lucide-react';
-import { SubmissionHistoryItem } from '@/types/ielts';
-import { ReadingSubmissionHistoryItem } from '@/types/reading';
-import { useCurrentUser } from '@/lib/useCurrentUser';
-import { LessonCover } from './LessonCover';
-import { DEFAULT_READING_PASSAGES } from '@/data/defaultReading';
-import { DEFAULT_TOPICS } from '@/data/defaultTopics';
+} from "lucide-react";
+import { SubmissionHistoryItem } from "@/types/ielts";
+import { ReadingSubmissionHistoryItem } from "@/types/reading";
+import { useCurrentUser } from "@/lib/useCurrentUser";
+import { LessonCover } from "./LessonCover";
+import { DEFAULT_READING_PASSAGES } from "@/data/defaultReading";
+import { DEFAULT_TOPICS } from "@/data/defaultTopics";
+import { LISTENING_TESTS } from "@/data/listening";
+import { SPEAKING_TOPICS } from "@/data/speaking";
 import {
   Achievement,
   computeAchievements,
   getSeenAchievements,
   loadAchievementData,
   saveSeenAchievements,
-} from '@/lib/achievements';
-import { getLatestReadingDraft, isReadingDraftExpired } from '@/lib/readingDrafts';
-import { getMistakes, getReviewed } from '@/lib/mistakes';
-import { ACHIEVEMENT_TONES, AchievementIcon } from './AchievementsView';
+} from "@/lib/achievements";
+import {
+  getLatestReadingDraft,
+  isReadingDraftExpired,
+} from "@/lib/readingDrafts";
+import { getMistakes, getReviewed } from "@/lib/mistakes";
+import { ACHIEVEMENT_TONES, AchievementIcon } from "./AchievementsView";
 
-const TARGET_BAND_KEY = 'ielts_target_band';
-const EXAM_DATE_KEY = 'ielts_exam_date';
+const TARGET_BAND_KEY = "ielts_target_band";
+const EXAM_DATE_KEY = "ielts_exam_date";
 
 // Weekly targets by time left before the exam
 const planFor = (daysLeft: number | null) => {
   if (daysLeft !== null && daysLeft <= 7)
     return {
-      phase: 'Final week',
+      phase: "Tuần cuối",
       reading: 5,
       writing: 2,
-      tip: 'One timed passage a day, two full Task 2 essays, and rest the day before.',
+      tip: "Mỗi ngày làm một bài Đọc có tính giờ, viết hai bài Task 2 và nghỉ ngơi vào ngày trước kỳ thi.",
     };
   if (daysLeft !== null && daysLeft <= 30)
     return {
-      phase: 'Exam month',
+      phase: "Tháng trước kỳ thi",
       reading: 4,
       writing: 3,
-      tip: 'Mostly timed practice now. Review every wrong answer and keep flashcards daily.',
+      tip: "Ưu tiên luyện có tính giờ, xem lại từng câu sai và ôn thẻ từ vựng mỗi ngày.",
     };
   return {
-    phase: 'Foundation',
+    phase: "Củng cố nền tảng",
     reading: 3,
     writing: 2,
-    tip: 'Learn each question type untimed first, then build speed.',
+    tip: "Làm quen từng dạng câu hỏi không giới hạn thời gian trước, sau đó tăng dần tốc độ.",
   };
 };
 const BAND_OPTIONS = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
+const VIETNAMESE_WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 // Raw score (out of 40) -> band conversion tables, lowest raw score for each band
 const RAW_SCORE_TABLES: Record<
-  'listening' | 'reading_ac' | 'reading_gt',
+  "listening" | "reading_ac" | "reading_gt",
   [number, number][]
 > = {
   listening: [
@@ -132,6 +141,8 @@ interface DashboardProps {
   writingHistory: SubmissionHistoryItem[];
   onGoReading: () => void;
   onStartReading: (passageId: string, timed: boolean) => void;
+  onGoListening: () => void;
+  onGoSpeaking: () => void;
   onGoWriting: () => void;
   onGoHistory: () => void;
   onGoVocab: () => void;
@@ -145,6 +156,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   writingHistory,
   onGoReading,
   onStartReading,
+  onGoListening,
+  onGoSpeaking,
   onGoWriting,
   onGoHistory,
   onGoVocab,
@@ -153,7 +166,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onGoMistakes,
 }) => {
   const user = useCurrentUser();
-  const [readingDraft, setReadingDraft] = useState<ReturnType<typeof getLatestReadingDraft>>(null);
+  const [readingDraft, setReadingDraft] =
+    useState<ReturnType<typeof getLatestReadingDraft>>(null);
   useEffect(() => {
     setReadingDraft(getLatestReadingDraft());
   }, []);
@@ -161,17 +175,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const draftDeadline = readingDraft?.draft.deadlineAt;
   useEffect(() => {
     if (draftDeadline === undefined) return;
-    const timer = window.setTimeout(() => setReadingNow(Date.now()), Math.max(0, draftDeadline - Date.now()));
+    const timer = window.setTimeout(
+      () => setReadingNow(Date.now()),
+      Math.max(0, draftDeadline - Date.now()),
+    );
     return () => window.clearTimeout(timer);
   }, [draftDeadline]);
-  const expiredDraft = readingDraft && isReadingDraftExpired(readingDraft.draft, readingNow);
-  const starterPassage = DEFAULT_READING_PASSAGES.find(({ difficulty }) => difficulty === 'Passage 1 (Easy)') ?? DEFAULT_READING_PASSAGES[0];
+  const expiredDraft =
+    readingDraft && isReadingDraftExpired(readingDraft.draft, readingNow);
+  const starterPassage =
+    DEFAULT_READING_PASSAGES.find(
+      ({ difficulty }) => difficulty === "Passage 1 (Easy)",
+    ) ?? DEFAULT_READING_PASSAGES[0];
 
   const [targetBand, setTargetBand] = useState(7);
   const [calcTable, setCalcTable] =
-    useState<keyof typeof RAW_SCORE_TABLES>('reading_ac');
+    useState<keyof typeof RAW_SCORE_TABLES>("reading_ac");
   const [rawScore, setRawScore] = useState(30);
-  const [examDate, setExamDate] = useState('');
+  const [examDate, setExamDate] = useState("");
   const [skillBands, setSkillBands] = useState({
     listening: 6.5,
     reading: 7,
@@ -183,9 +204,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
     try {
       const saved = Number(localStorage.getItem(TARGET_BAND_KEY));
       if (BAND_OPTIONS.includes(saved)) setTargetBand(saved);
-      setExamDate(localStorage.getItem(EXAM_DATE_KEY) || '');
+      setExamDate(localStorage.getItem(EXAM_DATE_KEY) || "");
     } catch (e) {
-      console.error('Failed to load target band:', e);
+      console.error("Failed to load target band:", e);
     }
   }, []);
 
@@ -207,7 +228,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // New-badge toast: announce badges unlocked since the last visit to Home, then remember them
   useEffect(() => {
     const unlocked = computeAchievements(loadAchievementData()).filter(
-      (b) => b.unlocked
+      (b) => b.unlocked,
     );
     const seen = getSeenAchievements();
     const fresh = unlocked.filter((b) => !seen.has(b.id));
@@ -227,7 +248,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     try {
       localStorage.setItem(TARGET_BAND_KEY, String(band));
     } catch (e) {
-      console.error('Failed to save target band:', e);
+      console.error("Failed to save target band:", e);
     }
   };
 
@@ -237,7 +258,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       if (value) localStorage.setItem(EXAM_DATE_KEY, value);
       else localStorage.removeItem(EXAM_DATE_KEY);
     } catch (e) {
-      console.error('Failed to save exam date:', e);
+      console.error("Failed to save exam date:", e);
     }
   };
 
@@ -245,18 +266,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const activity = [
       ...readingHistory.map((h) => ({
         id: h.id,
-        kind: 'Reading' as const,
+        kind: "Reading" as const,
         title: h.passageTitle,
         score: `${h.correctAnswers}/${h.totalQuestions}`,
-        detail: `${h.correctAnswers}/${h.totalQuestions} correct`,
+        detail: `${h.correctAnswers}/${h.totalQuestions} câu đúng`,
         time: new Date(h.timestamp),
       })),
       ...writingHistory.map((h) => ({
         id: h.id,
-        kind: 'Writing' as const,
+        kind: "Writing" as const,
         title: h.topicTitle,
         score: h.result.overall_band.toFixed(1),
-        detail: h.taskType === 'task2' ? 'Task 2' : 'Task 1',
+        detail: h.taskType === "task2" ? "Task 2" : "Task 1",
         time: new Date(h.timestamp),
       })),
     ].sort((a, b) => b.time.getTime() - a.time.getTime());
@@ -275,7 +296,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       d.setDate(d.getDate() - (6 - i));
       const key = dayKey(d);
       return {
-        label: d.toLocaleDateString('en-GB', { weekday: 'narrow' }),
+        label: VIETNAMESE_WEEKDAYS[d.getDay()],
         count: activity.filter((a) => dayKey(a.time) === key).length,
         isToday: i === 6,
       };
@@ -289,33 +310,33 @@ export const Dashboard: React.FC<DashboardProps> = ({
       week,
       hasTimedReading: readingHistory.some((h) => h.isTimed),
       hasUntimedReading: readingHistory.some((h) => !h.isTimed),
-      hasTask1: writingHistory.some((h) => h.taskType !== 'task2'),
-      hasTask2: writingHistory.some((h) => h.taskType === 'task2'),
+      hasTask1: writingHistory.some((h) => h.taskType !== "task2"),
+      hasTask2: writingHistory.some((h) => h.taskType === "task2"),
     };
   }, [readingHistory, writingHistory]);
 
   const daysLeft = examDate
     ? Math.ceil(
-        (new Date(examDate + 'T00:00:00').getTime() -
+        (new Date(examDate + "T00:00:00").getTime() -
           new Date(new Date().toDateString()).getTime()) /
-          86400000
+          86400000,
       )
     : null;
   const plan = planFor(daysLeft);
-  const firstName = user?.name.trim().split(' ')[0] || '';
+  const firstName = user?.name.trim().split(" ")[0] || "";
   const todayKey = dayKey(new Date());
   const testsToday = stats.activity.filter(
-    (item) => dayKey(item.time) === todayKey
+    (item) => dayKey(item.time) === todayKey,
   ).length;
   const dailyGoal = user?.profile.dailyGoal || 2;
   const goalReached = testsToday >= dailyGoal;
   const xp = stats.readingCount * 10 + stats.writingCount * 20;
   const weekAgo = Date.now() - 7 * 86400000;
   const readingThisWeek = stats.activity.filter(
-    (a) => a.kind === 'Reading' && a.time.getTime() >= weekAgo
+    (a) => a.kind === "Reading" && a.time.getTime() >= weekAgo,
   ).length;
   const writingThisWeek = stats.activity.filter(
-    (a) => a.kind === 'Writing' && a.time.getTime() >= weekAgo
+    (a) => a.kind === "Writing" && a.time.getTime() >= weekAgo,
   ).length;
 
   const weekMax = Math.max(1, ...stats.week.map((d) => d.count));
@@ -324,37 +345,37 @@ export const Dashboard: React.FC<DashboardProps> = ({
       skillBands.reading +
       skillBands.writing +
       skillBands.speaking) /
-      4
+      4,
   );
 
   const journey = [
     {
-      title: 'Learn the question types',
-      desc: 'Untimed Reading with feedback after submission',
+      title: "Làm quen với các dạng câu hỏi",
+      desc: "Luyện Đọc không giới hạn thời gian, xem phản hồi sau khi nộp",
       done: stats.hasUntimedReading,
       action: onGoReading,
     },
     {
-      title: 'Beat the clock',
-      desc: 'A timed Reading passage in 20 minutes',
+      title: "Luyện tập với thời gian",
+      desc: "Hoàn thành một bài Đọc trong 20 phút",
       done: stats.hasTimedReading,
       action: onGoReading,
     },
     {
-      title: 'Describe a visual',
-      desc: 'Writing Task 1 report',
+      title: "Mô tả biểu đồ",
+      desc: "Viết bài IELTS Writing Task 1",
       done: stats.hasTask1,
       action: onGoWriting,
     },
     {
-      title: 'Argue a position',
-      desc: 'Writing Task 2 essay',
+      title: "Trình bày quan điểm",
+      desc: "Viết bài luận IELTS Writing Task 2",
       done: stats.hasTask2,
       action: onGoWriting,
     },
     {
-      title: 'Review your mistakes',
-      desc: 'Revisit missed Reading questions',
+      title: "Ôn lại câu trả lời sai",
+      desc: "Xem lại những câu Đọc bạn đã bỏ lỡ",
       done: stats.readingCount > 0 && openMistakes === 0,
       action: onGoMistakes,
     },
@@ -363,110 +384,99 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const nextIdx = journey.findIndex((s) => !s.done);
 
   return (
-    <div className="study-dashboard harmonize w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+    <div className="study-dashboard harmonize w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
       <header className="dashboard-welcome">
         <div>
           {user && (
             <p className="dashboard-greeting">
               {`${
-                Date.now() - new Date(user.createdAt).getTime() < 24 * 60 * 60 * 1000
-                  ? 'Welcome'
-                  : 'Welcome back'
+                Date.now() - new Date(user.createdAt).getTime() <
+                24 * 60 * 60 * 1000
+                  ? "Chào mừng"
+                  : "Mừng bạn quay lại"
               }, ${firstName}`}
             </p>
           )}
-          <h1>Your IELTS practice</h1>
+          <h1>Luyện thi IELTS</h1>
         </div>
-        <button
-          type="button"
-          className="dashboard-history-link"
-          onClick={onGoHistory}
-        >
-          <History size={15} aria-hidden="true" />
-          View practice history
-        </button>
+        <div className="dashboard-welcome-actions">
+          <label className="dashboard-band-picker">
+            <Target size={16} aria-hidden="true" />
+            <span>Mục tiêu band</span>
+            <select
+              value={targetBand}
+              onChange={(e) => handleTargetChange(Number(e.target.value))}
+              aria-label="Mục tiêu band"
+            >
+              {BAND_OPTIONS.map((band) => (
+                <option key={band} value={band}>
+                  {band.toFixed(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="dashboard-history-link"
+            onClick={onGoHistory}
+          >
+            <History size={15} aria-hidden="true" />
+            Lịch sử luyện tập
+          </button>
+        </div>
       </header>
 
-      <div className="dashboard-main-row">
-        <section className="dashboard-banner">
-          <div className="dashboard-banner-copy">
-            <h2>
-              {expiredDraft ? 'Your timed practice ended' : readingDraft ? 'Pick up where you left off' : 'Start with a Reading passage'}
-            </h2>
-            <p>
-              {readingDraft
-                ? `${readingDraft.passage.title} · ${readingDraft.answered}/${readingDraft.total} answered`
-                : `${starterPassage.title} · about ${starterPassage.recommendedTimeMinutes} minutes`}
-            </p>
-            <div className="dashboard-banner-actions">
-              <button
-                type="button"
-                onClick={() => onStartReading(readingDraft?.passage.id ?? starterPassage.id, readingDraft?.draft.isTimed ?? false)}
-                className="study-button study-button--primary"
-              >
-                {expiredDraft ? 'View Reading result' : readingDraft ? 'Continue Reading' : 'Try this passage'}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-              <button type="button" onClick={onGoReading} className="study-button study-button--quiet">
-                Browse passages
-              </button>
-            </div>
-            <div className="dashboard-daily-progress">
-              <div>
-                <span>
-                  {goalReached ? 'Daily goal reached' : 'Today’s goal'}
-                </span>
-                <strong>
-                  {testsToday}
-                  <span> / {dailyGoal} practices</span>
-                </strong>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Daily practice goal"
-                aria-valuemin={0}
-                aria-valuemax={dailyGoal}
-                aria-valuenow={Math.min(testsToday, dailyGoal)}
-                className="dashboard-daily-track"
-              >
-                <span
-                  style={{
-                    width: `${Math.min(100, (testsToday / dailyGoal) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-          <div className="dashboard-banner-photo" aria-hidden="true">
-            <LessonCover
-              src="/images/library/international-students.webp"
-              sizes="(max-width: 639px) 100vw, 320px"
-              priority
+      <section className="dashboard-hero" aria-label="Mục tiêu luyện thi chính">
+        <div className="dashboard-hero-particles" aria-hidden="true">
+          {[
+            [8, 18, 3],
+            [16, 71, 2],
+            [23, 45, 2],
+            [31, 17, 3],
+            [38, 63, 2],
+            [47, 34, 4],
+            [55, 82, 2],
+            [61, 21, 3],
+            [67, 58, 3],
+            [74, 42, 2],
+            [82, 74, 3],
+            [88, 18, 2],
+            [91, 51, 4],
+            [70, 88, 2],
+            [49, 91, 3],
+            [15, 88, 2],
+            [27, 84, 3],
+            [58, 68, 2],
+            [96, 84, 3],
+            [35, 54, 2],
+          ].map(([left, top, size], index) => (
+            <span
+              key={index}
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                width: size,
+                height: size,
+              }}
             />
-          </div>
-        </section>
-
-        <aside className="dashboard-goal">
-          <div className="dashboard-goal-heading">
-            <Target size={17} aria-hidden="true" />
-            <span>Band goal</span>
-          </div>
-          <div className="dashboard-goal-ring">
-            <svg viewBox="0 0 140 140" aria-hidden="true">
-              <circle
-                cx="70"
-                cy="70"
-                r="60"
-                fill="none"
-                stroke="var(--ui-line)"
-                strokeWidth="6"
-              />
-            </svg>
-            <div>
+          ))}
+        </div>
+        <div className="dashboard-hero-copy">
+          <div className="dashboard-hero-tags">
+            <div className="dashboard-streak">
+              <Flame size={15} aria-hidden="true" />
+              <span>
+                {stats.streak > 0
+                  ? `GOOD AFTERNOON · ${stats.streak}-DAY STREAK`
+                  : "GOOD AFTERNOON · 0-DAY STREAK"}
+              </span>
+            </div>
+            <label className="dashboard-band-tag">
+              <span>BAND</span>
               <select
                 value={targetBand}
                 onChange={(e) => handleTargetChange(Number(e.target.value))}
-                aria-label="Target band"
+                aria-label="Mục tiêu band"
               >
                 {BAND_OPTIONS.map((band) => (
                   <option key={band} value={band}>
@@ -474,73 +484,130 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </option>
                 ))}
               </select>
-              <span>Your target band</span>
+              <span>+</span>
+            </label>
+            <span className="dashboard-level-tag">
+              LEVEL {Math.max(1, Math.floor(xp / 100) + 1)}
+            </span>
+          </div>
+          <h1>
+            <span>CONQUER</span>
+            <strong>
+              <span className="dashboard-band-word">IELTS</span> BAND{" "}
+              {targetBand.toFixed(1).replace(".0", "")}.0
+            </strong>
+          </h1>
+          <p className="dashboard-practice-line">
+            Today, practise <mark>Reading</mark>
+          </p>
+          <div className="dashboard-xp">
+            <div>
+              <span>LEVEL {Math.max(1, Math.floor(xp / 100) + 1)}</span>
+              <strong>
+                {xp}/100 XP · 100 XP TO LEVEL{" "}
+                {Math.max(2, Math.floor(xp / 100) + 2)}
+              </strong>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Tiến trình điểm học tập"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={xp % 100}
+              className="dashboard-xp-track"
+            >
+              <span style={{ width: `${xp % 100}%` }} />
             </div>
           </div>
-          <p className="dashboard-goal-note">
-            Set a target to plan your practice.
-          </p>
-          <button
-            type="button"
-            onClick={onGoHistory}
-            className="dashboard-goal-link"
-          >
-            See your progress
-            <ArrowRight size={14} aria-hidden="true" />
-          </button>
-        </aside>
-        <nav className="dashboard-practice-links" aria-label="Practice shortcuts">
-          <button type="button" onClick={onGoMistakes}>
-            <BookOpen size={17} aria-hidden="true" />
-            <span>Mistake notebook</span>
-            {openMistakes > 0 && <small>{openMistakes} to review</small>}
-            <ArrowRight size={15} aria-hidden="true" />
-          </button>
-          <button type="button" onClick={onGoWriting}>
-            <PenTool size={17} aria-hidden="true" />
-            <span>Write an essay</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </button>
-          <button type="button" onClick={onGoVocab}>
-            <Layers size={17} aria-hidden="true" />
-            <span>Review vocabulary</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </button>
-        </nav>
-      </div>
+          <div className="dashboard-hero-actions">
+            <button
+              type="button"
+              onClick={() =>
+                onStartReading(
+                  readingDraft?.passage.id ?? starterPassage.id,
+                  readingDraft?.draft.isTimed ?? false,
+                )
+              }
+              className="dashboard-primary-action"
+            >
+              {expiredDraft
+                ? "VIEW RESULT"
+                : readingDraft
+                  ? "CONTINUE PRACTICE"
+                  : "START READING"}
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onGoVocab}
+              className="dashboard-secondary-action"
+            >
+              LEARN VOCABULARY
+            </button>
+          </div>
+          <blockquote className="dashboard-quote">
+            "Wrong today, right on exam day."
+          </blockquote>
+        </div>
 
-      <section
-        className="dashboard-metrics"
-        aria-label="Your practice at a glance"
-      >
+        <aside className="dashboard-daily-card" aria-label="Mục tiêu hôm nay">
+          <div
+            className="dashboard-daily-ring"
+            style={
+              {
+                "--goal-progress": `${Math.min(100, (testsToday / dailyGoal) * 100)}%`,
+              } as React.CSSProperties
+            }
+          >
+            <div>
+              <strong>
+                {testsToday}/{dailyGoal}
+              </strong>
+              <span>bài luyện</span>
+            </div>
+          </div>
+          <div>
+            <strong>
+              {goalReached ? "Đã hoàn thành!" : "Mục tiêu hôm nay"}
+            </strong>
+            <span>
+              {goalReached
+                ? "Rất tốt — bạn đã đạt mục tiêu."
+                : `${Math.max(0, dailyGoal - testsToday)} bài luyện nữa để hoàn thành.`}
+            </span>
+          </div>
+        </aside>
+      </section>
+
+      <section className="dashboard-metrics" aria-label="Tổng quan luyện tập">
         {[
           {
-            label: 'Practice streak',
+            label: "Day streak",
             value: stats.streak,
-            unit: stats.streak === 1 ? 'day' : 'days',
+            unit: "days",
             Icon: Flame,
-            tone: 'peach',
+            tone: "peach",
           },
           {
-            label: 'Reading completed',
+            label: "Reading tests",
             value: stats.readingCount,
-            unit: 'passages',
+            unit: "tests",
             Icon: BookOpen,
-            tone: 'mint',
+            tone: "mint",
           },
           {
-            label: 'Writing completed',
+            label: "Writing tasks",
             value: stats.writingCount,
-            unit: 'essays',
+            unit: "tasks",
             Icon: PenTool,
-            tone: 'lavender',
+            tone: "lavender",
           },
           {
-            label: 'Learning points',
+            label: "XP points",
             value: xp,
-            unit: 'XP earned',
+            unit: "XP",
             Icon: Zap,
-            tone: 'sand',
+            tone: "sand",
           },
         ].map(({ label, value, unit, Icon, tone }) => (
           <div key={label} className="dashboard-metric">
@@ -560,150 +627,190 @@ export const Dashboard: React.FC<DashboardProps> = ({
         ))}
       </section>
 
-      <section className="dashboard-focus-section" aria-label="Practice areas">
+      <section
+        className="dashboard-focus-section"
+        aria-label="Khu vực luyện tập"
+      >
         <div className="dashboard-section-heading">
           <div>
-            <h2>Practice by skill</h2>
+            <h2>
+              CHOOSE YOUR <mark>SKILL</mark>
+            </h2>
           </div>
         </div>
-        <div className="dashboard-focus-grid">
+        <nav
+          className="dashboard-skill-list"
+          aria-label="Luyện tập theo kỹ năng"
+        >
           {[
             {
-              name: 'Reading',
-              description:
-                'Read passages and practise IELTS question types.',
-              stat: `${stats.readingCount} passages completed`,
-              count: `${DEFAULT_READING_PASSAGES.length} passages`,
+              name: "Reading",
+              description: "True/False/Not Given, gap-fill, multiple choice",
+              count: `${stats.readingCount} completed`,
               Icon: BookOpen,
               onClick: onGoReading,
-              image: '/images/library/flower-power.webp',
-              tone: 'mint',
+              tone: "mint",
             },
             {
-              name: 'Writing',
-              description: 'Practise Task 1 reports and Task 2 essays.',
-              stat: `${stats.writingCount} essays completed`,
-              count: `${DEFAULT_TOPICS.length} prompts`,
+              name: "Writing",
+              description: "Task 1 & 2 with instant structure feedback",
+              count: `${stats.writingCount} submitted`,
               Icon: PenTool,
               onClick: onGoWriting,
-              image: '/images/library/remote-working.webp',
-              tone: 'lavender',
+              tone: "lavender",
             },
             {
-              name: 'Vocabulary',
-              description: 'Review saved words in their original context.',
-              stat: 'Flashcards & matching practice',
-              count: '',
-              Icon: Layers,
-              onClick: onGoVocab,
-              image: '/images/library/language-extinction.webp',
-              tone: 'peach',
+              name: "Listening",
+              description: "AI voice with adjustable speed",
+              count: "0 completed",
+              Icon: Headphones,
+              onClick: onGoListening,
+              tone: "mint",
             },
             {
-              name: 'Study guides',
-              description: 'Learn a method and work through an example.',
-              stat: 'Strategies, examples & common traps',
-              count: '',
-              Icon: GraduationCap,
-              onClick: onGoGuides,
-              image: '/images/library/university-education.webp',
-              tone: 'sand',
+              name: "Speaking",
+              description: "Cue cards, timer and voice recording",
+              count: "0 recorded",
+              Icon: Mic,
+              onClick: onGoSpeaking,
+              tone: "peach",
             },
-          ].map(
-            ({
-              name,
-              description,
-              stat,
-              count,
-              Icon,
-              onClick,
-              image,
-              tone,
-            }) => (
-              <button
-                type="button"
-                key={name}
-                onClick={onClick}
-                className="dashboard-focus-card group"
-                aria-label={`Explore ${name}`}
-              >
-                <span className="dashboard-focus-image">
-                  <LessonCover
-                    src={image}
-                    sizes="(max-width: 639px) 50vw, (max-width:1279px) 40vw, 300px"
+          ].map(({ name, description, count, Icon, onClick, tone }) => (
+            <button
+              type="button"
+              key={name}
+              onClick={onClick}
+              className="dashboard-skill-link"
+              aria-label={`Khám phá kỹ năng ${name}`}
+            >
+              <span className="dashboard-skill-heading">
+                <span
+                  className={`dashboard-skill-icon dashboard-metric-icon--${tone}`}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                </span>
+                <strong>{name}</strong>
+                <ArrowRight size={15} aria-hidden="true" />
+              </span>
+              <span className="dashboard-skill-description">{description}</span>
+              <span className="dashboard-skill-count">{count}</span>
+            </button>
+          ))}
+        </nav>
+        <nav className="dashboard-practice-links" aria-label="Công cụ học tập">
+          <button type="button" onClick={onGoMistakes}>
+            <AlertTriangle size={16} aria-hidden="true" />
+            <span>Sổ lỗi sai</span>
+            {openMistakes > 0 && <small>{openMistakes} câu cần ôn</small>}
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onGoVocab}>
+            <Layers size={16} aria-hidden="true" />
+            <span>Ôn từ vựng</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onGoGuides}>
+            <GraduationCap size={16} aria-hidden="true" />
+            <span>Hướng dẫn học</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        </nav>
+      </section>
+
+      <section
+        className="dashboard-progress-row"
+        aria-label="Hoạt động và công cụ học tập"
+      >
+        <div className="dashboard-weekly dashboard-weekly--figma">
+          <h3>LAST 7 DAYS</h3>
+          <div
+            className="dashboard-weekly-chart"
+            role="img"
+            aria-label={`Số bài luyện theo ngày trong 7 ngày qua: ${stats.week
+              .map((day) => `${day.label} ${day.count} bài`)
+              .join(", ")}`}
+          >
+            {stats.week.map((day, index) => (
+              <div key={index} className="dashboard-weekly-day">
+                <div className="dashboard-weekly-bar-track">
+                  <div
+                    className={`dashboard-weekly-bar ${day.count ? (day.isToday ? "is-today" : "has-practice") : "is-empty"}`}
+                    style={{
+                      height: day.count
+                        ? `${Math.max(18, (day.count / weekMax) * 100)}%`
+                        : "3px",
+                    }}
+                    title={`${day.count} bài luyện`}
                   />
-                  {count && <span className="dashboard-focus-count">{count}</span>}
+                </div>
+                <span className={day.isToday ? "is-today" : ""}>
+                  {day.label}
                 </span>
-                <span className="dashboard-focus-body">
-                  <span className="dashboard-focus-title">
-                    <span
-                      className={`dashboard-focus-icon dashboard-metric-icon--${tone}`}
-                    >
-                      <Icon size={16} aria-hidden="true" />
-                    </span>
-                    <strong>{name}</strong>
-                  </span>
-                  <span className="dashboard-focus-description">
-                    {description}
-                  </span>
-                  <span className="dashboard-focus-footer">
-                    <span>{stat}</span>
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </span>
-                </span>
-              </button>
-            )
-          )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <aside className="dashboard-side-actions">
+          <button type="button" onClick={onGoVocab}>
+            LEARN VOCABULARY
+          </button>
+          <button type="button" onClick={onGoMistakes}>
+            <span className="dashboard-mistake-count">{openMistakes}</span>
+            <span>
+              <strong>Review your mistakes</strong>
+              <small>Clear your Mistake Book</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </aside>
+      </section>
+
+      <section className="dashboard-achievements-grid" aria-label="Thành tựu">
+        <header>
+          <h2>Achievements</h2>
+          <span>
+            {badges.filter((badge) => badge.unlocked).length}/
+            {badges.length || 12}
+          </span>
+        </header>
+        <div>
+          {badges.map((badge) => (
+            <article
+              key={badge.id}
+              className={badge.unlocked ? "is-unlocked" : "is-locked"}
+            >
+              <span className="dashboard-achievement-lock">
+                {badge.unlocked ? (
+                  <AchievementIcon badge={badge} className="w-5 h-5" />
+                ) : (
+                  <Lock className="w-4 h-4" aria-hidden="true" />
+                )}
+              </span>
+              <strong>{badge.title}</strong>
+              <small>
+                {badge.unlocked
+                  ? badge.description
+                  : badge.progress.target === 1
+                    ? "Complete 1 practice"
+                    : `Complete ${badge.progress.target} practices`}
+              </small>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* Achievements & mistake notebook */}
-      <section className="dashboard-achievements flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
-        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-[#ffc800] text-white">
-          <Trophy className="w-5 h-5" />
-        </span>
-        <div className="min-w-0">
-          <h3 className="font-black text-[#3c3c3c]">
-            Achievements{' '}
-            <span className="tabular-nums text-[#956800]">
-              {badges.filter((b) => b.unlocked).length}/{badges.length || 12}
-            </span>
-          </h3>
-          <p className="text-xs text-[#686868]">Badges for steady practice</p>
-        </div>
-        <div className="flex items-center gap-1.5">
-          {badges
-            .filter((b) => b.unlocked)
-            .slice(-3)
-            .map((b) => (
-              <span
-                key={b.id}
-                title={b.title}
-                className={`flex h-8 w-8 items-center justify-center rounded-xl text-white ${ACHIEVEMENT_TONES[b.tone].bg}`}
-              >
-                <AchievementIcon badge={b} className="w-4 h-4" />
-              </span>
-            ))}
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onGoMistakes}
-            className="flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-[#6b6b6b] hover:bg-[#f7f9fc] cursor-pointer whitespace-nowrap"
-          >
-            <AlertTriangle className="w-4 h-4 text-[#ff4b4b]" />
-            Mistake notebook ({openMistakes})
-          </button>
-          <button
-            type="button"
-            onClick={onGoAchievements}
-            className="flex h-9 items-center gap-1 rounded-full px-3 text-sm font-extrabold text-[#1e695b] hover:bg-[#edf5f1] cursor-pointer whitespace-nowrap"
-          >
-            View all
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-      </section>
+      <div className="dashboard-bottom-ticker" aria-label="Câu khẩu hiệu IELTS">
+        <span>READING</span>
+        <b>✦</b>
+        <span>LISTEN CLOSELY</span>
+        <b>✦</b>
+        <span>SPEAK WITH CONFIDENCE</span>
+        <b>✦</b>
+        <span>AIM FOR BAND 7.0</span>
+        <b>✦</b>
+        <span>WRITE WITH CLARITY</span>
+      </div>
 
       {newBadges.length > 0 && (
         <div
@@ -721,11 +828,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className="min-w-0 text-left cursor-pointer"
           >
             <span className="block text-sm font-black text-[#3c3c3c] truncate">
-              New badge: {newBadges[0].title}
+              Huy hiệu mới: {newBadges[0].title}
             </span>
             {newBadges.length > 1 && (
               <span className="block text-xs text-[#686868]">
-                +{newBadges.length - 1} more unlocked
+                Và {newBadges.length - 1} huy hiệu khác đã mở khóa
               </span>
             )}
           </button>
@@ -733,74 +840,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
             type="button"
             onClick={() => setNewBadges([])}
             className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#a6a6a6] hover:bg-[#f7f9fc] hover:text-[#3c3c3c] cursor-pointer"
-            aria-label="Close"
+            aria-label="Đóng"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Streak & weekly activity */}
-      <section className="dashboard-panel dashboard-weekly p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#ff9600] text-white flex items-center justify-center">
-              <Flame className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-black text-[#3c3c3c]">
-                {stats.streak} day{stats.streak === 1 ? '' : 's'} streak
-              </h3>
-              <p className="text-xs text-[#686868]">
-                Practise daily to keep it alive
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="mt-5 flex items-end justify-between gap-2 h-24">
-          {stats.week.map((d, i) => (
-            <div
-              key={i}
-              className="flex-1 h-full flex flex-col items-center gap-1.5"
-            >
-              <div className="w-full flex-1 flex items-end">
-                <div
-                  className={`w-full rounded-md transition-all ${
-                    d.count
-                      ? d.isToday
-                        ? 'bg-[#ff9600]'
-                        : 'bg-[#ff9600]/55'
-                      : 'bg-[#f1f4f8]'
-                  }`}
-                  style={{
-                    height: `${d.count ? Math.max(18, (d.count / weekMax) * 100) : 10}%`,
-                  }}
-                  title={`${d.count} test${d.count === 1 ? '' : 's'}`}
-                />
-              </div>
-              <span
-                className={`text-[10px] font-bold ${d.isToday ? 'text-[#e08600]' : 'text-[#686868]'}`}
-              >
-                {d.label}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-[#686868]">
-          {stats.week.reduce((s, d) => s + d.count, 0)} tests in the last 7 days
-        </p>
-      </section>
-
-      {/* Exam countdown & weekly plan */}
+      {/* Đếm ngược đến ngày thi và kế hoạch tuần */}
       <section className="dashboard-panel p-5 sm:p-6">
         <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_auto] gap-6 items-center">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-[#1b5049] text-white flex flex-col items-center justify-center flex-shrink-0">
               <span className="text-2xl font-black tabular-nums leading-none">
-                {daysLeft === null ? '–' : Math.max(0, daysLeft)}
+                {daysLeft === null ? "–" : Math.max(0, daysLeft)}
               </span>
               <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 mt-1">
-                days
+                ngày
               </span>
             </div>
             <div className="min-w-0">
@@ -809,7 +865,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="flex items-center gap-1.5 text-xs font-bold text-[#6b6b6b]"
               >
                 <CalendarDays className="w-3.5 h-3.5" />
-                Exam date
+                Ngày thi
               </label>
               <input
                 id="exam-date"
@@ -824,21 +880,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded-md bg-[#edf5f1] text-[#1e695b] text-[11px] font-bold">
-                {plan.phase} plan
+                Kế hoạch: {plan.phase}
               </span>
-              <span className="text-xs text-[#686868]">
-                This week&apos;s targets
-              </span>
+              <span className="text-xs text-[#686868]">Mục tiêu tuần này</span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
               {[
                 {
-                  label: 'Reading passages',
+                  label: "Bài Đọc",
                   done: readingThisWeek,
                   goal: plan.reading,
                 },
                 {
-                  label: 'Writing tasks',
+                  label: "Bài Viết",
                   done: writingThisWeek,
                   goal: plan.writing,
                 },
@@ -852,7 +906,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </div>
                   <div className="mt-1.5 h-2 rounded-full bg-[#f1f4f8] overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${g.done >= g.goal ? 'bg-emerald-500' : 'bg-[#247a68]'}`}
+                      className={`h-full rounded-full ${g.done >= g.goal ? "bg-emerald-500" : "bg-[#247a68]"}`}
                       style={{
                         width: `${Math.min(100, (g.done / g.goal) * 100)}%`,
                       }}
@@ -871,7 +925,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#247a68]/40 hover:text-[#1e695b] cursor-pointer transition-colors"
             >
               <Layers className="w-4 h-4" />
-              Flashcards
+              Thẻ từ vựng
             </button>
             <button
               type="button"
@@ -879,26 +933,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-sm font-bold text-[#4b4b4b] hover:border-[#247a68]/40 hover:text-[#1e695b] cursor-pointer transition-colors"
             >
               <GraduationCap className="w-4 h-4" />
-              Strategy guides
+              Hướng dẫn chiến lược
             </button>
           </div>
         </div>
       </section>
 
       <div className="dashboard-tools grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
-        {/* Study journey */}
-        <section className="rule-strong border-t-2 border-[#cfd4da] pt-5">
+        {/* Lộ trình học */}
+        <section className="dashboard-journey">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-black text-[#3c3c3c]">
-                Your study path
+                Lộ trình học của bạn
               </h2>
               <p className="text-xs text-[#686868] mt-0.5">
-                Five steps from first practice to exam-ready
+                Năm mốc luyện Đọc và Viết theo từng bước
               </p>
             </div>
             <span className="px-2.5 py-1 rounded-full bg-[#edf5f1] text-[#1e695b] text-xs font-bold tabular-nums">
-              {journeyDone}/{journey.length} done
+              {journeyDone}/{journey.length} hoàn thành
             </span>
           </div>
           <ol className="mt-5">
@@ -912,7 +966,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <span
                       aria-hidden="true"
                       className={`absolute left-[29px] top-12 -bottom-3 z-10 w-0.5 ${
-                        step.done ? 'bg-emerald-300' : 'bg-[#e5e7eb]'
+                        step.done ? "bg-emerald-300" : "bg-[#e5e7eb]"
                       }`}
                     />
                   )}
@@ -921,17 +975,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     onClick={step.action}
                     className={`group relative w-full flex items-start gap-3 pl-14 pr-3 py-3 text-left cursor-pointer transition-colors ${
                       isNext
-                        ? 'bg-[#ffffff] border border-[#cce4d9] rounded-xl shadow-xs'
-                        : 'rounded-xl hover:bg-[#f7f9fc]'
+                        ? "bg-[#ffffff] border border-[#cce4d9] rounded-xl shadow-xs"
+                        : "rounded-xl hover:bg-[#f7f9fc]"
                     }`}
                   >
                     <span
                       className={`absolute left-3 top-3 z-20 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
                         step.done
-                          ? 'bg-emerald-500 text-white'
+                          ? "bg-emerald-500 text-white"
                           : isNext
-                            ? 'bg-[#247a68] text-white ring-4 ring-[#edf5f1]'
-                            : 'bg-[#f1f4f8] text-[#6b6b6b]'
+                            ? "bg-[#247a68] text-white ring-4 ring-[#edf5f1]"
+                            : "bg-[#f1f4f8] text-[#6b6b6b]"
                       }`}
                     >
                       {step.done ? <CheckCircle2 className="w-5 h-5" /> : i + 1}
@@ -939,18 +993,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`text-sm font-bold ${step.done ? 'text-[#6b6b6b]' : 'text-[#3c3c3c]'}`}
+                          className={`text-sm font-bold ${step.done ? "text-[#6b6b6b]" : "text-[#3c3c3c]"}`}
                         >
                           {step.title}
                         </span>
                         {step.done && (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                            Done
+                            Đã xong
                           </span>
                         )}
                         {isNext && (
                           <span className="px-2 py-0.5 rounded-full bg-[#edf5f1] text-[#1e695b] text-[10px] font-bold">
-                            Up next
+                            Tiếp theo
                           </span>
                         )}
                       </span>
@@ -960,7 +1014,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </span>
                     {isNext ? (
                       <span className="btn-3d self-center flex-shrink-0 rounded-lg border-[#1e695b] bg-[#247a68] px-3 py-1.5 text-xs font-extrabold uppercase text-white">
-                        Start
+                        Bắt đầu
                       </span>
                     ) : (
                       <ArrowRight className="w-4 h-4 text-[#dcdfe4] group-hover:text-[#1e695b] transition-colors self-center flex-shrink-0" />
@@ -972,20 +1026,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </ol>
         </section>
 
-        {/* Band calculator */}
-        <section className="bg-[#ffffff] rounded-3xl border-2 border-[#e5e7eb] p-5 sm:p-6">
+        {/* Công cụ tính band */}
+        <section className="dashboard-calculator p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Calculator className="w-4 h-4 text-[#1e695b]" />
             <h2 className="text-xl font-black text-[#3c3c3c]">
-              Band score calculator
+              Tính điểm band
             </h2>
           </div>
 
           <div className="mt-4 flex rounded-xl bg-[#f1f4f8] p-1 text-xs font-bold">
             {[
-              { id: 'listening', label: 'Listening' },
-              { id: 'reading_ac', label: 'Reading AC' },
-              { id: 'reading_gt', label: 'Reading GT' },
+              { id: "listening", label: "Nghe" },
+              { id: "reading_ac", label: "Đọc học thuật" },
+              { id: "reading_gt", label: "Đọc tổng quát" },
             ].map((t) => (
               <button
                 key={t.id}
@@ -995,8 +1049,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 }
                 className={`flex-1 py-1.5 rounded-lg transition-colors cursor-pointer ${
                   calcTable === t.id
-                    ? 'bg-[#ffffff] text-[#3c3c3c] shadow-2xs'
-                    : 'text-[#686868] hover:text-[#3c3c3c]'
+                    ? "bg-[#ffffff] text-[#3c3c3c] shadow-2xs"
+                    : "text-[#686868] hover:text-[#3c3c3c]"
                 }`}
               >
                 {t.label}
@@ -1010,10 +1064,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 htmlFor="raw-score"
                 className="text-xs font-semibold text-[#6b6b6b]"
               >
-                Correct answers:{' '}
+                Số câu đúng:{" "}
                 <span className="text-[#3c3c3c] font-bold tabular-nums">
                   {rawScore}
-                </span>{' '}
+                </span>{" "}
                 / 40
               </label>
               <input
@@ -1028,7 +1082,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
             <div className="w-20 h-20 rounded-2xl bg-[#1b5049] text-white flex flex-col items-center justify-center flex-shrink-0">
               <span className="text-[9px] font-bold uppercase tracking-wider text-white/80">
-                Band
+                Điểm band
               </span>
               <span className="text-2xl font-bold tabular-nums text-[#ffd84d]">
                 {rawToBand(calcTable, rawScore).toFixed(1)}
@@ -1038,14 +1092,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           <div className="mt-6 pt-5 border-t border-[#f1f4f8]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#686868]">
-              Overall band
+              Điểm tổng
             </h3>
             <div className="mt-3 grid grid-cols-4 gap-2">
               {(Object.keys(skillBands) as (keyof typeof skillBands)[]).map(
                 (skill) => (
                   <label key={skill} className="text-center">
                     <span className="block text-[10px] font-semibold text-[#686868] capitalize">
-                      {skill}
+                      {
+                        {
+                          listening: "Nghe",
+                          reading: "Đọc",
+                          writing: "Viết",
+                          speaking: "Nói",
+                        }[skill]
+                      }
                     </span>
                     <select
                       value={skillBands[skill]}
@@ -1062,16 +1123,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           <option key={b} value={b}>
                             {b.toFixed(1)}
                           </option>
-                        )
+                        ),
                       )}
                     </select>
                   </label>
-                )
+                ),
               )}
             </div>
             <div className="mt-4 flex items-center justify-between rounded-xl bg-[#edf5f1] px-4 py-3">
               <span className="text-xs font-semibold text-[#6b6b6b]">
-                Overall (rounded to nearest 0.5)
+                Điểm tổng (làm tròn đến 0,5)
               </span>
               <span className="text-xl font-bold text-[#1e695b] tabular-nums">
                 {overallBand.toFixed(1)}
@@ -1081,11 +1142,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </section>
       </div>
 
-      {/* Recent activity */}
-      <section className="rule-strong border-t-2 border-[#cfd4da] pt-5">
+      {/* Hoạt động gần đây */}
+      <section className="dashboard-activity">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-2xl font-black text-[#3c3c3c]">
-            Recent activity
+            Hoạt động gần đây
           </h2>
           {stats.activity.length > 0 && (
             <button
@@ -1093,14 +1154,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onClick={onGoHistory}
               className="flex items-center gap-1 text-xs font-bold text-[#1e695b] hover:underline cursor-pointer"
             >
-              View all records
+              Xem toàn bộ lịch sử
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
         {stats.activity.length === 0 ? (
           <p className="mt-2 text-sm text-[var(--ui-muted)]">
-            No practice yet. Your Reading and Writing attempts will appear here.
+            Bạn chưa có hoạt động luyện tập. Kết quả các bài Đọc và Viết sẽ hiển
+            thị tại đây.
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-[#f1f4f8]">
@@ -1108,12 +1170,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <li key={a.id} className="flex items-center gap-4 py-3">
                 <span
                   className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                    a.kind === 'Reading'
-                      ? 'bg-[#edf5f1] text-[#1e695b]'
-                      : 'bg-violet-50 text-violet-600'
+                    a.kind === "Reading"
+                      ? "bg-[#edf5f1] text-[#1e695b]"
+                      : "bg-violet-50 text-violet-600"
                   }`}
                 >
-                  {a.kind === 'Reading' ? (
+                  {a.kind === "Reading" ? (
                     <BookOpen className="w-4 h-4" />
                   ) : (
                     <PenTool className="w-4 h-4" />
@@ -1124,15 +1186,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     {a.title}
                   </p>
                   <p className="text-xs text-[#686868] flex items-center gap-1.5">
-                    <span>{a.kind}</span>
+                    <span>{a.kind === "Reading" ? "Đọc" : "Viết"}</span>
                     <span>·</span>
                     <span>{a.detail}</span>
                     <span>·</span>
                     <Clock className="w-3 h-3" />
                     <span>
-                      {a.time.toLocaleDateString('en-GB', {
-                        day: 'numeric',
-                        month: 'short',
+                      {a.time.toLocaleDateString("vi-VN", {
+                        day: "numeric",
+                        month: "short",
                       })}
                     </span>
                   </p>
