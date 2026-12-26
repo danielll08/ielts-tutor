@@ -14,6 +14,16 @@
 4. "sao không kéo hết full ra màn hình để 2 bên trống vậ" (đã xong ở 8bbc36d)
 5. "cho nó 3 cái 1 hàng đi với lại nâng cấp thêm đi" (đã xong ở 97b29e9)
 6. "Làm thêm chức năng chuyển sang đen đi" (2026-12-05 — dark mode toàn cục, toggle trên navbar) (2026-12-04, kèm screenshot thư viện Reading — muốn 3 thẻ/hàng ở desktop và nâng cấp trải nghiệm thư viện) (2026-12-04, kèm screenshot Overview ở viewport rộng — layout bị giới hạn cột giữa, hai bên trống nhiều) (2026-12-04, kèm screenshot navbar — quá nhiều mục trên thanh điều hướng)
+7. "chỉnh lại giao diện phòng thi xíu như trong ảnh nhưng đừng bắt chước 100% làm của mình nó tối giản lại" (Reading exam room only; done at f2e72f3, evidence .ui-gate/evidence.json)
+
+## Current task — Reading exam room minimal redesign (2026-12-26)
+
+- Request: minimal Reading exam-room UI inspired by the two DOL screenshots as layout reference only; keep IELTS Tutor's warm paper/brick identity from DESIGN.md.
+- Status: done, committed on master at f2e72f3 and pushed to origin. Files: src/app/reading.css, src/components/ReadingModule.tsx. Writing and Listening rooms untouched.
+- Done: warm light/dark exam tokens; two-line exam header with quiet tools, circular exit and centered timer; cleaner question-group opener; vertical radio-style options with warm selected state; simplified footer status/filter, circular numbered palette and brick Submit; mobile three-column footer with 44px targets; matching pools/headings/features, review chips/diagnostics/strategy/summary and guided review/evidence screens restyled to the same system.
+- Checks: npx tsc --noEmit pass; 21/21 interaction smoke checks pass; guided review and evidence views pass at 1440 and 390 in light/dark; overflow 0 across captures; 17/17 mobile footer targets >= 44px; wob/yob contrast audit found 0 remaining non-forced or low-contrast text/icons.
+- Evidence: .ui-gate/evidence.json plus 28 sRGB screenshots in .ui-gate/. Review was degraded self-review (no fresh-context named finish reviewer available); screenshots were inspected visually before landing.
+- Cleanup: dev server on 3210 stopped; scratch .tmp/, .tmp-dev.log and .reading-chrome-profile/ removed; .ui-gate evidence kept (gitignored).
 
 ## Settled assumptions
 
