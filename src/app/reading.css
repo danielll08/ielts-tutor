@@ -73,18 +73,18 @@
 }
 
 html.dark .reading-room .reading-pane-switch {
-  border-color: #3c5148;
-  background: #222d28;
-  color: #e0eae4;
+  border-color: var(--reading-line);
+  background: var(--reading-paper);
+  color: var(--reading-ink);
 }
 
 html.dark .reading-room .reading-pane-switch button {
-  color: #c2d6ca;
+  color: var(--reading-muted);
 }
 
 html.dark .reading-room .reading-pane-switch button[aria-pressed='true'] {
-  background: #2d473a;
-  color: #f3f9f5;
+  background: var(--reading-selected, var(--reading-tint));
+  color: var(--reading-accent-text);
 }
 
 html.dark .reading-room {
@@ -2620,6 +2620,230 @@ html.dark .exam-room.reading-room[data-real-exam='true']:not([data-contrast]) .r
 html.dark .exam-room.reading-room[data-real-exam='true']:not([data-contrast]) .reading-review-tabs [aria-current='page'] {
   background: #42434a !important;
   color: #f0f0f3 !important;
+}
+
+/* Summary completion: keep inline blanks attached to the sentence rhythm. */
+.reading-room .reading-summary {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--reading-line);
+  border-radius: 14px;
+  background: var(--reading-paper);
+  color: var(--reading-ink);
+}
+
+.reading-room .reading-summary-heading {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--reading-line);
+  color: var(--reading-heading);
+  font: 700 14px/1.4 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+.reading-room .reading-summary-text {
+  color: var(--reading-ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 32px;
+}
+
+.reading-room .reading-blank {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 2px;
+  max-width: 100%;
+  vertical-align: middle;
+  white-space: nowrap;
+  scroll-margin-block: 90px;
+}
+
+.reading-room .reading-blank-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.reading-room .reading-summary .reading-blank-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--reading-tint);
+  color: var(--reading-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.reading-room .reading-summary .reading-blank-input {
+  width: 9rem;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-field-line, #c8c8c8);
+  border-radius: 8px;
+  background: var(--reading-ground);
+  color: var(--reading-ink);
+  font: 550 13px/1 'DM Sans', system-ui, sans-serif;
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 4%);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.reading-room .reading-summary .reading-blank-field.has-flag .reading-blank-input {
+  padding-right: 29px;
+}
+
+.reading-room .reading-summary .reading-blank-input::placeholder {
+  color: var(--reading-muted);
+  opacity: 0.72;
+  font-weight: 450;
+}
+
+.reading-room .reading-summary .reading-blank-input:hover {
+  border-color: var(--reading-muted);
+}
+
+.reading-room .reading-summary .reading-blank-input:focus,
+.reading-room .reading-summary .reading-blank-input:focus-visible {
+  outline: none;
+  border-color: var(--reading-accent);
+  background: var(--reading-paper);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reading-accent) 28%, transparent);
+}
+
+.reading-room .reading-summary .reading-blank-input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  cursor: default;
+}
+
+.reading-room .reading-summary .reading-blank-input.is-correct {
+  border-color: #3e8e66;
+  background: #eef8f2;
+  color: #1d5b3d;
+  font-weight: 700;
+}
+
+.reading-room .reading-summary .reading-blank-input.is-incorrect {
+  border-color: #c6545c;
+  background: #fff1f1;
+  color: #8c2a38;
+  text-decoration: line-through;
+}
+
+html.dark .reading-room .reading-summary .reading-blank-input.is-correct {
+  border-color: #5ea982;
+  background: #22392c;
+  color: #c4ead2;
+}
+
+html.dark .reading-room .reading-summary .reading-blank-input.is-incorrect {
+  border-color: #b85d65;
+  background: #3a2428;
+  color: #ffc3c8;
+}
+
+.reading-room .reading-summary button.reading-blank-flag[aria-pressed] {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--reading-muted);
+  opacity: 0.6;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.reading-room .reading-summary button.reading-blank-flag[aria-pressed]:hover {
+  background: var(--reading-tint);
+  color: var(--reading-heading);
+  opacity: 1;
+}
+
+.reading-room .reading-summary button.reading-blank-flag[aria-pressed].is-flagged,
+.reading-room .reading-summary button.reading-blank-flag[aria-pressed].is-flagged:hover {
+  color: #d99a2b;
+  opacity: 1;
+}
+
+.reading-room .reading-summary button.reading-blank-flag[aria-pressed].is-flagged svg {
+  fill: currentColor;
+}
+
+html.dark .reading-room .reading-summary button.reading-blank-flag[aria-pressed].is-flagged,
+html.dark .reading-room .reading-summary button.reading-blank-flag[aria-pressed].is-flagged:hover {
+  color: #f0be62;
+}
+
+.reading-room .reading-summary .reading-blank-answer {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid #7fb397;
+  border-radius: 6px;
+  background: #e8f5ed;
+  color: #1d5b3d;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+html.dark .reading-room .reading-summary .reading-blank-answer {
+  border-color: #4c7a62;
+  background: #22392c;
+  color: #c4ead2;
+}
+
+.reading-room .reading-summary-review {
+  border-top: 1px solid var(--reading-line);
+}
+
+@media (max-width: 639px) {
+  .reading-room .reading-summary {
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .reading-room .reading-summary-text {
+    font-size: 13px;
+    line-height: 30px;
+  }
+
+  .reading-room .reading-blank {
+    gap: 4px;
+    margin: 1px 2px;
+  }
+
+  .reading-room .reading-summary .reading-blank-input {
+    width: 8.5rem;
+    height: 30px;
+    padding-inline: 8px;
+  }
+
+  .reading-room .reading-summary .reading-blank-field.has-flag .reading-blank-input {
+    padding-right: 28px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

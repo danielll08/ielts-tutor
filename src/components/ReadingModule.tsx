@@ -217,6 +217,7 @@ const READING_UI_TEXT = {
     compareChoices: 'So sánh các lựa chọn',
     usedOptionHint: 'Lựa chọn đã dùng sẽ bị gạch ngang',
     answerPlaceholder: 'Nhập câu trả lời...',
+    shortAnswerPlaceholder: 'Trả lời',
     chooseParagraph: 'Chọn đoạn văn phù hợp:',
     chooseTwo: 'Chọn HAI phương án (nhấn để bật/tắt):',
     correctAnswer: 'Đáp án đúng',
@@ -359,6 +360,7 @@ const READING_UI_TEXT = {
     compareChoices: 'Compare choices',
     usedOptionHint: 'Used options are crossed out',
     answerPlaceholder: 'Enter your answer…',
+    shortAnswerPlaceholder: 'Answer',
     chooseParagraph: 'Choose the matching paragraph:',
     chooseTwo: 'Choose TWO answers (select to toggle):',
     correctAnswer: 'Correct answer',
@@ -3762,14 +3764,14 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                   {/* SUMMARY COMPLETION INLINE PARAGRAPH  */}
                   {isFillInBlank && group.summaryTemplate ? (
-                    <div className="reading-summary bg-[#ffffff] border border-stone-200 rounded-xl p-4 sm:p-5 space-y-4">
+                    <div className="reading-summary">
                       {group.summaryHeading && (
-                        <h5 className="font-bold text-sm text-stone-900 border-b border-stone-200 pb-2">
+                        <h5 className="reading-summary-heading">
                           {group.summaryHeading}
                         </h5>
                       )}
 
-                      <div className="text-xs sm:text-sm text-stone-800 leading-loose font-sans">
+                      <div className="reading-summary-text">
                         {group.summaryTemplate.split(/(\[BLANK_\d+\])/g).map((chunk, cIdx) => {
                           const blankMatch = chunk.match(/\[BLANK_(\d+)\]/);
                           if (!blankMatch) {
@@ -3787,43 +3789,36 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                           const isFlagged = Boolean(flaggedQuestions[q.id]);
 
                           return (
-                            <span key={cIdx} id={evaluationResult ? undefined : `q-${q.id}`} className="inline-flex items-center gap-1.5 mx-1.5 align-middle">
-                              <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#eaf2ec] text-[var(--reading-accent-text)] font-semibold text-[11px] flex items-center justify-center flex-shrink-0">
+                            <span key={cIdx} id={evaluationResult ? undefined : `q-${q.id}`} className="reading-blank">
+                              <span className="reading-blank-number">
                                 {q.questionNumber}
                               </span>
-                              <input
-                                type="text"
-                                disabled={Boolean(evaluationResult)}
-                                value={value}
-                                onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
-                                onFocus={() => setActiveQuestionId(q.id)}
-                                aria-label={`Answer to question ${q.questionNumber}`}
-                                placeholder={text.answerPlaceholder}
-                                className={`px-2.5 py-1 text-xs sm:text-sm font-sans font-semibold rounded-lg border transition-all w-32 sm:w-36 ${
-                                  detailed
-                                    ? detailed.isCorrect
-                                      ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold'
-                                      : 'bg-rose-50 border-rose-500 text-rose-950 line-through'
-
-                                    : 'bg-[#ffffff] border-stone-300 focus:border-[#285c43] focus:ring-1 focus:ring-[#285c43] text-stone-900 shadow-xs'
-                                }`}
-                              />
-                              {/* Flag button for blank */}
-                              {!evaluationResult && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleFlag(q.id)}
-                                  className={`reading-paragraph-note p-1 rounded hover:bg-stone-200 transition-colors cursor-pointer ${
-                                    isFlagged ? 'text-amber-500' : 'text-stone-300 hover:text-stone-500'
-                                  }`}
-                                  aria-pressed={isFlagged}
-                                  aria-label={`Flag question ${q.questionNumber} for review`}
-                                >
-                                  <Flag className={`w-3.5 h-3.5 ${isFlagged ? 'fill-amber-500' : ''}`} />
-                                </button>
-                              )}
+                              <span className={`reading-blank-field ${!evaluationResult ? 'has-flag' : ''}`}>
+                                <input
+                                  type="text"
+                                  disabled={Boolean(evaluationResult)}
+                                  value={value}
+                                  onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
+                                  onFocus={() => setActiveQuestionId(q.id)}
+                                  aria-label={`Answer to question ${q.questionNumber}`}
+                                  placeholder={text.shortAnswerPlaceholder}
+                                  className={`reading-blank-input ${detailed ? (detailed.isCorrect ? 'is-correct' : 'is-incorrect') : ''}`}
+                                />
+                                {/* Flag button for blank */}
+                                {!evaluationResult && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleFlag(q.id)}
+                                    className={`reading-blank-flag ${isFlagged ? 'is-flagged' : ''}`}
+                                    aria-pressed={isFlagged}
+                                    aria-label={`Flag question ${q.questionNumber} for review`}
+                                  >
+                                    <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                                  </button>
+                                )}
+                              </span>
                               {detailed && !detailed.isCorrect && (
-                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                <span className="reading-blank-answer">
                                   {q.correctAnswer}
                                 </span>
                               )}
@@ -3835,7 +3830,7 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                       {/* Review Explanations for Summary Blanks */}
                       {evaluationResult && (
-                        <div className="space-y-3 pt-3 border-t border-stone-200">
+                        <div className="reading-summary-review space-y-3 pt-3">
                           {group.questions.map((q) => {
                             const detailed = evaluationResult.detailedAnswers.find(
                               (d) => d.questionNumber === q.questionNumber
