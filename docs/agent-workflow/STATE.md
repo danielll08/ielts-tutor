@@ -15,15 +15,16 @@
 5. "cho nó 3 cái 1 hàng đi với lại nâng cấp thêm đi" (đã xong ở 97b29e9)
 6. "Làm thêm chức năng chuyển sang đen đi" (2026-12-05 — dark mode toàn cục, toggle trên navbar) (2026-12-04, kèm screenshot thư viện Reading — muốn 3 thẻ/hàng ở desktop và nâng cấp trải nghiệm thư viện) (2026-12-04, kèm screenshot Overview ở viewport rộng — layout bị giới hạn cột giữa, hai bên trống nhiều) (2026-12-04, kèm screenshot navbar — quá nhiều mục trên thanh điều hướng)
 7. "chỉnh lại giao diện phòng thi xíu như trong ảnh nhưng đừng bắt chước 100% làm của mình nó tối giản lại" (Reading exam room only; done at f2e72f3, evidence .ui-gate/evidence.json)
+8. "phòng thi nó phải màu này nè trời ơi ảnh 2 ấy" (dark Reading exam room palette correction, 2026-12-27; changes committed on master)
 
-## Current task — Reading exam room minimal redesign (2026-12-26)
+## Current task — Reading exam room minimal redesign and dark palette correction (2026-12-26 to 2026-12-27)
 
-- Request: minimal Reading exam-room UI inspired by the two DOL screenshots as layout reference only; keep IELTS Tutor's warm paper/brick identity from DESIGN.md.
-- Status: done, committed on master at f2e72f3 and pushed to origin. Files: src/app/reading.css, src/components/ReadingModule.tsx. Writing and Listening rooms untouched.
-- Done: warm light/dark exam tokens; two-line exam header with quiet tools, circular exit and centered timer; cleaner question-group opener; vertical radio-style options with warm selected state; simplified footer status/filter, circular numbered palette and brick Submit; mobile three-column footer with 44px targets; matching pools/headings/features, review chips/diagnostics/strategy/summary and guided review/evidence screens restyled to the same system.
-- Checks: npx tsc --noEmit pass; 21/21 interaction smoke checks pass; guided review and evidence views pass at 1440 and 390 in light/dark; overflow 0 across captures; 17/17 mobile footer targets >= 44px; wob/yob contrast audit found 0 remaining non-forced or low-contrast text/icons.
-- Evidence: .ui-gate/evidence.json plus 28 sRGB screenshots in .ui-gate/. Review was degraded self-review (no fresh-context named finish reviewer available); screenshots were inspected visually before landing.
-- Cleanup: dev server on 3210 stopped; scratch .tmp/, .tmp-dev.log and .reading-chrome-profile/ removed; .ui-gate evidence kept (gitignored).
+- Request 1: minimal Reading exam-room UI inspired by the two DOL screenshots as layout reference only; keep IELTS Tutor's own editorial layout. Landed at f2e72f3 with src/app/reading.css and src/components/ReadingModule.tsx.
+- Request 2 (2026-12-27): dark Reading room must use the cool charcoal palette of the second reference instead of the warm brown/brick redesign. Completed in src/app/reading.css (dark token block and targeted dark-only overrides) and recorded in DESIGN.md (palette table plus dated quoted "Đã bị chê" entry). Writing, Listening and light Reading are untouched.
+- Dark Reading tokens: ground #202125, chrome #25262a, card #292a2f, lines #3a3b41/#4a4c54, text #b3b6bc, muted #9699a0, action #2b52d4, accent text #88b2fa, chosen #293354/#495fa5, group pill #522225/#c99a9b, submit #d42525 white text, evidence highlight #f6e4bb with #202125 text.
+- Checks: npx tsc --noEmit pass; Playwright computed styles verified the palette on dark exam, chosen option, review summary, guided header/footer and evidence, heading select and feature option at 1440 and 390; overflow 0; dark mobile controls 44px; wob/yob contrast modes resolve correctly; light exam unchanged (room #f7f2e9, chrome/cards #fffdf8, submit #a84335). Existing 21/21 interaction smoke checks and contrast audit passed on the redesign and the changes are colour-only.
+- Evidence: .ui-gate/evidence.json plus refreshed sRGB screenshots in .ui-gate/. Review is degraded self-review (no named fresh-context finish reviewer available); final screenshots were inspected visually.
+- Local preview: dev server on http://127.0.0.1:3120 is serving the updated build.
 
 ## Settled assumptions
 

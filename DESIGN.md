@@ -4,7 +4,7 @@
 
 IELTS Tutor is an editorial learning workspace: the hierarchy and discoverability of a well-edited study collection, shaped for active practice rather than marketing or long-form browsing. The DOL IELTS sample library is a reference for clear topic introductions, visible categories and scannable learning material—not a template to copy. Keep the interface recognizably IELTS Tutor and use its real practice content, states and progress.
 
-The light theme feels like warm paper with dark ink and a restrained brick accent. The dark theme is warm charcoal with paper text and a softened brick accent. Use colour to identify actions, selection and meaningful states, not as decoration. Exam rooms keep familiar controls and prioritize questions, answers, timing and evidence over branding.
+The light theme feels like warm paper with dark ink and a restrained brick accent. The global dark theme is warm charcoal with paper text and a softened brick accent. The Reading exam room uses its own dark palette (cool charcoal ground, blue action and selection accents, a maroon group-range pill, cream evidence highlights and a red submit action) from the second visual reference supplied on 27/12/2026, interpreted through our own layout and tokens. Use colour to identify actions, selection and meaningful states, not as decoration. Exam rooms keep familiar controls and prioritize questions, answers, timing and evidence over branding.
 
 ## Shared tokens
 
@@ -34,6 +34,23 @@ Use DM Serif Display sparingly for page and section headings; DM Sans is for bod
 
 The dark palette is generated in `scripts/generate-dark-theme.js` to `src/app/dark-theme.css`; update the generator and regenerate rather than editing generated output. Legacy Tailwind colours are progressively harmonized to these tokens; new UI should use the shared tokens directly.
 
+Reading exam room dark palette (scoped override in `src/app/reading.css`):
+
+| Role | Value |
+| --- | --- |
+| Ground / passage pane | `#202125` |
+| Chrome (header, footer, pane header) | `#25262a` |
+| Question card | `#292a2f` |
+| Subtle / tint | `#2b2c31` / `#2f3036` |
+| Lines / field lines | `#3a3b41` / `#4a4c54` |
+| Text / headings / muted | `#b3b6bc` / `#b3b6bc` / `#9699a0` |
+| Primary action / light accent text | `#2b52d4` / `#88b2fa` |
+| Selected option | `#293354` with `#495fa5` border |
+| Group-range pill | `#522225` with `#c99a9b` text |
+| Submit | `#d42525`, white text, `#b91f1f` hover |
+| Evidence highlight caution | `#f6e4bb` |
+| Success / danger | `#6dd58c` on `#1d3326`; `#ff7a7a` on `#3a1f22` |
+
 ## Product surfaces
 
 - **Overview:** one useful next action, based on a real saved attempt or available practice, followed by clear skill entry points. Put progress, history, goals and study tools after the next step; never invent learner data.
@@ -50,8 +67,13 @@ The primary accent is for primary actions, active navigation and meaningful sele
 
 Reading prose and test content are not decorative: preserve their English source and comfortable line measure. The Reading room retains its two-pane workflow at wide sizes and a one-pane switch below that; result review and passage evidence must return to the same question.
 
+## Đã bị chê
+
+- **27/12/2026 — Reading exam room dark palette.** User (with the then-current warm dark room as image 1 and the cool charcoal exam room as image 2): “phòng thi nó phải màu này nè trời ơi ảnh 2 ấy”. The first dark redesign's warm brown/brick palette was rejected; the dark Reading room must use the cool charcoal exam palette (ground `#202125`, chrome `#25262a`, cards `#292a2f`, blue accents `#2b52d4` / `#88b2fa`, maroon pill `#522225`, cream `#f6e4bb`, red submit `#d42525`) across every exam, review and guided state. Do not ship the dark Reading room in warm brown/brick again.
+
 ## Prior product feedback to retain
 
+- **27/12/2026 — Reading exam room layout.** User: “chỉnh lại giao diện phòng thi xíu như trong ảnh nhưng đừng bắt chước 100% làm của mình nó tối giản lại”. Use the reference screens for minimal hierarchy and colour cues, not as a wholesale copy; keep IELTS Tutor's own layout and components.
 - Three-column desktop lesson catalogs are preferred over oversized two-column cards.
 - Avoid capped centered layouts that leave large empty gutters on wide displays; use a fluid shell and reserve narrow measures for reading.
 - Keep top-level navigation compact by grouping the four practice skills.
