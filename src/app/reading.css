@@ -951,7 +951,7 @@ html.dark .reading-catalog :is(.library-hero h1, .library-section-heading) {
 }
 
 .reading-room[data-real-exam='true'] #reading-passage-text {
-  padding: 12px clamp(16px, 2vw, 28px) 28px clamp(28px, 8.5vw, 130px);
+  padding: 12px clamp(16px, 2vw, 28px) 28px;
 }
 
 .reading-room[data-real-exam='true'] .reading-passage-title {

@@ -69,6 +69,7 @@ Reading prose and test content are not decorative: preserve their English source
 
 ## Đã bị chê
 
+- **27/12/2026 — Reading exam room passage gutter.** User (screenshot of a timed Reading passage with a wide empty gutter on the left): “chỗ này nó phải đẩy hết bên trái qua bên phải chứu sao thừa chỗ trống vậy”. The timed exam passage body had an asymmetric left indent (`padding-left` up to `130px` against `28px` on the right), leaving a blank band and squeezing the text. Keep the passage body padded symmetrically and let the content fill the pane from left to right.
 - **27/12/2026 — Reading exam room dark palette.** User (with the then-current warm dark room as image 1 and the cool charcoal exam room as image 2): “phòng thi nó phải màu này nè trời ơi ảnh 2 ấy”. The first dark redesign's warm brown/brick palette was rejected; the dark Reading room must use the cool charcoal exam palette (ground `#202125`, chrome `#25262a`, cards `#292a2f`, blue accents `#2b52d4` / `#88b2fa`, maroon pill `#522225`, cream `#f6e4bb`, red submit `#d42525`) across every exam, review and guided state. Do not ship the dark Reading room in warm brown/brick again.
 
 ## Prior product feedback to retain
