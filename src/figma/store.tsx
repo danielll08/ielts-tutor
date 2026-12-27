@@ -65,21 +65,44 @@ const C = createContext<Ctx>(null as never);
 export const useApp = () => useContext(C);
 
 export function Provider({ children }: { children: ReactNode }) {
-  const [s, setS] = useState<State>(() => {
+  // Render the deterministic defaults on the server and during hydration, then
+  // load the stored state after mount. Reading localStorage in useState caused
+  // the first client render to differ from the server markup, leaving the
+  // hydrated DOM with stale theme classes and attributes.
+  const [s, setS] = useState<State>(init);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let saved: Partial<State> = {};
     try {
-      return { ...init, ...JSON.parse(localStorage.getItem("ielts") || "{}") };
+      saved = JSON.parse(localStorage.getItem("ielts") || "{}");
     } catch {
-      return init;
+      saved = {};
     }
-  });
+    const dark =
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark");
+    setS((current) => ({ ...current, ...saved, dark }));
+    setReady(true);
+  }, []);
   const set = useCallback<Ctx["set"]>(
-    (patch) => setS((current) => ({ ...current, ...patch })),
+    (patch) => {
+      if (typeof patch.dark === "boolean" && typeof document !== "undefined") {
+        document.documentElement.classList.toggle("dark", patch.dark);
+        try {
+          localStorage.setItem("ielts_exam_theme", patch.dark ? "dark" : "light");
+        } catch {
+          /* ignore storage failures */
+        }
+      }
+      setS((current) => ({ ...current, ...patch }));
+    },
     [],
   );
   const [toast, setToast] = useState<string | null>(null);
   useEffect(() => {
+    if (!ready) return;
     localStorage.setItem("ielts", JSON.stringify(s));
-  }, [s]);
+  }, [s, ready]);
   useEffect(() => {
     if (toast) {
       const t = setTimeout(() => setToast(null), 3200);
@@ -111,6 +134,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
   const seen = useRef<string[] | null>(null);
   useEffect(() => {
+    if (!ready) return;
     if (seen.current) {
       const fresh = unlocked.filter((x) => !seen.current!.includes(x));
       if (fresh.length) {
@@ -119,7 +143,7 @@ export function Provider({ children }: { children: ReactNode }) {
       }
     }
     seen.current = unlocked;
-  }, [unlocked.join()]); // eslint-disable-line
+  }, [unlocked.join(), ready]); // eslint-disable-line
 
   const log: Ctx["log"] = (e) => {
     const before = unlocked.length;

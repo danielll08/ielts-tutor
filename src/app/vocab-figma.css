@@ -112,10 +112,13 @@
 
 .vf-vocab .vf-deck-title {
   display: -webkit-box;
-  min-height: 2.6em;
+  height: 2.16em;
+  min-height: 2.16em;
+  max-height: 2.16em;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   font-family: var(--ui-display, Georgia, serif);
   font-size: clamp(1.05rem, 1.35vw, 1.35rem);
   font-weight: 700;
@@ -356,6 +359,10 @@ html.dark .vf-vocab .vf-deck-today[aria-pressed='true'] {
 
 html.dark .vf-vocab .vf-mode-tabs [role='tab'][aria-selected='true'] {
   background: var(--vf-lime);
+  color: #20221a;
+}
+
+html.dark .vf-vocab :is(.study-button--primary, .vf-due-action) {
   color: #20221a;
 }
 

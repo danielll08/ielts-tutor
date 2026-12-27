@@ -1748,7 +1748,10 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
     return (
       <details className="reading-review-strategy" lang="vi">
-        <summary>Cách đọc và bẫy dễ nhầm</summary>
+        <summary>
+          <span>Cách đọc và bẫy dễ nhầm</span>
+          <ChevronDown className="reading-strategy-chevron w-4 h-4" aria-hidden="true" />
+        </summary>
         <div className="reading-strategy-body">
           {lt.analyzePredict && (
             <div className="reading-strategy-block">
@@ -3796,14 +3799,15 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                           q.questionNumber
                                         )
                                       }
-                                      className="flex items-center gap-1 text-[var(--reading-accent-text)] hover:text-[var(--reading-accent-text)] font-bold underline cursor-pointer"
+                                      className="reading-evidence-link"
+                                      title={text.showEvidence}
                                     >
-                                      <Search className="w-3 h-3" />
-                                      <span>Tìm đoạn ({detailed.evidenceParagraph})</span>
+                                      <Search className="w-3 h-3" aria-hidden="true" />
+                                      <span>Xem đoạn {detailed.evidenceParagraph.replace(/^Paragraph\s*/i, '')}</span>
                                     </button>
                                   )}
                                 </div>
-                                <p className="reading-review-explanation">
+                                <p className="reading-review-explanation reading-review-explanation--plain">
                                   {detailed.explanation}
                                 </p>
                                 {renderLinearThinkingCard(detailed.linearThinking)}
@@ -3870,12 +3874,20 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                               )}
 
                               {detailed && (
-                                <span>
+                                <span
+                                  className="reading-result-pill"
+                                  data-result={detailed.isCorrect ? 'correct' : 'incorrect'}
+                                >
                                   {detailed.isCorrect ? (
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                                   ) : (
-                                    <XCircle className="w-5 h-5 text-rose-600" />
+                                    <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                                   )}
+                                  <span>
+                                    {detailed.isCorrect
+                                      ? (locale === 'en' ? 'Correct' : 'Đúng')
+                                      : (locale === 'en' ? 'Incorrect' : 'Sai')}
+                                  </span>
                                 </span>
                               )}
                             </div>
@@ -3987,12 +3999,22 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                     data-state={state}
                                   >
                                     <span className="reading-option-mark" aria-hidden="true">
-                                      {isChosen && <Check className="w-3 h-3" strokeWidth={3} />}
+                                      {isChosen && (!evaluationResult || detailed?.isCorrect) && (
+                                        <Check className="w-3 h-3" strokeWidth={3} />
+                                      )}
+                                      {isChosen && evaluationResult && !detailed?.isCorrect && (
+                                        <X className="w-3 h-3" strokeWidth={3} />
+                                      )}
+                                      {!isChosen && isTheRightAnswer && (
+                                        <Check className="w-3 h-3" strokeWidth={3} />
+                                      )}
                                     </span>
                                     <span className="reading-option-label">{opt}</span>
-                                    {isTheRightAnswer && <span className="reading-option-tag">Đáp án đúng</span>}
+                                    {isTheRightAnswer && (
+                                      <span className="reading-option-tag" data-kind="correct">Đáp án đúng</span>
+                                    )}
                                     {isChosen && evaluationResult && !detailed?.isCorrect && (
-                                      <span className="reading-option-tag">Bạn chọn</span>
+                                      <span className="reading-option-tag" data-kind="chosen">Bạn chọn</span>
                                     )}
                                   </button>
                                 );
@@ -4027,9 +4049,11 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
                                   >
                                     <span className="reading-option-mark" aria-hidden="true">{letter}</span>
                                     <span className="reading-option-label">{opt.substring(2).trim()}</span>
-                                    {isTheRightAnswer && <span className="reading-option-tag">Đáp án đúng</span>}
+                                    {isTheRightAnswer && (
+                                      <span className="reading-option-tag" data-kind="correct">Đáp án đúng</span>
+                                    )}
                                     {isChosen && evaluationResult && !detailed?.isCorrect && (
-                                      <span className="reading-option-tag">Bạn chọn</span>
+                                      <span className="reading-option-tag" data-kind="chosen">Bạn chọn</span>
                                     )}
                                   </button>
                                 );
@@ -4142,41 +4166,55 @@ export const ReadingModule: React.FC<ReadingModuleProps> = ({
 
                           {/* ANSWER BREAKDOWN & EVIDENCE CARD (POST-SUBMISSION) */}
                           {detailed && (
-                            <div className="mt-3.5 pt-3.5 border-t border-stone-200/90 space-y-2.5 text-xs">
+                            <div className="reading-review">
                               <div className="reading-review-explanation">
-                                <p><strong>{text.correctAnswer}</strong> {detailed.correctAnswer}</p>
-                                <p>{detailed.explanation}</p>
+                                <div className="reading-review-answer-head">
+                                  <span className="reading-review-answer-label">{text.correctAnswer}</span>
+                                  <strong className="reading-review-answer-value">{detailed.correctAnswer}</strong>
+                                </div>
+                                <p className="reading-review-why">{detailed.explanation}</p>
                               </div>
 
-                              {/* Locate in Passage Button */}
-                              {detailed.evidenceParagraph && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleLocateInPassage(
-                                      detailed.evidenceParagraph,
-                                      detailed.evidenceSentence,
-                                      q.questionNumber
-                                    )
-                                  }
-                                  className="reading-evidence-link"
-                                  title={text.showEvidence}
-                                >
-                                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>Tìm bằng chứng ({detailed.evidenceParagraph})</span>
-                                </button>
-                              )}
-
-                              {/* Exact Quoted Sentence */}
-                              {detailed.evidenceSentence && (
-                                <blockquote className="reading-evidence-quote">
-                                  "{detailed.evidenceSentence}"
-                                </blockquote>
+                              {(detailed.evidenceParagraph || detailed.evidenceSentence) && (
+                                <div className="reading-evidence">
+                                  <div className="reading-evidence-head">
+                                    <span className="reading-evidence-title">
+                                      <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                                      <span>{locale === 'en' ? 'Evidence in the passage' : 'Bằng chứng trong bài'}</span>
+                                    </span>
+                                    {detailed.evidenceParagraph && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleLocateInPassage(
+                                            detailed.evidenceParagraph,
+                                            detailed.evidenceSentence,
+                                            q.questionNumber
+                                          )
+                                        }
+                                        className="reading-evidence-link"
+                                        title={text.showEvidence}
+                                      >
+                                        <Search className="w-3 h-3" aria-hidden="true" />
+                                        <span>
+                                          {locale === 'en'
+                                            ? `View paragraph ${detailed.evidenceParagraph.replace(/^Paragraph\s*/i, '')}`
+                                            : `Xem đoạn ${detailed.evidenceParagraph.replace(/^Paragraph\s*/i, '')}`}
+                                        </span>
+                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                      </button>
+                                    )}
+                                  </div>
+                                  {detailed.evidenceSentence && (
+                                    <blockquote className="reading-evidence-quote">
+                                      “{detailed.evidenceSentence}”
+                                    </blockquote>
+                                  )}
+                                </div>
                               )}
 
                               {/* Answer Breakdown Card (DOL LinearThinking) */}
                               {renderLinearThinkingCard(detailed.linearThinking)}
-
                             </div>
                           )}
                         </div>

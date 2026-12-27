@@ -150,7 +150,7 @@ export default function Dashboard({ go }: { go: (v: string) => void }) {
         </span>
         <div className="relative grid items-end gap-10 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#14121f] bg-white px-4 py-1 text-xs font-bold uppercase text-[#14121f]">
+            <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#14121f] !bg-white px-4 py-1 text-xs font-bold uppercase !text-[#14121f]">
               <Icon n="flame" className="flame size-4 text-orange-500" />
               {greet}
               {s.name ? `, ${s.name}` : ""} · {stats.streak}-day streak
@@ -163,9 +163,9 @@ export default function Dashboard({ go }: { go: (v: string) => void }) {
               </span>{" "}
               <span className="text-amber-300">band {s.target}</span>
             </h1>
-            <p className="mt-6 h-8 text-xl font-semibold text-white/90">
-              Today, practise{" "}
-              <span className="rounded-md bg-white/15 px-2 text-[#c6ff3d]">
+            <p className="mt-6 flex min-h-8 flex-wrap items-center gap-x-1.5 gap-y-1 text-xl font-semibold text-white/90">
+              <span>Today, practise</span>
+              <span className="inline-flex min-h-7 min-w-[6.5rem] items-center rounded-md bg-white/15 px-2 text-[#c6ff3d]">
                 <Typewriter
                   words={[
                     "Reading",
@@ -476,7 +476,7 @@ export default function Dashboard({ go }: { go: (v: string) => void }) {
 
         <aside className="space-y-6">
           <Reveal>
-            <Card className="bg-gradient-to-br from-violet-500 to-fuchsia-500 p-6 text-white">
+            <Card className="dashboard-vocab-card p-6">
               <p className="text-xs font-bold uppercase opacity-80">
                 Vocabulary
               </p>

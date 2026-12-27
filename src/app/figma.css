@@ -7,7 +7,8 @@
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
 }
-.figma-shell.dark {
+.figma-shell.dark,
+html.dark .figma-shell {
   background-color: #0b0914;
   background-image: radial-gradient(#ffffff14 1.2px, transparent 1.2px);
 }
@@ -51,15 +52,34 @@
   transform: translate(-2px, -2px);
   box-shadow: 9px 9px 0 #14121f;
 }
-.figma-shell.dark .glass {
+.figma-shell.dark .glass,
+html.dark .figma-shell .glass {
   background: #15112a;
   border-color: #a78bfa;
   box-shadow: 6px 6px 0 #7c3aed;
 }
 .figma-shell.dark .glass.lift:hover,
-.figma-shell.dark button.glass:hover {
+.figma-shell.dark button.glass:hover,
+html.dark .figma-shell .glass.lift:hover,
+html.dark .figma-shell button.glass:hover {
   box-shadow: 9px 9px 0 #c6ff3d;
   border-color: #c6ff3d;
+}
+.figma-shell .glass.dashboard-vocab-card,
+.figma-shell.dark .glass.dashboard-vocab-card {
+  border-color: #14121f;
+  background: linear-gradient(135deg, #5b21b6 0%, #a21caf 100%);
+  box-shadow: 6px 6px 0 #14121f;
+  color: #fff;
+}
+.figma-shell.dark .glass.dashboard-vocab-card,
+html.dark .figma-shell .glass.dashboard-vocab-card {
+  border-color: #c6ff3d;
+  box-shadow: 6px 6px 0 #c6ff3d;
+}
+.figma-shell .glass.dashboard-vocab-card .btn-ghost,
+.figma-shell .glass.dashboard-vocab-card button {
+  min-height: 44px;
 }
 .figma-shell .marquee {
   display: flex;
@@ -219,7 +239,8 @@
   );
   transition: transform 0.12s linear;
 }
-.figma-shell.dark .cursor-glow {
+.figma-shell.dark .cursor-glow,
+html.dark .figma-shell .cursor-glow {
   background: radial-gradient(
     circle,
     rgba(198, 255, 61, 0.12),
@@ -426,7 +447,8 @@
   color: transparent;
   animation: shine 6s linear infinite;
 }
-.figma-shell.dark .grad-text {
+.figma-shell.dark .grad-text,
+html.dark .figma-shell .grad-text {
   background-image: linear-gradient(90deg, #c6ff3d, #a78bfa, #f472b6, #c6ff3d);
 }
 .figma-shell .wiggle:hover {
