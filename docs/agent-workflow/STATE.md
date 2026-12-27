@@ -17,7 +17,7 @@
 7. "chỉnh lại giao diện phòng thi xíu như trong ảnh nhưng đừng bắt chước 100% làm của mình nó tối giản lại" (Reading exam room only; done at f2e72f3, evidence .ui-gate/evidence.json)
 8. "phòng thi nó phải màu này nè trời ơi ảnh 2 ấy" (dark Reading exam room palette correction, 2026-12-27; done at a56a95a on master)
 9. "chỗ này nó phải đẩy hết bên trái qua bên phải chứu sao thừa chỗ trống vậy" (timed Reading passage left gutter, 2026-12-27; done in src/app/reading.css)
-10. "[Image 1] kiểm tra lại phần này làm cho nó hiệu quả với đẹp hơn xíu. Và kiểm tra giao diện bên ngoài đang lỗi hơi nhiều" (Reading review redesign + outer interface bug sweep, 2026-12-27; in progress)
+10. "[Image 1] kiểm tra lại phần này làm cho nó hiệu quả với đẹp hơn xíu. Và kiểm tra giao diện bên ngoài đang lỗi hơi nhiều" (Reading review redesign + outer interface bug sweep, 2026-12-27; done at 49b255c on master)
 
 ## Current task — Reading review redesign and outer-interface bug sweep (2026-12-27)
 
@@ -26,6 +26,7 @@
 - Outer fixes: `src/figma/views/Dashboard.tsx` + `src/app/figma.css` — `.dashboard-vocab-card` keeps its violet/fuchsia gradient and white text in both themes, hero typewriter wraps in a stable pill without colliding with the XP bar, dark hero streak pill keeps white background/dark text. `src/figma/store.tsx` + `src/app/figma.css` — store now hydrates after mount (no SSR/client mismatch), syncs `dark` from `html.dark`, `set({dark})` also writes `html.dark` + `ielts_exam_theme`, and `html.dark .figma-shell` selectors keep the dark shell even before hydration; `src/components/VocabTrainer.tsx` untouched (title/layout fix lives in CSS) + `src/app/vocab-figma.css` — deck title reserves two clamped lines, dark primary button text contrast fixed.
 - Checks: `npx tsc --noEmit` passes; Playwright at 1440×900 and 390×844 in light/dark shows overflow 0 and no console/page errors across home, vocabulary, catalog, listening, speaking, writing, strategy, history, mistakes, achievements, profile and review; review screenshots cover wrong, correct, skipped, evidence, strategy-open and wob/yob contrast; mobile review controls measured 44px (`reading-evidence-link`, summary, options). Evidence in `.ui-gate/evidence.json` and `.ui-gate/reading-review-*.png` / `outer-*.png`. Review is degraded self-review (no fresh-context finish reviewer available in this session); screenshots inspected visually.
 - Local preview: dev server on http://127.0.0.1:3120 serves the updated build.
+- Landed on master at 49b255c (pushed 668d9ac..49b255c to origin/master).
 
 ## Current task — Reading exam room minimal redesign and dark palette correction (2026-12-26 to 2026-12-27)
 
